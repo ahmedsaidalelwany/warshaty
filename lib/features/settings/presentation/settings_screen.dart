@@ -1,0 +1,416 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../core/l10n/l10n_extension.dart';
+import '../../../core/services/backup_service.dart';
+import '../../../core/services/datetime_service.dart';
+import '../../../core/services/storage_service.dart';
+import '../../../core/utils/responsive.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/snackbar_helper.dart';
+import '../../../core/di/injection_container.dart';
+
+class SettingsScreen extends ConsumerStatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  final _workshopNameController = TextEditingController();
+  final _workshopPhoneController = TextEditingController();
+  final _workshopAddressController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final storage = ref.read(storageServiceProvider);
+      _workshopNameController.text = storage.workshopName;
+      _workshopPhoneController.text = storage.workshopPhone;
+      _workshopAddressController.text = storage.workshopAddress;
+    });
+  }
+
+  @override
+  void dispose() {
+    _workshopNameController.dispose();
+    _workshopPhoneController.dispose();
+    _workshopAddressController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final storage = ref.watch(storageServiceProvider);
+    final isTablet = Responsive.isTablet(context);
+    final padding = Responsive.pagePadding(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.settings),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Workshop Information Group
+              Text(
+                l10n.workshopInfo,
+                style: TextStyle(fontSize: isTablet ? 20.sp : 16.sp, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 12.h),
+
+              AppCard(
+                child: Column(
+                  children: [
+                    AppTextField(
+                      label: l10n.workshopName,
+                      controller: _workshopNameController,
+                      prefixIcon: Icons.storefront_outlined,
+                    ),
+                    AppTextField(
+                      label: l10n.workshopPhone,
+                      controller: _workshopPhoneController,
+                      keyboardType: TextInputType.phone,
+                      prefixIcon: Icons.phone_outlined,
+                    ),
+                    AppTextField(
+                      label: l10n.workshopAddress,
+                      controller: _workshopAddressController,
+                      prefixIcon: Icons.location_on_outlined,
+                    ),
+                    SizedBox(height: 8.h),
+                    SizedBox(
+                      width: double.infinity,
+                      child: AppButton(
+                        text: l10n.save,
+                        onPressed: () async {
+                          await storage.setWorkshopInfo(
+                            _workshopNameController.text.trim(),
+                            _workshopPhoneController.text.trim(),
+                            _workshopAddressController.text.trim(),
+                          );
+                          if (context.mounted) {
+                            SnackbarHelper.showSuccess(context, l10n.success);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              SizedBox(height: 24.h),
+
+              // Application Preferences Group
+              Text(
+                l10n.appPreferences,
+                style: TextStyle(fontSize: isTablet ? 20.sp : 16.sp, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 12.h),
+
+              AppCard(
+                child: Column(
+                  children: [
+                    // Language Switcher
+                    ListTile(
+                      leading: Icon(Icons.language_outlined, size: 22.sp),
+                      title: Text(l10n.language, style: TextStyle(fontSize: 15.sp)),
+                      trailing: DropdownButton<String>(
+                        value: storage.locale,
+                        underline: const SizedBox(),
+                        items: [
+                          DropdownMenuItem(value: 'ar', child: Text(l10n.arabic, style: TextStyle(fontSize: 14.sp))),
+                          DropdownMenuItem(value: 'en', child: Text(l10n.english, style: TextStyle(fontSize: 14.sp))),
+                        ],
+                        onChanged: (val) async {
+                          if (val != null) {
+                            await storage.setLocale(val);
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (mounted) {
+                                ref.read(appLocaleProvider.notifier).state = Locale(val);
+                              }
+                            });
+                          }
+                        },
+                      ),
+                    ),
+                    Divider(height: 1.r),
+                    // Theme Switcher
+                    ListTile(
+                      leading: Icon(Icons.palette_outlined, size: 22.sp),
+                      title: Text(l10n.theme, style: TextStyle(fontSize: 15.sp)),
+                      trailing: DropdownButton<String>(
+                        value: storage.themeMode == ThemeMode.light
+                            ? 'light'
+                            : storage.themeMode == ThemeMode.dark
+                                ? 'dark'
+                                : 'system',
+                        underline: const SizedBox(),
+                        items: [
+                          DropdownMenuItem(value: 'system', child: Text(l10n.themeSystem, style: TextStyle(fontSize: 14.sp))),
+                          DropdownMenuItem(value: 'light', child: Text(l10n.themeLight, style: TextStyle(fontSize: 14.sp))),
+                          DropdownMenuItem(value: 'dark', child: Text(l10n.themeDark, style: TextStyle(fontSize: 14.sp))),
+                        ],
+                        onChanged: (val) async {
+                          if (val != null) {
+                            await storage.setThemeMode(val);
+                            final mode = val == 'light'
+                                ? ThemeMode.light
+                                : val == 'dark'
+                                    ? ThemeMode.dark
+                                    : ThemeMode.system;
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (mounted) {
+                                ref.read(appThemeProvider.notifier).state = mode;
+                              }
+                            });
+                          }
+                        },
+                      ),
+                    ),
+                    Divider(height: 1.r),
+                    // Timezone Selector
+                    ListTile(
+                      leading: Icon(Icons.public_outlined, size: 22.sp),
+                      title: Text(l10n.timezone, style: TextStyle(fontSize: 15.sp)),
+                      subtitle: Text(l10n.timezoneDescription, style: TextStyle(fontSize: 12.sp)),
+                      trailing: SizedBox(
+                        width: 150,
+                        child: DropdownButton<String>(
+                          value: supportedTimeZones.any((t) => t.id == storage.timeZone)
+                              ? storage.timeZone
+                              : supportedTimeZones.first.id,
+                          underline: const SizedBox(),
+                          isExpanded: true,
+                          items: supportedTimeZones.map((tz) {
+                            return DropdownMenuItem<String>(
+                              value: tz.id,
+                              child: Text(tz.displayName, style: TextStyle(fontSize: 14.sp)),
+                            );
+                          }).toList(),
+                          onChanged: (val) async {
+                            if (val != null) {
+                              await storage.setTimeZone(val);
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted) {
+                                  ref.read(timeZoneProvider.notifier).state = val;
+                                }
+                              });
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                    Divider(height: 1.r),
+                    // Daylight Saving Time (DST) Toggle
+                    SwitchListTile(
+                      activeThumbColor: Theme.of(context).colorScheme.primary,
+                      secondary: Icon(Icons.wb_sunny_outlined, size: 22.sp),
+                      title: Text(l10n.daylightSaving, style: TextStyle(fontSize: 15.sp)),
+                      subtitle: Text(l10n.dstDescription, style: TextStyle(fontSize: 12.sp)),
+                      value: storage.isDstEnabled,
+                      onChanged: (val) async {
+                        await storage.setDstEnabled(val);
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted) {
+                            ref.read(dstEnabledProvider.notifier).state = val;
+                          }
+                        });
+                      },
+                    ),
+                    Divider(height: 1.r),
+                  ],
+                ),
+              ),
+
+              SizedBox(height: 24.h),
+
+              // Backup & Restore Section
+              Text(
+                l10n.backupRestore,
+                style: TextStyle(fontSize: isTablet ? 20.sp : 16.sp, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 12.h),
+
+              AppCard(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(Icons.upload_file_outlined, color: Theme.of(context).colorScheme.primary, size: 22.sp),
+                      title: Text(l10n.exportBackup, style: TextStyle(fontSize: 15.sp)),
+                      subtitle: Text('Save JSON database backup file', style: TextStyle(fontSize: 12.sp)),
+                      onTap: () async {
+                        final backup = ref.read(backupServiceProvider);
+                        final path = await backup.exportBackup();
+                        if (path != null && context.mounted) {
+                          SnackbarHelper.showSuccess(context, '${l10n.backupSuccess}: $path');
+                        }
+                      },
+                    ),
+                    Divider(height: 1.r),
+                    ListTile(
+                      leading: Icon(Icons.download_for_offline_outlined, color: Theme.of(context).colorScheme.tertiary, size: 22.sp),
+                      title: Text(l10n.importBackup, style: TextStyle(fontSize: 15.sp)),
+                      subtitle: Text('Restore database from JSON file', style: TextStyle(fontSize: 12.sp)),
+                      onTap: () async {
+                        showDialog(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: Text(l10n.restoreData, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
+                            content: Text(l10n.restoreWarning, style: TextStyle(fontSize: 14.sp)),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: Text(l10n.cancel, style: TextStyle(fontSize: 14.sp)),
+                              ),
+                              AppButton(
+                                text: l10n.confirm,
+                                onPressed: () async {
+                                  Navigator.pop(ctx);
+                                  final backup = ref.read(backupServiceProvider);
+                                  final success = await backup.importBackup();
+                                  if (success && context.mounted) {
+                                    SnackbarHelper.showSuccess(context, l10n.restoreSuccess);
+                                  }
+                                },
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+              SizedBox(height: 28.h),
+
+              // Samsung One UI About Section Card
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(20.w),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(24.r),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                    width: 1.r,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 32.r,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      child: Image.asset("assets/logo/logo.png", width: 40.w, height: 40.h),
+                    ),
+                    SizedBox(height: 12.h),
+                    Text(
+                      l10n.appName,
+                      style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      l10n.appVersion,
+                      style: TextStyle(fontSize: 13.sp, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold),
+                    ),
+                    SizedBox(height: 12.h),
+                    Text(
+                      l10n.aboutDescription,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13.sp, height: 1.4),
+                    ),
+                    Divider(height: 24.h),
+                    Text(
+                      l10n.developerInfo,
+                      style: TextStyle(fontSize: 12.sp, color: Theme.of(context).disabledColor, fontWeight: FontWeight.w600),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      l10n.copyright,
+                      style: TextStyle(fontSize: 11.sp, color: Theme.of(context).disabledColor),
+                    ),
+                  ],
+                ),
+              ),
+
+              SizedBox(height: 28.h),
+
+              // Developer Contact Section
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(16.w),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(20.r),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
+                    width: 1.r,
+                  ),
+                ),
+                child: GestureDetector(
+                  onTap: () async {
+                    try {
+                      // محاولة فتح تطبيق Telegram
+                      final telegramUrl = Uri.parse('tg://user?id=ahmedsaid_3');
+                      if (await canLaunchUrl(telegramUrl)) {
+                        await launchUrl(telegramUrl);
+                      } else {
+                        // إذا لم يكن Telegram مثبتاً، فتح الرابط عبر المتصفح
+                        final webUrl = Uri.parse('https://t.me/ahmedsaid_3');
+                        await launchUrl(webUrl, mode: LaunchMode.externalApplication);
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        SnackbarHelper.showError(context, 'خطأ في فتح Telegram');
+                      }
+                    }
+                  },
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.message_outlined,
+                        size: 24.sp,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: Text(
+                          l10n.contactDeveloper,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Icon(
+                        Icons.arrow_forward_ios,
+                        size: 18.sp,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 32.h),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
