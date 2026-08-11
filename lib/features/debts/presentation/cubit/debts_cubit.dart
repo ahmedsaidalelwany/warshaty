@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
-import '../../../core/usecases/usecase.dart';
+import 'package:dartz/dartz.dart';
+import '../../../../core/error/failures.dart';
+import '../../../../core/usecases/usecase.dart';
 import '../../domain/entities/debt_entity.dart';
 import '../../domain/usecases/debt_usecases.dart';
 import 'debts_state.dart';
@@ -35,7 +37,7 @@ class DebtsCubit extends Cubit<DebtsState> {
     _debtsSubscription = Rx.combineLatest2(
       debtsStream,
       paymentsStream,
-      (debtsEither, paymentsEither) {
+      (Either<Failure, List<CustomerDebtSummary>> debtsEither, Either<Failure, List<PaymentRecord>> paymentsEither) {
         return debtsEither.fold(
           (failure) => DebtsError(failure.message),
           (debts) => paymentsEither.fold(

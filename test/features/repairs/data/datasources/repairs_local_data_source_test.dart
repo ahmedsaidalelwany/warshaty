@@ -123,7 +123,7 @@ void main() {
 
     // 4. Verify
     final repair = await repairsDataSource.getById(repairId);
-    expect(repair, isNotNull);
+    expect(repair != null, isTrue);
     expect(repair!.totalCost, equals(90.0)); // 50 labor + 40 parts
     expect(repair.paidAmount, equals(10.0)); // 10 initial payment
     expect(repair.remainingAmount, equals(80.0)); // 90 - 10
