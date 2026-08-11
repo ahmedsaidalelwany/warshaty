@@ -5,6 +5,7 @@ import 'package:warshaty/core/error/failures.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_status.dart';
 import 'package:warshaty/features/repairs/domain/usecases/repair_usecases.dart';
+import 'package:warshaty/features/repairs/domain/usecases/update_repair_status.dart';
 import 'package:warshaty/features/repairs/presentation/cubit/repair_details_state.dart';
 
 class RepairDetailsCubit extends Cubit<RepairDetailsState> {
@@ -12,6 +13,7 @@ class RepairDetailsCubit extends Cubit<RepairDetailsState> {
     required this.getRepairDetails,
     required this.deleteRepair,
     required this.updateRepair,
+    required this.updateRepairStatus,
     required this.removeRepairPart,
     required this.addRepairPayment,
   }) : super(RepairDetailsInitial());
@@ -19,6 +21,7 @@ class RepairDetailsCubit extends Cubit<RepairDetailsState> {
   final GetRepairDetails getRepairDetails;
   final DeleteRepair deleteRepair;
   final UpdateRepair updateRepair;
+  final UpdateRepairStatus updateRepairStatus;
   final RemoveRepairPart removeRepairPart;
   final AddRepairPayment addRepairPayment;
 
@@ -48,17 +51,7 @@ class RepairDetailsCubit extends Cubit<RepairDetailsState> {
   Future<void> updateStatus(RepairStatus status) async {
     if (_currentRepair == null) return;
     final r = _currentRepair!;
-    final params = RepairParams(
-      customerId: r.customer.id,
-      bikeModel: r.bikeModel,
-      bikePlate: r.bikePlate,
-      problemDescription: r.problemDescription,
-      laborCost: r.laborCost,
-      status: status,
-      createdAt: r.createdAt,
-      notes: r.notes,
-    );
-    final result = await updateRepair(UpdateRepairParams(r.id, params));
+    final result = await updateRepairStatus(UpdateRepairStatusParams(r.id, status));
     result.fold(
       (failure) => emit(RepairDetailsError(failure.message)),
       (_) {

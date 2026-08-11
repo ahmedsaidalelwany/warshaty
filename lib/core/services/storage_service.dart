@@ -27,6 +27,15 @@ abstract class StorageService {
 
   int get hijriAdjustment;
   Future<bool> setHijriAdjustment(int days);
+
+  bool get debtDueNotificationsEnabled;
+  Future<bool> setDebtDueNotificationsEnabled(bool val);
+
+  bool get lowStockNotificationsEnabled;
+  Future<bool> setLowStockNotificationsEnabled(bool val);
+
+  bool get repairStatusNotificationsEnabled;
+  Future<bool> setRepairStatusNotificationsEnabled(bool val);
 }
 
 class StorageServiceImpl implements StorageService {
@@ -42,6 +51,9 @@ class StorageServiceImpl implements StorageService {
   static const String keyWorkshopPhone = 'workshop_phone';
   static const String keyWorkshopAddress = 'workshop_address';
   static const String keyHijriAdjustment = 'hijri_adjustment';
+  static const String keyDebtDueNotificationsEnabled = 'debt_due_notifications_enabled';
+  static const String keyLowStockNotificationsEnabled = 'low_stock_notifications_enabled';
+  static const String keyRepairStatusNotificationsEnabled = 'repair_status_notifications_enabled';
 
   // Locale
   @override
@@ -106,4 +118,20 @@ class StorageServiceImpl implements StorageService {
   int get hijriAdjustment => _prefs.getInt(keyHijriAdjustment) ?? 0;
   @override
   Future<bool> setHijriAdjustment(int days) => _prefs.setInt(keyHijriAdjustment, days);
+
+  // Notification Toggles
+  @override
+  bool get debtDueNotificationsEnabled => _prefs.getBool(keyDebtDueNotificationsEnabled) ?? true;
+  @override
+  Future<bool> setDebtDueNotificationsEnabled(bool val) => _prefs.setBool(keyDebtDueNotificationsEnabled, val);
+
+  @override
+  bool get lowStockNotificationsEnabled => _prefs.getBool(keyLowStockNotificationsEnabled) ?? true;
+  @override
+  Future<bool> setLowStockNotificationsEnabled(bool val) => _prefs.setBool(keyLowStockNotificationsEnabled, val);
+
+  @override
+  bool get repairStatusNotificationsEnabled => _prefs.getBool(keyRepairStatusNotificationsEnabled) ?? true;
+  @override
+  Future<bool> setRepairStatusNotificationsEnabled(bool val) => _prefs.setBool(keyRepairStatusNotificationsEnabled, val);
 }

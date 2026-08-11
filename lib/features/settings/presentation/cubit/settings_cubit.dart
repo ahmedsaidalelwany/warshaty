@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warshaty/core/services/storage_service.dart';
+import 'package:warshaty/features/settings/domain/usecases/update_debt_notification_setting.dart';
 import 'package:warshaty/features/settings/presentation/cubit/settings_state.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
 
-  SettingsCubit(this._storageService)
+  SettingsCubit(this._storageService, this._updateDebtNotificationSetting)
       : super(SettingsState(
           locale: Locale(_storageService.locale),
           themeMode: _storageService.themeMode,
           timeZone: _storageService.timeZone,
           isDstEnabled: _storageService.isDstEnabled,
           hijriAdjustment: _storageService.hijriAdjustment,
+          debtDueNotificationsEnabled: _storageService.debtDueNotificationsEnabled,
+          lowStockNotificationsEnabled: _storageService.lowStockNotificationsEnabled,
+          repairStatusNotificationsEnabled: _storageService.repairStatusNotificationsEnabled,
         ));
   final StorageService _storageService;
+  final UpdateDebtNotificationSetting _updateDebtNotificationSetting;
 
   Future<void> updateLocale(Locale locale) async {
     await _storageService.setLocale(locale.languageCode);
@@ -43,5 +48,20 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> updateHijriAdjustment(int adjustment) async {
     await _storageService.setHijriAdjustment(adjustment);
     emit(state.copyWith(hijriAdjustment: adjustment));
+  }
+
+  Future<void> updateDebtDueNotifications(bool isEnabled) async {
+    await _updateDebtNotificationSetting(isEnabled);
+    emit(state.copyWith(debtDueNotificationsEnabled: isEnabled));
+  }
+
+  Future<void> updateLowStockNotifications(bool isEnabled) async {
+    await _storageService.setLowStockNotificationsEnabled(isEnabled);
+    emit(state.copyWith(lowStockNotificationsEnabled: isEnabled));
+  }
+
+  Future<void> updateRepairStatusNotifications(bool isEnabled) async {
+    await _storageService.setRepairStatusNotificationsEnabled(isEnabled);
+    emit(state.copyWith(repairStatusNotificationsEnabled: isEnabled));
   }
 }

@@ -71,6 +71,7 @@ class RepairEntity { // Only payments specifically linked to this repair
     required this.problemDescription, required this.createdAt, required this.status, required this.laborCost, this.bikePlate,
     this.notes,
     this.updatedAt,
+    this.dueDate,
     this.parts = const [],
     this.payments = const [],
   });
@@ -82,6 +83,7 @@ class RepairEntity { // Only payments specifically linked to this repair
   final String? notes;
   final DateTime createdAt;
   final DateTime? updatedAt;
+  final DateTime? dueDate;
   final RepairStatus status;
   final double laborCost;
   
@@ -110,6 +112,7 @@ class RepairParams {
     required this.problemDescription, required this.laborCost, required this.status, this.bikePlate,
     this.createdAt,
     this.updatedAt,
+    this.dueDate,
     this.notes,
   });
   final int customerId;
@@ -120,6 +123,7 @@ class RepairParams {
   final RepairStatus status;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final DateTime? dueDate;
   final String? notes;
 }
 

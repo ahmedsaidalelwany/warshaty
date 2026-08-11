@@ -4,6 +4,10 @@ import 'package:warshaty/core/error/failures.dart';
 import 'package:warshaty/features/debts/domain/entities/debt_entity.dart';
 import 'package:warshaty/features/debts/domain/repositories/debt_repository.dart';
 import 'package:warshaty/features/debts/domain/usecases/debt_usecases.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
+import 'package:warshaty/features/repairs/domain/repositories/repair_repository.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_status.dart';
+import '../../../../helpers/fake_notification_service.dart';
 
 class FakeDebtRepository implements DebtRepository {
   bool shouldFail = false;
@@ -37,17 +41,30 @@ class FakeDebtRepository implements DebtRepository {
     return const Right([]);
   }
 }
+class FakeRepairRepository implements RepairRepository {
+  @override
+  Future<Either<Failure, List<RepairEntity>>> getRepairsByCustomer(int customerId) async {
+    return const Right([]);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   group('Debt UseCases', () {
     late FakeDebtRepository repository;
+    late FakeRepairRepository repairRepository;
+    late FakeNotificationService notificationService;
 
     setUp(() {
       repository = FakeDebtRepository();
+      repairRepository = FakeRepairRepository();
+      notificationService = FakeNotificationService();
     });
 
     test('RecordGeneralPayment forwards to repository on success', () async {
-      final usecase = RecordGeneralPayment(repository);
+      final usecase = RecordGeneralPayment(repository, repairRepository, notificationService);
       const params = RecordGeneralPaymentParams(
         customerId: 1,
         amount: 50,
@@ -64,7 +81,7 @@ void main() {
 
     test('RecordGeneralPayment returns Failure when repository fails', () async {
       repository.shouldFail = true;
-      final usecase = RecordGeneralPayment(repository);
+      final usecase = RecordGeneralPayment(repository, repairRepository, notificationService);
       const params = RecordGeneralPaymentParams(
         customerId: 1,
         amount: 50,

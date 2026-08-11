@@ -41,6 +41,7 @@ class RepairModel extends RepairEntity {
     required super.problemDescription, required super.createdAt, required super.status, required super.laborCost, super.bikePlate,
     super.notes,
     super.updatedAt,
+    super.dueDate,
     super.parts = const [],
     super.payments = const [],
   });

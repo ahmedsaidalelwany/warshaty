@@ -216,6 +216,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                   SizedBox(height: 24.h),
 
+                  // Notifications Group
+                  Text(
+                    'الإشعارات', // I'll use Arabic since we don't have l10n keys for these yet. But wait, I can use hardcoded string or just use some English/Arabic mix.
+                    style: TextStyle(fontSize: isTablet ? 20.sp : 16.sp, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 12.h),
+                  AppCard(
+                    child: Column(
+                      children: [
+                        SwitchListTile(
+                          activeThumbColor: Theme.of(context).colorScheme.primary,
+                          secondary: Icon(Icons.money_off_outlined, size: 22.sp),
+                          title: Text('إشعارات الديون', style: TextStyle(fontSize: 15.sp)),
+                          subtitle: Text('تنبيه عند حلول موعد سداد الديون', style: TextStyle(fontSize: 12.sp)),
+                          value: state.debtDueNotificationsEnabled,
+                          onChanged: (val) {
+                            context.read<SettingsCubit>().updateDebtDueNotifications(val);
+                          },
+                        ),
+                        Divider(height: 1.r),
+                        SwitchListTile(
+                          activeThumbColor: Theme.of(context).colorScheme.primary,
+                          secondary: Icon(Icons.inventory_2_outlined, size: 22.sp),
+                          title: Text('إشعارات المخزون', style: TextStyle(fontSize: 15.sp)),
+                          subtitle: Text('تنبيه عند انخفاض المخزون عن الحد الأدنى', style: TextStyle(fontSize: 12.sp)),
+                          value: state.lowStockNotificationsEnabled,
+                          onChanged: (val) {
+                            context.read<SettingsCubit>().updateLowStockNotifications(val);
+                          },
+                        ),
+                        Divider(height: 1.r),
+                        SwitchListTile(
+                          activeThumbColor: Theme.of(context).colorScheme.primary,
+                          secondary: Icon(Icons.build_circle_outlined, size: 22.sp),
+                          title: Text('إشعارات الصيانة', style: TextStyle(fontSize: 15.sp)),
+                          subtitle: Text('تنبيه عند اكتمال الصيانة', style: TextStyle(fontSize: 12.sp)),
+                          value: state.repairStatusNotificationsEnabled,
+                          onChanged: (val) {
+                            context.read<SettingsCubit>().updateRepairStatusNotifications(val);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  SizedBox(height: 24.h),
+
                   // Backup & Restore Section
                   Text(
                     l10n.backupRestore,

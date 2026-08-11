@@ -10,10 +10,13 @@ import 'package:warshaty/core/theme/app_theme.dart';
 import 'package:warshaty/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:warshaty/features/settings/presentation/cubit/settings_state.dart';
 import 'package:warshaty/l10n/app_localizations.dart';
+import 'package:warshaty/core/services/notification_service.dart';
+import 'package:warshaty/core/services/storage_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await di.init();
+  await sl<NotificationService>().init(sl<StorageService>().timeZone);
 
   runApp(
     BlocProvider(

@@ -5,6 +5,8 @@ import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_status.dart';
 import 'package:warshaty/features/repairs/domain/repositories/repair_repository.dart';
 import 'package:warshaty/features/repairs/domain/usecases/repair_usecases.dart';
+import '../../../../helpers/fake_notification_service.dart';
+import '../../../../helpers/fake_storage_service.dart';
 
 class FakeRepairRepository implements RepairRepository {
   bool shouldFail = false;
@@ -84,9 +86,13 @@ class FakeRepairRepository implements RepairRepository {
 void main() {
   group('Repair UseCases', () {
     late FakeRepairRepository repository;
+    late FakeNotificationService notificationService;
+    late FakeStorageService storageService;
 
     setUp(() {
       repository = FakeRepairRepository();
+      notificationService = FakeNotificationService();
+      storageService = FakeStorageService();
     });
 
     const defaultRepair = RepairParams(
@@ -98,7 +104,7 @@ void main() {
     );
 
     test('CreateRepairWithDetails calls repository correctly on success', () async {
-      final usecase = CreateRepairWithDetails(repository);
+      final usecase = CreateRepairWithDetails(repository, notificationService, storageService);
       const params = CreateRepairWithDetailsParams(
         repair: defaultRepair,
         parts: [
@@ -119,7 +125,7 @@ void main() {
 
     test('CreateRepairWithDetails returns Failure when repository fails', () async {
       repository.shouldFail = true;
-      final usecase = CreateRepairWithDetails(repository);
+      final usecase = CreateRepairWithDetails(repository, notificationService, storageService);
       const params = CreateRepairWithDetailsParams(
         repair: defaultRepair,
         parts: [],
@@ -136,7 +142,7 @@ void main() {
     });
 
     test('CreateRepairWithDetails handles zero parts and zero payment', () async {
-      final usecase = CreateRepairWithDetails(repository);
+      final usecase = CreateRepairWithDetails(repository, notificationService, storageService);
       const params = CreateRepairWithDetailsParams(
         repair: defaultRepair,
         parts: [],

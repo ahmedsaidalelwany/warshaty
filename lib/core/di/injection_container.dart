@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warshaty/core/database/app_database.dart';
 import 'package:warshaty/core/services/backup_service.dart';
 import 'package:warshaty/core/services/datetime_service.dart';
+import 'package:warshaty/core/services/notification_service.dart';
 import 'package:warshaty/core/services/storage_service.dart';
 import 'package:warshaty/features/customers/data/datasources/customers_local_data_source.dart';
 import 'package:warshaty/features/customers/data/repositories/customer_repository_impl.dart';
@@ -29,9 +30,11 @@ import 'package:warshaty/features/repairs/data/datasources/repairs_local_data_so
 import 'package:warshaty/features/repairs/data/repositories/repair_repository_impl.dart';
 import 'package:warshaty/features/repairs/domain/repositories/repair_repository.dart';
 import 'package:warshaty/features/repairs/domain/usecases/repair_usecases.dart';
+import 'package:warshaty/features/repairs/domain/usecases/update_repair_status.dart';
 import 'package:warshaty/features/repairs/presentation/cubit/create_repair_cubit.dart';
 import 'package:warshaty/features/repairs/presentation/cubit/repair_details_cubit.dart';
 import 'package:warshaty/features/repairs/presentation/cubit/repairs_cubit.dart';
+import 'package:warshaty/features/settings/domain/usecases/update_debt_notification_setting.dart';
 import 'package:warshaty/features/settings/presentation/cubit/settings_cubit.dart';
 
 final sl = GetIt.instance;
@@ -58,6 +61,8 @@ Future<void> init() async {
 
   sl.registerLazySingleton<BackupService>(() => BackupServiceImpl(sl()));
 
+  sl.registerLazySingleton<NotificationService>(() => NotificationServiceImpl());
+
   //! Features
   initCustomersFeature();
   initInventoryFeature();
@@ -68,7 +73,8 @@ Future<void> init() async {
 }
 
 void initSettingsFeature() {
-  sl.registerFactory(() => SettingsCubit(sl()));
+  sl.registerLazySingleton(() => UpdateDebtNotificationSetting(sl(), sl(), sl()));
+  sl.registerFactory(() => SettingsCubit(sl(), sl()));
 }
 
 void initDashboardFeature() {
@@ -125,7 +131,7 @@ void initInventoryFeature() {
   sl.registerLazySingleton(() => GetInventoryItems(sl()));
   sl.registerLazySingleton(() => SearchInventory(sl()));
   sl.registerLazySingleton(() => AddInventoryItem(sl()));
-  sl.registerLazySingleton(() => UpdateInventoryItem(sl()));
+  sl.registerLazySingleton(() => UpdateInventoryItem(sl(), sl(), sl()));
   sl.registerLazySingleton(() => DeleteInventoryItem(sl()));
   sl.registerLazySingleton(() => FindInventoryItemByBarcode(sl()));
   sl.registerLazySingleton(() => const GenerateBarcodeForItem());
@@ -144,6 +150,7 @@ void initRepairsFeature() {
     getRepairDetails: sl(),
     deleteRepair: sl(),
     updateRepair: sl(),
+    updateRepairStatus: sl(),
     removeRepairPart: sl(),
     addRepairPayment: sl(),
   ));
@@ -155,13 +162,14 @@ void initRepairsFeature() {
   sl.registerLazySingleton(() => GetRepairs(sl()));
   sl.registerLazySingleton(() => GetRepairDetails(sl()));
   sl.registerLazySingleton(() => AddRepair(sl()));
-  sl.registerLazySingleton(() => UpdateRepair(sl()));
+  sl.registerLazySingleton(() => UpdateRepair(sl(), sl(), sl()));
   sl.registerLazySingleton(() => DeleteRepair(sl()));
   sl.registerLazySingleton(() => AddRepairPart(sl()));
   sl.registerLazySingleton(() => RemoveRepairPart(sl()));
-  sl.registerLazySingleton(() => AddRepairPayment(sl()));
-  sl.registerLazySingleton(() => CreateRepairWithDetails(sl()));
+  sl.registerLazySingleton(() => AddRepairPayment(sl(), sl()));
+  sl.registerLazySingleton(() => CreateRepairWithDetails(sl(), sl(), sl()));
   sl.registerLazySingleton(() => GetRepairsByCustomer(sl()));
+  sl.registerLazySingleton(() => UpdateRepairStatus(sl(), sl(), sl()));
 
   sl.registerLazySingleton<RepairsLocalDataSource>(() => RepairsLocalDataSourceImpl(sl(), sl()));
   sl.registerLazySingleton<RepairRepository>(() => RepairRepositoryImpl(sl()));
@@ -178,7 +186,7 @@ void initDebtsFeature() {
   // UseCases
   sl.registerLazySingleton(() => GetCustomerDebts(sl()));
   sl.registerLazySingleton(() => GetPaymentsHistory(sl()));
-  sl.registerLazySingleton(() => RecordGeneralPayment(sl()));
+  sl.registerLazySingleton(() => RecordGeneralPayment(sl(), sl(), sl()));
   sl.registerLazySingleton(() => GetPaymentsByCustomer(sl()));
 
   // Data

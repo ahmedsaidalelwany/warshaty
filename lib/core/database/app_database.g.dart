@@ -1180,6 +1180,17 @@ class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _dueDateMeta = const VerificationMeta(
+    'dueDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dueDate = GeneratedColumn<DateTime>(
+    'due_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1196,6 +1207,7 @@ class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
     notes,
     createdAt,
     updatedAt,
+    dueDate,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1302,6 +1314,12 @@ class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
+    if (data.containsKey('due_date')) {
+      context.handle(
+        _dueDateMeta,
+        dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta),
+      );
+    }
     return context;
   }
 
@@ -1367,6 +1385,10 @@ class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       ),
+      dueDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}due_date'],
+      ),
     );
   }
 
@@ -1391,6 +1413,7 @@ class Repair extends DataClass implements Insertable<Repair> {
   final String? notes;
   final DateTime createdAt;
   final DateTime? updatedAt;
+  final DateTime? dueDate;
   const Repair({
     required this.id,
     required this.customerId,
@@ -1406,6 +1429,7 @@ class Repair extends DataClass implements Insertable<Repair> {
     this.notes,
     required this.createdAt,
     this.updatedAt,
+    this.dueDate,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1429,6 +1453,9 @@ class Repair extends DataClass implements Insertable<Repair> {
     map['created_at'] = Variable<DateTime>(createdAt);
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    if (!nullToAbsent || dueDate != null) {
+      map['due_date'] = Variable<DateTime>(dueDate);
     }
     return map;
   }
@@ -1455,6 +1482,9 @@ class Repair extends DataClass implements Insertable<Repair> {
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
+      dueDate: dueDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDate),
     );
   }
 
@@ -1480,6 +1510,7 @@ class Repair extends DataClass implements Insertable<Repair> {
       notes: serializer.fromJson<String?>(json['notes']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      dueDate: serializer.fromJson<DateTime?>(json['dueDate']),
     );
   }
   @override
@@ -1500,6 +1531,7 @@ class Repair extends DataClass implements Insertable<Repair> {
       'notes': serializer.toJson<String?>(notes),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'dueDate': serializer.toJson<DateTime?>(dueDate),
     };
   }
 
@@ -1518,6 +1550,7 @@ class Repair extends DataClass implements Insertable<Repair> {
     Value<String?> notes = const Value.absent(),
     DateTime? createdAt,
     Value<DateTime?> updatedAt = const Value.absent(),
+    Value<DateTime?> dueDate = const Value.absent(),
   }) => Repair(
     id: id ?? this.id,
     customerId: customerId ?? this.customerId,
@@ -1533,6 +1566,7 @@ class Repair extends DataClass implements Insertable<Repair> {
     notes: notes.present ? notes.value : this.notes,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    dueDate: dueDate.present ? dueDate.value : this.dueDate,
   );
   Repair copyWithCompanion(RepairsCompanion data) {
     return Repair(
@@ -1558,6 +1592,7 @@ class Repair extends DataClass implements Insertable<Repair> {
       notes: data.notes.present ? data.notes.value : this.notes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
     );
   }
 
@@ -1577,7 +1612,8 @@ class Repair extends DataClass implements Insertable<Repair> {
           ..write('remainingAmount: $remainingAmount, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('dueDate: $dueDate')
           ..write(')'))
         .toString();
   }
@@ -1598,6 +1634,7 @@ class Repair extends DataClass implements Insertable<Repair> {
     notes,
     createdAt,
     updatedAt,
+    dueDate,
   );
   @override
   bool operator ==(Object other) =>
@@ -1616,7 +1653,8 @@ class Repair extends DataClass implements Insertable<Repair> {
           other.remainingAmount == this.remainingAmount &&
           other.notes == this.notes &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.dueDate == this.dueDate);
 }
 
 class RepairsCompanion extends UpdateCompanion<Repair> {
@@ -1634,6 +1672,7 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
   final Value<String?> notes;
   final Value<DateTime> createdAt;
   final Value<DateTime?> updatedAt;
+  final Value<DateTime?> dueDate;
   const RepairsCompanion({
     this.id = const Value.absent(),
     this.customerId = const Value.absent(),
@@ -1649,6 +1688,7 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.dueDate = const Value.absent(),
   });
   RepairsCompanion.insert({
     this.id = const Value.absent(),
@@ -1665,6 +1705,7 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.dueDate = const Value.absent(),
   }) : customerId = Value(customerId),
        bikeModel = Value(bikeModel),
        problemDescription = Value(problemDescription);
@@ -1683,6 +1724,7 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
     Expression<String>? notes,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<DateTime>? dueDate,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1699,6 +1741,7 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
       if (notes != null) 'notes': notes,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (dueDate != null) 'due_date': dueDate,
     });
   }
 
@@ -1717,6 +1760,7 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
     Value<String?>? notes,
     Value<DateTime>? createdAt,
     Value<DateTime?>? updatedAt,
+    Value<DateTime?>? dueDate,
   }) {
     return RepairsCompanion(
       id: id ?? this.id,
@@ -1733,6 +1777,7 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      dueDate: dueDate ?? this.dueDate,
     );
   }
 
@@ -1781,6 +1826,9 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (dueDate.present) {
+      map['due_date'] = Variable<DateTime>(dueDate.value);
+    }
     return map;
   }
 
@@ -1800,7 +1848,8 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
           ..write('remainingAmount: $remainingAmount, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('dueDate: $dueDate')
           ..write(')'))
         .toString();
   }
@@ -3634,6 +3683,7 @@ typedef $$RepairsTableCreateCompanionBuilder =
       Value<String?> notes,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
+      Value<DateTime?> dueDate,
     });
 typedef $$RepairsTableUpdateCompanionBuilder =
     RepairsCompanion Function({
@@ -3651,6 +3701,7 @@ typedef $$RepairsTableUpdateCompanionBuilder =
       Value<String?> notes,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
+      Value<DateTime?> dueDate,
     });
 
 final class $$RepairsTableReferences
@@ -3764,6 +3815,11 @@ class $$RepairsTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3890,6 +3946,11 @@ class $$RepairsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CustomersTableOrderingComposer get customerId {
     final $$CustomersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3967,6 +4028,9 @@ class $$RepairsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => column);
 
   $$CustomersTableAnnotationComposer get customerId {
     final $$CustomersTableAnnotationComposer composer = $composerBuilder(
@@ -4059,6 +4123,7 @@ class $$RepairsTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> dueDate = const Value.absent(),
               }) => RepairsCompanion(
                 id: id,
                 customerId: customerId,
@@ -4074,6 +4139,7 @@ class $$RepairsTableTableManager
                 notes: notes,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                dueDate: dueDate,
               ),
           createCompanionCallback:
               ({
@@ -4091,6 +4157,7 @@ class $$RepairsTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> dueDate = const Value.absent(),
               }) => RepairsCompanion.insert(
                 id: id,
                 customerId: customerId,
@@ -4106,6 +4173,7 @@ class $$RepairsTableTableManager
                 notes: notes,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                dueDate: dueDate,
               ),
           withReferenceMapper: (p0) => p0
               .map(

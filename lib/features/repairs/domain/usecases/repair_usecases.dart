@@ -2,6 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:warshaty/core/error/failures.dart';
 import 'package:warshaty/core/usecases/usecase.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
+import 'package:warshaty/core/services/notification_service.dart';
+import 'package:warshaty/core/services/storage_service.dart';
 import 'package:warshaty/features/repairs/domain/repositories/repair_repository.dart';
 
 class GetRepairs implements StreamUseCase<List<RepairEntity>, NoParams> {
@@ -35,11 +37,38 @@ class UpdateRepairParams {
 }
 
 class UpdateRepair implements UseCase<bool, UpdateRepairParams> {
-  UpdateRepair(this._repository);
+  UpdateRepair(this._repository, this._notificationService, this._storageService);
   final RepairRepository _repository;
+  final NotificationService _notificationService;
+  final StorageService _storageService;
   
   @override
-  Future<Either<Failure, bool>> call(UpdateRepairParams params) => _repository.update(params.id, params.params);
+  Future<Either<Failure, bool>> call(UpdateRepairParams params) async {
+    final result = await _repository.update(params.id, params.params);
+    return result.fold(
+      (failure) => Left(failure),
+      (success) async {
+        final repairEither = await _repository.getById(params.id);
+        repairEither.fold(
+          (f) {},
+          (repair) {
+            if (repair != null) {
+              _notificationService.cancelDebtReminder(repair.id);
+              if (repair.remainingAmount > 0 && repair.dueDate != null && _storageService.debtDueNotificationsEnabled) {
+                _notificationService.scheduleDebtReminder(
+                  repair,
+                  'Debt Reminder',
+                  'Unpaid balance of ${repair.remainingAmount} for ${repair.customer.name}',
+                  repair.dueDate!,
+                );
+              }
+            }
+          },
+        );
+        return Right(success);
+      }
+    );
+  }
 }
 
 class DeleteRepair implements UseCase<void, int> {
@@ -76,12 +105,29 @@ class AddRepairPaymentParams {
 }
 
 class AddRepairPayment implements UseCase<void, AddRepairPaymentParams> {
-  AddRepairPayment(this._repository);
+  AddRepairPayment(this._repository, this._notificationService);
   final RepairRepository _repository;
+  final NotificationService _notificationService;
   
   @override
-  Future<Either<Failure, void>> call(AddRepairPaymentParams params) => 
-      _repository.addPayment(params.repairId, params.customerId, params.amount, params.notes);
+  Future<Either<Failure, void>> call(AddRepairPaymentParams params) async {
+    final result = await _repository.addPayment(params.repairId, params.customerId, params.amount, params.notes);
+    return result.fold(
+      (failure) => Left(failure),
+      (success) async {
+        final repairEither = await _repository.getById(params.repairId);
+        repairEither.fold(
+          (f) {},
+          (repair) {
+            if (repair != null && repair.remainingAmount <= 0) {
+              _notificationService.cancelDebtReminder(repair.id);
+            }
+          },
+        );
+        return Right(success);
+      }
+    );
+  }
 }
 
 class CreateRepairWithDetailsParams {
@@ -97,12 +143,35 @@ class CreateRepairWithDetailsParams {
 }
 
 class CreateRepairWithDetails implements UseCase<int, CreateRepairWithDetailsParams> {
-  CreateRepairWithDetails(this._repository);
+  CreateRepairWithDetails(this._repository, this._notificationService, this._storageService);
   final RepairRepository _repository;
+  final NotificationService _notificationService;
+  final StorageService _storageService;
   
   @override
-  Future<Either<Failure, int>> call(CreateRepairWithDetailsParams params) => 
-      _repository.createRepairWithDetails(params.repair, params.parts, params.initialPayment);
+  Future<Either<Failure, int>> call(CreateRepairWithDetailsParams params) async {
+    final result = await _repository.createRepairWithDetails(params.repair, params.parts, params.initialPayment);
+    return result.fold(
+      (failure) => Left(failure),
+      (repairId) async {
+        final repairEither = await _repository.getById(repairId);
+        repairEither.fold(
+          (f) {},
+          (repair) {
+            if (repair != null && repair.remainingAmount > 0 && repair.dueDate != null && _storageService.debtDueNotificationsEnabled) {
+              _notificationService.scheduleDebtReminder(
+                repair,
+                'Debt Reminder',
+                'Unpaid balance of ${repair.remainingAmount} for ${repair.customer.name}',
+                repair.dueDate!,
+              );
+            }
+          },
+        );
+        return Right(repairId);
+      }
+    );
+  }
 }
 
 class GetRepairsByCustomer implements UseCase<List<RepairEntity>, int> {
