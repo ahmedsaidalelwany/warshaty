@@ -12,6 +12,7 @@ class RoutePaths {
   static const String repairCreate = 'create';
   static const String repairDetails = 'details/:id';
   static const String inventory = '/inventory';
+  static const String barcodeScanner = 'scanner';
   static const String debts = '/debts';
   static const String settings = '/settings';
 }

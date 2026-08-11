@@ -6,12 +6,16 @@ import 'package:warshaty/core/widgets/app_button.dart';
 import 'package:warshaty/core/widgets/app_text_field.dart';
 import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
 import 'package:warshaty/features/inventory/presentation/cubit/inventory_cubit.dart';
+import 'package:warshaty/features/inventory/domain/usecases/generate_barcode_for_item.dart';
+import 'package:warshaty/core/di/injection_container.dart';
+import 'package:barcode_widget/barcode_widget.dart';
 
 void showAddInventoryDialog(BuildContext context, {InventoryItemEntity? existing}) {
   final l10n = context.l10n;
   final isEdit = existing != null;
   final nameController = TextEditingController(text: existing?.name);
   final codeController = TextEditingController(text: existing?.partNumber);
+  final barcodeController = TextEditingController(text: existing?.barcode);
   final qtyController = TextEditingController(text: existing?.quantity.toString() ?? '1');
   final minQtyController = TextEditingController(text: existing?.minQuantity.toString() ?? '2');
   final buyPriceController = TextEditingController(text: existing?.purchasePrice.toString() ?? '0');
@@ -37,6 +41,41 @@ void showAddInventoryDialog(BuildContext context, {InventoryItemEntity? existing
                 AppTextField(
                   label: l10n.partNumber,
                   controller: codeController,
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: AppTextField(
+                        label: 'Barcode',
+                        controller: barcodeController,
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.qr_code_scanner),
+                      color: Theme.of(context).primaryColor,
+                      onPressed: () async {
+                        final result = await Navigator.of(context).pushNamed('/inventory/scanner');
+                        if (result != null && result is String) {
+                          barcodeController.text = result;
+                        }
+                      },
+                      tooltip: 'Scan Barcode',
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.auto_awesome),
+                      color: Theme.of(context).primaryColor,
+                      onPressed: () {
+                        final gen = sl<GenerateBarcodeForItem>();
+                        final result = gen();
+                        result.fold(
+                          (l) => null,
+                          (r) => barcodeController.text = r,
+                        );
+                      },
+                      tooltip: 'Generate Barcode',
+                    ),
+                  ],
                 ),
                 Row(
                   children: [
@@ -80,6 +119,26 @@ void showAddInventoryDialog(BuildContext context, {InventoryItemEntity? existing
                     ),
                   ],
                 ),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: barcodeController,
+                  builder: (context, value, child) {
+                    if (value.text.trim().isNotEmpty) {
+                      return Padding(
+                        padding: EdgeInsets.only(top: 16.h),
+                        child: Center(
+                          child: BarcodeWidget(
+                            barcode: Barcode.code128(),
+                            data: value.text.trim(),
+                            width: 200.w,
+                            height: 80.h,
+                            drawText: true,
+                          ),
+                        ),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
               ],
             ),
           ),
@@ -106,6 +165,7 @@ void showAddInventoryDialog(BuildContext context, {InventoryItemEntity? existing
                 final params = InventoryItemParams(
                   name: nameController.text.trim(),
                   partNumber: codeController.text.trim().isEmpty ? null : codeController.text.trim(),
+                  barcode: barcodeController.text.trim().isEmpty ? null : barcodeController.text.trim(),
                   quantity: int.parse(qtyController.text.trim()),
                   minQuantity: int.parse(minQtyController.text.trim()),
                   purchasePrice: double.parse(buyPriceController.text.trim()),

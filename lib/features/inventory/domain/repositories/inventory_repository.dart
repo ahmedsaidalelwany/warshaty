@@ -16,6 +16,9 @@ abstract class InventoryRepository {
   /// Retrieves a single item by [id].
   Future<Either<Failure, InventoryItemEntity?>> getById(int id);
 
+  /// Retrieves a single item by [barcode].
+  Future<Either<Failure, InventoryItemEntity?>> getByBarcode(String barcode);
+
   /// Adds a new inventory item.
   Future<Either<Failure, int>> add(InventoryItemParams params);
 

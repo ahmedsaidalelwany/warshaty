@@ -8,6 +8,7 @@ import 'package:warshaty/features/customers/data/datasources/customers_local_dat
 import 'package:warshaty/features/customers/data/repositories/customer_repository_impl.dart';
 import 'package:warshaty/features/customers/domain/repositories/customer_repository.dart';
 import 'package:warshaty/features/customers/domain/usecases/customer_usecases.dart';
+import 'package:warshaty/features/customers/domain/usecases/get_customer_full_profile.dart';
 import 'package:warshaty/features/customers/presentation/cubit/customer_details_cubit.dart';
 import 'package:warshaty/features/customers/presentation/cubit/customers_cubit.dart';
 import 'package:warshaty/features/dashboard/domain/usecases/dashboard_usecases.dart';
@@ -21,6 +22,8 @@ import 'package:warshaty/features/inventory/data/datasources/inventory_local_dat
 import 'package:warshaty/features/inventory/data/repositories/inventory_repository_impl.dart';
 import 'package:warshaty/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:warshaty/features/inventory/domain/usecases/inventory_usecases.dart';
+import 'package:warshaty/features/inventory/domain/usecases/find_inventory_item_by_barcode.dart';
+import 'package:warshaty/features/inventory/domain/usecases/generate_barcode_for_item.dart';
 import 'package:warshaty/features/inventory/presentation/cubit/inventory_cubit.dart';
 import 'package:warshaty/features/repairs/data/datasources/repairs_local_data_source.dart';
 import 'package:warshaty/features/repairs/data/repositories/repair_repository_impl.dart';
@@ -124,6 +127,8 @@ void initInventoryFeature() {
   sl.registerLazySingleton(() => AddInventoryItem(sl()));
   sl.registerLazySingleton(() => UpdateInventoryItem(sl()));
   sl.registerLazySingleton(() => DeleteInventoryItem(sl()));
+  sl.registerLazySingleton(() => FindInventoryItemByBarcode(sl()));
+  sl.registerLazySingleton(() => const GenerateBarcodeForItem());
 
   sl.registerLazySingleton<InventoryLocalDataSource>(() => InventoryLocalDataSourceImpl(sl()));
   sl.registerLazySingleton<InventoryRepository>(() => InventoryRepositoryImpl(sl()));

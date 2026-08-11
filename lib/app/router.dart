@@ -19,6 +19,7 @@ import 'package:warshaty/features/repairs/presentation/repair_details_screen.dar
 import 'package:warshaty/features/repairs/presentation/repairs_screen.dart';
 import 'package:warshaty/features/settings/presentation/settings_screen.dart';
 import 'package:warshaty/features/splash/presentation/splash_screen.dart';
+import 'package:warshaty/features/inventory/presentation/screens/barcode_scanner_screen.dart';
 
 final appRouter = GoRouter(
     initialLocation: RoutePaths.splash,
@@ -108,6 +109,12 @@ final appRouter = GoRouter(
               create: (context) => sl<InventoryCubit>(),
               child: const InventoryScreen(),
             ),
+            routes: [
+              GoRoute(
+                path: RoutePaths.barcodeScanner,
+                builder: (context, state) => const BarcodeScannerScreen(),
+              ),
+            ],
           ),
           GoRoute(
             path: RoutePaths.debts,

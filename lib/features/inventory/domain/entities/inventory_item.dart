@@ -7,11 +7,13 @@ class InventoryItemEntity {
     required this.id,
     required this.name,
     required this.quantity, required this.minQuantity, required this.purchasePrice, required this.sellingPrice, required this.createdAt, this.partNumber,
+    this.barcode,
     this.notes,
   });
   final int id;
   final String name;
   final String? partNumber;
+  final String? barcode;
   final int quantity;
   final int minQuantity;
   final double purchasePrice;
@@ -28,11 +30,18 @@ class InventoryItemParams {
 
   const InventoryItemParams({
     required this.name,
-    required this.quantity, required this.minQuantity, required this.purchasePrice, required this.sellingPrice, this.partNumber,
+    required this.quantity,
+    required this.minQuantity,
+    required this.purchasePrice,
+    required this.sellingPrice,
+    this.partNumber,
+    this.barcode,
     this.notes,
   });
+
   final String name;
   final String? partNumber;
+  final String? barcode;
   final int quantity;
   final int minQuantity;
   final double purchasePrice;

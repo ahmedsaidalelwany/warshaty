@@ -5,7 +5,13 @@ class InventoryItemModel extends InventoryItemEntity {
   const InventoryItemModel({
     required super.id,
     required super.name,
-    required super.quantity, required super.minQuantity, required super.purchasePrice, required super.sellingPrice, required super.createdAt, super.partNumber,
+    required super.quantity,
+    required super.minQuantity,
+    required super.purchasePrice,
+    required super.sellingPrice,
+    required super.createdAt,
+    super.partNumber,
+    super.barcode,
     super.notes,
   });
 
@@ -14,6 +20,7 @@ class InventoryItemModel extends InventoryItemEntity {
       id: row.id,
       name: row.name,
       partNumber: row.partNumber,
+      barcode: row.barcode,
       quantity: row.quantity,
       minQuantity: row.minQuantity,
       purchasePrice: row.purchasePrice,

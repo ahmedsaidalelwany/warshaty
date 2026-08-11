@@ -44,6 +44,16 @@ class InventoryRepositoryImpl implements InventoryRepository {
   }
 
   @override
+  Future<Either<Failure, InventoryItemEntity?>> getByBarcode(String barcode) async {
+    try {
+      final model = await _localDataSource.getByBarcode(barcode);
+      return Right(model);
+    } catch (e) {
+      return Left(DatabaseFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, int>> add(InventoryItemParams params) async {
     try {
       final id = await _localDataSource.add(params);

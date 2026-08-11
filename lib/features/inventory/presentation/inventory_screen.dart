@@ -10,6 +10,8 @@ import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart'
 import 'package:warshaty/features/inventory/presentation/cubit/inventory_cubit.dart';
 import 'package:warshaty/features/inventory/presentation/cubit/inventory_state.dart';
 import 'package:warshaty/features/inventory/presentation/widgets/add_inventory_dialog.dart';
+import 'package:warshaty/features/inventory/domain/usecases/find_inventory_item_by_barcode.dart';
+import 'package:warshaty/core/di/injection_container.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -57,6 +59,28 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 onChanged: (val) {
                   context.read<InventoryCubit>().search(val);
                 },
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.qr_code_scanner),
+                  onPressed: () async {
+                    final result = await Navigator.of(context).pushNamed('/inventory/scanner');
+                    if (result != null && result is String) {
+                      final findUseCase = sl<FindInventoryItemByBarcode>();
+                      final itemResult = await findUseCase(result);
+                      if (context.mounted) {
+                        itemResult.fold(
+                          (l) => SnackbarHelper.showError(context, 'Barcode not found'),
+                          (item) {
+                            if (item != null) {
+                              showAddInventoryDialog(context, existing: item);
+                            } else {
+                              SnackbarHelper.showError(context, 'Barcode not found');
+                            }
+                          },
+                        );
+                      }
+                    }
+                  },
+                ),
               ),
               SizedBox(height: 16.h),
 

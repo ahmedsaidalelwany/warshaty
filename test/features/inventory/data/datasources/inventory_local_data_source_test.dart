@@ -99,4 +99,52 @@ void main() {
       expect(item?.quantity, 0);
     });
   });
+
+  group('Barcode Functionality', () {
+    test('getByBarcode returns item when match found', () async {
+      await dataSource.add(const InventoryItemParams(
+        name: 'Tire',
+        barcode: '123456',
+        quantity: 1,
+        minQuantity: 1,
+        purchasePrice: 10,
+        sellingPrice: 15,
+      ));
+
+      final result = await dataSource.getByBarcode('123456');
+      expect(result, isNotNull);
+      expect(result?.name, 'Tire');
+    });
+
+    test('getByBarcode returns null when no match', () async {
+      final result = await dataSource.getByBarcode('999999');
+      expect(result, isNull);
+    });
+
+    test('enforces duplicate data protection for barcode', () async {
+      await dataSource.add(const InventoryItemParams(
+        name: 'Unique Item 1',
+        barcode: 'BARCODE1',
+        quantity: 1,
+        minQuantity: 1,
+        purchasePrice: 10,
+        sellingPrice: 15,
+      ));
+
+      // Attempting to add another item with the same barcode should throw an exception
+      try {
+        await dataSource.add(const InventoryItemParams(
+          name: 'Unique Item 2',
+          barcode: 'BARCODE1', // Duplicate
+          quantity: 1,
+          minQuantity: 1,
+          purchasePrice: 10,
+          sellingPrice: 15,
+        ));
+        fail('Should throw exception for duplicate barcode');
+      } catch (e) {
+        expect(e.toString().contains('UNIQUE constraint failed'), true);
+      }
+    });
+  });
 }

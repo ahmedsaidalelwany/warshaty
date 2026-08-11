@@ -4,6 +4,7 @@ import 'package:warshaty/core/error/failures.dart';
 import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
 import 'package:warshaty/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:warshaty/features/inventory/domain/usecases/inventory_usecases.dart';
+import 'package:warshaty/features/inventory/domain/usecases/find_inventory_item_by_barcode.dart';
 
 class FakeInventoryRepository implements InventoryRepository {
   bool shouldFail = false;
@@ -49,6 +50,12 @@ class FakeInventoryRepository implements InventoryRepository {
   @override
   Future<Either<Failure, InventoryItemEntity?>> getById(int id) async {
     if (shouldFail) return const Left(DatabaseFailure('Get by id failed'));
+    return const Right(null);
+  }
+
+  @override
+  Future<Either<Failure, InventoryItemEntity?>> getByBarcode(String barcode) async {
+    if (shouldFail) return const Left(DatabaseFailure('Get by barcode failed'));
     return const Right(null);
   }
 
@@ -104,6 +111,20 @@ void main() {
         (l) => fail('Should be right'),
         (r) => expect(r, isEmpty),
       );
+    });
+
+    test('FindInventoryItemByBarcode handles success and empty barcode', () async {
+      final usecase = FindInventoryItemByBarcode(repository);
+      
+      final emptyResult = await usecase('   ');
+      expect(emptyResult.isLeft(), true);
+      emptyResult.fold(
+        (l) => expect(l, isA<ValidationFailure>()),
+        (r) => fail('Should be left'),
+      );
+
+      final validResult = await usecase('123456');
+      expect(validResult.isRight(), true);
     });
   });
 }

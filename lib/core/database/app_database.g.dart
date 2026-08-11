@@ -447,6 +447,18 @@ class $InventoryTable extends Inventory
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _barcodeMeta = const VerificationMeta(
+    'barcode',
+  );
+  @override
+  late final GeneratedColumn<String> barcode = GeneratedColumn<String>(
+    'barcode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
   static const VerificationMeta _quantityMeta = const VerificationMeta(
     'quantity',
   );
@@ -481,7 +493,7 @@ class $InventoryTable extends Inventory
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0.0),
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _sellingPriceMeta = const VerificationMeta(
     'sellingPrice',
@@ -493,7 +505,7 @@ class $InventoryTable extends Inventory
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0.0),
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _notesMeta = const VerificationMeta('notes');
   @override
@@ -521,6 +533,7 @@ class $InventoryTable extends Inventory
     id,
     name,
     partNumber,
+    barcode,
     quantity,
     minQuantity,
     purchasePrice,
@@ -555,6 +568,12 @@ class $InventoryTable extends Inventory
       context.handle(
         _partNumberMeta,
         partNumber.isAcceptableOrUnknown(data['part_number']!, _partNumberMeta),
+      );
+    }
+    if (data.containsKey('barcode')) {
+      context.handle(
+        _barcodeMeta,
+        barcode.isAcceptableOrUnknown(data['barcode']!, _barcodeMeta),
       );
     }
     if (data.containsKey('quantity')) {
@@ -623,6 +642,10 @@ class $InventoryTable extends Inventory
         DriftSqlType.string,
         data['${effectivePrefix}part_number'],
       ),
+      barcode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}barcode'],
+      ),
       quantity: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}quantity'],
@@ -660,6 +683,7 @@ class InventoryData extends DataClass implements Insertable<InventoryData> {
   final int id;
   final String name;
   final String? partNumber;
+  final String? barcode;
   final int quantity;
   final int minQuantity;
   final double purchasePrice;
@@ -670,6 +694,7 @@ class InventoryData extends DataClass implements Insertable<InventoryData> {
     required this.id,
     required this.name,
     this.partNumber,
+    this.barcode,
     required this.quantity,
     required this.minQuantity,
     required this.purchasePrice,
@@ -684,6 +709,9 @@ class InventoryData extends DataClass implements Insertable<InventoryData> {
     map['name'] = Variable<String>(name);
     if (!nullToAbsent || partNumber != null) {
       map['part_number'] = Variable<String>(partNumber);
+    }
+    if (!nullToAbsent || barcode != null) {
+      map['barcode'] = Variable<String>(barcode);
     }
     map['quantity'] = Variable<int>(quantity);
     map['min_quantity'] = Variable<int>(minQuantity);
@@ -703,6 +731,9 @@ class InventoryData extends DataClass implements Insertable<InventoryData> {
       partNumber: partNumber == null && nullToAbsent
           ? const Value.absent()
           : Value(partNumber),
+      barcode: barcode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(barcode),
       quantity: Value(quantity),
       minQuantity: Value(minQuantity),
       purchasePrice: Value(purchasePrice),
@@ -723,6 +754,7 @@ class InventoryData extends DataClass implements Insertable<InventoryData> {
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       partNumber: serializer.fromJson<String?>(json['partNumber']),
+      barcode: serializer.fromJson<String?>(json['barcode']),
       quantity: serializer.fromJson<int>(json['quantity']),
       minQuantity: serializer.fromJson<int>(json['minQuantity']),
       purchasePrice: serializer.fromJson<double>(json['purchasePrice']),
@@ -738,6 +770,7 @@ class InventoryData extends DataClass implements Insertable<InventoryData> {
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
       'partNumber': serializer.toJson<String?>(partNumber),
+      'barcode': serializer.toJson<String?>(barcode),
       'quantity': serializer.toJson<int>(quantity),
       'minQuantity': serializer.toJson<int>(minQuantity),
       'purchasePrice': serializer.toJson<double>(purchasePrice),
@@ -751,6 +784,7 @@ class InventoryData extends DataClass implements Insertable<InventoryData> {
     int? id,
     String? name,
     Value<String?> partNumber = const Value.absent(),
+    Value<String?> barcode = const Value.absent(),
     int? quantity,
     int? minQuantity,
     double? purchasePrice,
@@ -761,6 +795,7 @@ class InventoryData extends DataClass implements Insertable<InventoryData> {
     id: id ?? this.id,
     name: name ?? this.name,
     partNumber: partNumber.present ? partNumber.value : this.partNumber,
+    barcode: barcode.present ? barcode.value : this.barcode,
     quantity: quantity ?? this.quantity,
     minQuantity: minQuantity ?? this.minQuantity,
     purchasePrice: purchasePrice ?? this.purchasePrice,
@@ -775,6 +810,7 @@ class InventoryData extends DataClass implements Insertable<InventoryData> {
       partNumber: data.partNumber.present
           ? data.partNumber.value
           : this.partNumber,
+      barcode: data.barcode.present ? data.barcode.value : this.barcode,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       minQuantity: data.minQuantity.present
           ? data.minQuantity.value
@@ -796,6 +832,7 @@ class InventoryData extends DataClass implements Insertable<InventoryData> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('partNumber: $partNumber, ')
+          ..write('barcode: $barcode, ')
           ..write('quantity: $quantity, ')
           ..write('minQuantity: $minQuantity, ')
           ..write('purchasePrice: $purchasePrice, ')
@@ -811,6 +848,7 @@ class InventoryData extends DataClass implements Insertable<InventoryData> {
     id,
     name,
     partNumber,
+    barcode,
     quantity,
     minQuantity,
     purchasePrice,
@@ -825,6 +863,7 @@ class InventoryData extends DataClass implements Insertable<InventoryData> {
           other.id == this.id &&
           other.name == this.name &&
           other.partNumber == this.partNumber &&
+          other.barcode == this.barcode &&
           other.quantity == this.quantity &&
           other.minQuantity == this.minQuantity &&
           other.purchasePrice == this.purchasePrice &&
@@ -837,6 +876,7 @@ class InventoryCompanion extends UpdateCompanion<InventoryData> {
   final Value<int> id;
   final Value<String> name;
   final Value<String?> partNumber;
+  final Value<String?> barcode;
   final Value<int> quantity;
   final Value<int> minQuantity;
   final Value<double> purchasePrice;
@@ -847,6 +887,7 @@ class InventoryCompanion extends UpdateCompanion<InventoryData> {
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.partNumber = const Value.absent(),
+    this.barcode = const Value.absent(),
     this.quantity = const Value.absent(),
     this.minQuantity = const Value.absent(),
     this.purchasePrice = const Value.absent(),
@@ -858,6 +899,7 @@ class InventoryCompanion extends UpdateCompanion<InventoryData> {
     this.id = const Value.absent(),
     required String name,
     this.partNumber = const Value.absent(),
+    this.barcode = const Value.absent(),
     this.quantity = const Value.absent(),
     this.minQuantity = const Value.absent(),
     this.purchasePrice = const Value.absent(),
@@ -869,6 +911,7 @@ class InventoryCompanion extends UpdateCompanion<InventoryData> {
     Expression<int>? id,
     Expression<String>? name,
     Expression<String>? partNumber,
+    Expression<String>? barcode,
     Expression<int>? quantity,
     Expression<int>? minQuantity,
     Expression<double>? purchasePrice,
@@ -880,6 +923,7 @@ class InventoryCompanion extends UpdateCompanion<InventoryData> {
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (partNumber != null) 'part_number': partNumber,
+      if (barcode != null) 'barcode': barcode,
       if (quantity != null) 'quantity': quantity,
       if (minQuantity != null) 'min_quantity': minQuantity,
       if (purchasePrice != null) 'purchase_price': purchasePrice,
@@ -893,6 +937,7 @@ class InventoryCompanion extends UpdateCompanion<InventoryData> {
     Value<int>? id,
     Value<String>? name,
     Value<String?>? partNumber,
+    Value<String?>? barcode,
     Value<int>? quantity,
     Value<int>? minQuantity,
     Value<double>? purchasePrice,
@@ -904,6 +949,7 @@ class InventoryCompanion extends UpdateCompanion<InventoryData> {
       id: id ?? this.id,
       name: name ?? this.name,
       partNumber: partNumber ?? this.partNumber,
+      barcode: barcode ?? this.barcode,
       quantity: quantity ?? this.quantity,
       minQuantity: minQuantity ?? this.minQuantity,
       purchasePrice: purchasePrice ?? this.purchasePrice,
@@ -924,6 +970,9 @@ class InventoryCompanion extends UpdateCompanion<InventoryData> {
     }
     if (partNumber.present) {
       map['part_number'] = Variable<String>(partNumber.value);
+    }
+    if (barcode.present) {
+      map['barcode'] = Variable<String>(barcode.value);
     }
     if (quantity.present) {
       map['quantity'] = Variable<int>(quantity.value);
@@ -952,6 +1001,7 @@ class InventoryCompanion extends UpdateCompanion<InventoryData> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('partNumber: $partNumber, ')
+          ..write('barcode: $barcode, ')
           ..write('quantity: $quantity, ')
           ..write('minQuantity: $minQuantity, ')
           ..write('purchasePrice: $purchasePrice, ')
@@ -1048,7 +1098,7 @@ class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0.0),
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _partsCostMeta = const VerificationMeta(
     'partsCost',
@@ -1060,7 +1110,7 @@ class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0.0),
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _totalCostMeta = const VerificationMeta(
     'totalCost',
@@ -1072,7 +1122,7 @@ class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0.0),
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _paidAmountMeta = const VerificationMeta(
     'paidAmount',
@@ -1084,7 +1134,7 @@ class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0.0),
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _remainingAmountMeta = const VerificationMeta(
     'remainingAmount',
@@ -1096,7 +1146,7 @@ class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0.0),
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _notesMeta = const VerificationMeta('notes');
   @override
@@ -1831,7 +1881,7 @@ class $RepairPartsTable extends RepairParts
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0.0),
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _totalPriceMeta = const VerificationMeta(
     'totalPrice',
@@ -1843,7 +1893,7 @@ class $RepairPartsTable extends RepairParts
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0.0),
+    defaultValue: const Constant(0),
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -3276,6 +3326,7 @@ typedef $$InventoryTableCreateCompanionBuilder =
       Value<int> id,
       required String name,
       Value<String?> partNumber,
+      Value<String?> barcode,
       Value<int> quantity,
       Value<int> minQuantity,
       Value<double> purchasePrice,
@@ -3288,6 +3339,7 @@ typedef $$InventoryTableUpdateCompanionBuilder =
       Value<int> id,
       Value<String> name,
       Value<String?> partNumber,
+      Value<String?> barcode,
       Value<int> quantity,
       Value<int> minQuantity,
       Value<double> purchasePrice,
@@ -3317,6 +3369,11 @@ class $$InventoryTableFilterComposer
 
   ColumnFilters<String> get partNumber => $composableBuilder(
     column: $table.partNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get barcode => $composableBuilder(
+    column: $table.barcode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3375,6 +3432,11 @@ class $$InventoryTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get barcode => $composableBuilder(
+    column: $table.barcode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get quantity => $composableBuilder(
     column: $table.quantity,
     builder: (column) => ColumnOrderings(column),
@@ -3425,6 +3487,9 @@ class $$InventoryTableAnnotationComposer
     column: $table.partNumber,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get barcode =>
+      $composableBuilder(column: $table.barcode, builder: (column) => column);
 
   GeneratedColumn<int> get quantity =>
       $composableBuilder(column: $table.quantity, builder: (column) => column);
@@ -3485,6 +3550,7 @@ class $$InventoryTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String?> partNumber = const Value.absent(),
+                Value<String?> barcode = const Value.absent(),
                 Value<int> quantity = const Value.absent(),
                 Value<int> minQuantity = const Value.absent(),
                 Value<double> purchasePrice = const Value.absent(),
@@ -3495,6 +3561,7 @@ class $$InventoryTableTableManager
                 id: id,
                 name: name,
                 partNumber: partNumber,
+                barcode: barcode,
                 quantity: quantity,
                 minQuantity: minQuantity,
                 purchasePrice: purchasePrice,
@@ -3507,6 +3574,7 @@ class $$InventoryTableTableManager
                 Value<int> id = const Value.absent(),
                 required String name,
                 Value<String?> partNumber = const Value.absent(),
+                Value<String?> barcode = const Value.absent(),
                 Value<int> quantity = const Value.absent(),
                 Value<int> minQuantity = const Value.absent(),
                 Value<double> purchasePrice = const Value.absent(),
@@ -3517,6 +3585,7 @@ class $$InventoryTableTableManager
                 id: id,
                 name: name,
                 partNumber: partNumber,
+                barcode: barcode,
                 quantity: quantity,
                 minQuantity: minQuantity,
                 purchasePrice: purchasePrice,

@@ -22,6 +22,7 @@ class Inventory extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 150)();
   TextColumn get partNumber => text().nullable()();
+  TextColumn get barcode => text().nullable().unique()();
   IntColumn get quantity => integer().withDefault(const Constant(0))();
   IntColumn get minQuantity => integer().withDefault(const Constant(2))();
   RealColumn get purchasePrice => real().withDefault(const Constant(0))();
@@ -80,7 +81,29 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration {
+    return MigrationStrategy(
+      onCreate: (Migrator m) async {
+        await m.createAll();
+      },
+      onUpgrade: (Migrator m, int from, int to) async {
+        if (from < 2) {
+          await m.alterTable(TableMigration(
+            inventory,
+            columnTransformer: {
+              inventory.barcode: const CustomExpression('NULL'),
+            },
+          ));
+        }
+      },
+      beforeOpen: (details) async {
+        await customStatement('PRAGMA foreign_keys = ON');
+      },
+    );
+  }
 }
 
 LazyDatabase _openConnection() {

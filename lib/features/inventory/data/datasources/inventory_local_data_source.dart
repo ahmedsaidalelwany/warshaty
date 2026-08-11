@@ -11,6 +11,7 @@ abstract class InventoryLocalDataSource {
   Stream<InventoryItemModel?> watchById(int id);
   Future<List<InventoryItemModel>> search(String query);
   Future<InventoryItemModel?> getById(int id);
+  Future<InventoryItemModel?> getByBarcode(String barcode);
   Future<int> add(InventoryItemParams params);
   Future<bool> updateItem(int id, InventoryItemParams params);
   Future<bool> deductStock(int id, int amount);
@@ -58,10 +59,17 @@ class InventoryLocalDataSourceImpl implements InventoryLocalDataSource {
   }
 
   @override
+  Future<InventoryItemModel?> getByBarcode(String barcode) async {
+    final row = await (_db.select(_db.inventory)..where((t) => t.barcode.equals(barcode))).getSingleOrNull();
+    return row == null ? null : InventoryItemModel.fromDb(row);
+  }
+
+  @override
   Future<int> add(InventoryItemParams params) async {
     return _db.into(_db.inventory).insert(InventoryCompanion(
       name: Value(params.name),
       partNumber: Value(params.partNumber),
+      barcode: Value(params.barcode),
       quantity: Value(params.quantity),
       minQuantity: Value(params.minQuantity),
       purchasePrice: Value(params.purchasePrice),
@@ -77,6 +85,7 @@ class InventoryLocalDataSourceImpl implements InventoryLocalDataSource {
     final updated = await _db.update(_db.inventory).replace(existing.copyWith(
       name: params.name,
       partNumber: Value(params.partNumber),
+      barcode: Value(params.barcode),
       quantity: params.quantity,
       minQuantity: params.minQuantity,
       purchasePrice: params.purchasePrice,
