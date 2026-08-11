@@ -1,0 +1,297 @@
+import 'package:drift/drift.dart';
+import 'package:rxdart/rxdart.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/database/app_database.dart';
+import '../../domain/entities/repair_entity.dart';
+import '../../domain/entities/repair_status.dart';
+import 'dart:async';
+import '../models/repair_model.dart';
+import '../../../../features/inventory/data/datasources/inventory_local_data_source.dart';
+
+abstract class RepairsLocalDataSource {
+  Stream<List<RepairModel>> watchAll();
+  Stream<RepairModel?> watchById(int id);
+  Future<RepairModel?> getById(int id);
+  Future<int> add(RepairParams params);
+  Future<int> createRepairWithDetails(RepairParams repair, List<AddRepairPartParams> parts, double initialPayment);
+  Future<bool> updateItem(int id, RepairParams params);
+  Future<void> addPart(int repairId, int partId, int quantity, double unitPrice);
+  Future<void> removePart(int repairPartId);
+  Future<void> addPayment(int repairId, int customerId, double amount, String? notes);
+  Future<void> deleteItem(int id);
+}
+
+class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
+  final AppDatabase _db;
+  final InventoryLocalDataSource _inventoryLocalDataSource;
+
+  RepairsLocalDataSourceImpl(this._db, this._inventoryLocalDataSource);
+
+  RepairCustomerInfoModel _mapCustomer(Customer c) {
+    return RepairCustomerInfoModel(id: c.id, name: c.name, phone: c.phone);
+  }
+
+  RepairPartInfoModel _mapInventory(InventoryData i) {
+    return RepairPartInfoModel(id: i.id, name: i.name, partNumber: i.partNumber);
+  }
+
+  RepairModel _mapRepair(Repair r, Customer c, List<RepairPartModel> parts, List<PaymentModel> payments) {
+    return RepairModel(
+      id: r.id,
+      customer: _mapCustomer(c),
+      bikeModel: r.bikeModel,
+      bikePlate: r.bikePlate,
+      problemDescription: r.problemDescription,
+      notes: r.notes,
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt,
+      status: RepairStatus.fromString(r.status),
+      laborCost: r.laborCost,
+      parts: parts,
+      payments: payments,
+    );
+  }
+
+  @override
+  Stream<List<RepairModel>> watchAll() {
+    final repairsStream = _db.select(_db.repairs).watch();
+    final customersStream = _db.select(_db.customers).watch();
+    final partsStream = (_db.select(_db.repairParts).join([
+      leftOuterJoin(_db.inventory, _db.inventory.id.equalsExp(_db.repairParts.partId)),
+    ])).watch();
+    final paymentsStream = _db.select(_db.payments).watch();
+
+    return Rx.combineLatest4(repairsStream, customersStream, partsStream, paymentsStream, (
+      List<Repair> repairs,
+      List<Customer> customers,
+      List<TypedResult> rawParts,
+      List<Payment> payments,
+    ) {
+      final customerMap = {for (var c in customers) c.id: c};
+      final partsMap = <int, List<RepairPartModel>>{};
+      for (final row in rawParts) {
+        final rp = row.readTable(_db.repairParts);
+        final inv = row.readTableOrNull(_db.inventory);
+        final entity = RepairPartModel(
+          id: rp.id,
+          repairId: rp.repairId,
+          part: inv != null ? _mapInventory(inv) : null,
+          partName: rp.partName,
+          quantity: rp.quantity,
+          unitPrice: rp.unitPrice,
+        );
+        partsMap.putIfAbsent(rp.repairId, () => []).add(entity);
+      }
+      final paymentsMap = <int, List<PaymentModel>>{};
+      for (final p in payments) {
+        if (p.repairId == null) continue;
+        final entity = PaymentModel(
+          id: p.id,
+          customerId: p.customerId,
+          repairId: p.repairId,
+          amount: p.amount,
+          paymentDate: p.paymentDate,
+          notes: p.notes,
+        );
+        paymentsMap.putIfAbsent(p.repairId!, () => []).add(entity);
+      }
+      return repairs.map((r) {
+        final c = customerMap[r.customerId];
+        if (c == null) return null;
+        return _mapRepair(r, c, partsMap[r.id] ?? [], paymentsMap[r.id] ?? []);
+      }).whereType<RepairModel>().toList();
+    });
+  }
+
+  @override
+  Stream<RepairModel?> watchById(int id) {
+    return watchAll().map((repairs) => repairs.where((r) => r.id == id).firstOrNull);
+  }
+
+  @override
+  Future<RepairModel?> getById(int id) async {
+    final stream = watchById(id);
+    return await stream.first;
+  }
+
+  @override
+  Future<int> add(RepairParams params) async {
+    return await _db.into(_db.repairs).insert(RepairsCompanion(
+      customerId: Value(params.customerId),
+      bikeModel: Value(params.bikeModel),
+      bikePlate: Value(params.bikePlate),
+      problemDescription: Value(params.problemDescription),
+      notes: Value(params.notes),
+      createdAt: Value(params.createdAt ?? DateTime.now()),
+      updatedAt: Value(params.updatedAt),
+      status: Value(params.status.toDbString()),
+      laborCost: Value(params.laborCost),
+      remainingAmount: Value(params.laborCost),
+      totalCost: Value(params.laborCost),
+    ));
+  }
+
+  @override
+  Future<int> createRepairWithDetails(RepairParams repair, List<AddRepairPartParams> parts, double initialPayment) async {
+    return await _db.transaction(() async {
+      final repairId = await add(repair);
+
+      for (final partParams in parts) {
+        final part = await (_db.select(_db.inventory)..where((t) => t.id.equals(partParams.partId))).getSingleOrNull();
+        if (part == null) throw Exception("Part not found");
+        if (part.quantity < partParams.quantity) throw Exception("Not enough stock for part ${part.name}");
+
+        // Use the injected InventoryLocalDataSource within the same transaction zone!
+        await _inventoryLocalDataSource.deductStock(partParams.partId, partParams.quantity);
+
+        final addedCost = partParams.quantity * partParams.unitPrice;
+        await _db.into(_db.repairParts).insert(RepairPartsCompanion(
+          repairId: Value(repairId),
+          partId: Value(partParams.partId),
+          partName: Value(part.name),
+          quantity: Value(partParams.quantity),
+          unitPrice: Value(partParams.unitPrice),
+        ));
+
+        final r = await (_db.select(_db.repairs)..where((t) => t.id.equals(repairId))).getSingle();
+        await _db.update(_db.repairs).replace(r.copyWith(
+          totalCost: r.totalCost + addedCost,
+          remainingAmount: r.remainingAmount + addedCost,
+        ));
+      }
+
+      if (initialPayment > 0) {
+        await addPayment(repairId, repair.customerId, initialPayment, "Initial payment");
+      }
+
+      return repairId;
+    });
+  }
+
+  @override
+  Future<bool> updateItem(int id, RepairParams params) async {
+    return await _db.transaction(() async {
+      final existing = await (_db.select(_db.repairs)..where((t) => t.id.equals(id))).getSingleOrNull();
+      if (existing == null) return false;
+
+      final laborDiff = params.laborCost - existing.laborCost;
+      final newTotal = existing.totalCost + laborDiff;
+      final newRemaining = existing.remainingAmount + laborDiff;
+
+      await _db.update(_db.repairs).replace(existing.copyWith(
+        customerId: params.customerId,
+        bikeModel: params.bikeModel,
+        bikePlate: Value(params.bikePlate),
+        problemDescription: params.problemDescription,
+        notes: Value(params.notes),
+        createdAt: params.createdAt ?? existing.createdAt,
+        updatedAt: Value(params.updatedAt),
+        status: params.status.toDbString(),
+        laborCost: params.laborCost,
+        totalCost: newTotal,
+        remainingAmount: newRemaining,
+      ));
+      return true;
+    });
+  }
+
+  @override
+  Future<void> addPart(int repairId, int partId, int quantity, double unitPrice) async {
+    await _db.transaction(() async {
+      final repair = await (_db.select(_db.repairs)..where((t) => t.id.equals(repairId))).getSingleOrNull();
+      if (repair == null) throw Exception("Repair not found");
+
+      final part = await (_db.select(_db.inventory)..where((t) => t.id.equals(partId))).getSingleOrNull();
+      if (part == null) throw Exception("Part not found");
+      if (part.quantity < quantity) throw Exception("Not enough stock");
+
+      await _inventoryLocalDataSource.deductStock(partId, quantity);
+
+      final addedCost = quantity * unitPrice;
+      await _db.into(_db.repairParts).insert(RepairPartsCompanion(
+        repairId: Value(repairId),
+        partId: Value(partId),
+        partName: Value(part.name),
+        quantity: Value(quantity),
+        unitPrice: Value(unitPrice),
+      ));
+
+      await _db.update(_db.repairs).replace(repair.copyWith(
+        totalCost: repair.totalCost + addedCost,
+        remainingAmount: repair.remainingAmount + addedCost,
+      ));
+    });
+  }
+
+  @override
+  Future<void> removePart(int repairPartId) async {
+    await _db.transaction(() async {
+      final rp = await (_db.select(_db.repairParts)..where((t) => t.id.equals(repairPartId))).getSingleOrNull();
+      if (rp == null) return;
+
+      final repair = await (_db.select(_db.repairs)..where((t) => t.id.equals(rp.repairId))).getSingleOrNull();
+      if (repair != null) {
+        final deductedCost = rp.quantity * rp.unitPrice;
+        await _db.update(_db.repairs).replace(repair.copyWith(
+          totalCost: repair.totalCost - deductedCost,
+          remainingAmount: repair.remainingAmount - deductedCost,
+        ));
+      }
+
+      if (rp.partId != null) {
+        final part = await (_db.select(_db.inventory)..where((t) => t.id.equals(rp.partId!))).getSingleOrNull();
+        if (part != null) {
+          final newQty = (part.quantity + rp.quantity).clamp(0, AppConstants.maxStockQuantity);
+          await _db.update(_db.inventory).replace(part.copyWith(quantity: newQty));
+        }
+      }
+
+      await (_db.delete(_db.repairParts)..where((t) => t.id.equals(repairPartId))).go();
+    });
+  }
+
+  @override
+  Future<void> addPayment(int repairId, int customerId, double amount, String? notes) async {
+    if (amount <= 0) return;
+    await _db.transaction(() async {
+      final repair = await (_db.select(_db.repairs)..where((t) => t.id.equals(repairId))).getSingleOrNull();
+      if (repair == null) return;
+
+      await _db.into(_db.payments).insert(PaymentsCompanion(
+        customerId: Value(customerId),
+        repairId: Value(repairId),
+        amount: Value(amount),
+        paymentDate: Value(DateTime.now()),
+        notes: Value(notes),
+      ));
+
+      final newPaid = repair.paidAmount + amount;
+      final newRemaining = (repair.totalCost - newPaid).clamp(0.0, 999999.0);
+
+      await _db.update(_db.repairs).replace(repair.copyWith(
+        paidAmount: newPaid,
+        remainingAmount: newRemaining,
+      ));
+    });
+  }
+
+  @override
+  Future<void> deleteItem(int id) async {
+    await _db.transaction(() async {
+      final parts = await (_db.select(_db.repairParts)..where((t) => t.repairId.equals(id))).get();
+      for (final p in parts) {
+        if (p.partId != null) {
+          final part = await (_db.select(_db.inventory)..where((t) => t.id.equals(p.partId!))).getSingleOrNull();
+          if (part != null) {
+            final newQty = (part.quantity + p.quantity).clamp(0, AppConstants.maxStockQuantity);
+            await _db.update(_db.inventory).replace(part.copyWith(quantity: newQty));
+          }
+        }
+      }
+
+      await (_db.delete(_db.payments)..where((t) => t.repairId.equals(id))).go();
+      await (_db.delete(_db.repairParts)..where((t) => t.repairId.equals(id))).go();
+      await (_db.delete(_db.repairs)..where((t) => t.id.equals(id))).go();
+    });
+  }
+}

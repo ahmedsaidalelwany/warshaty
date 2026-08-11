@@ -15,7 +15,8 @@ import '../../features/inventory/data/datasources/inventory_local_data_source.da
 import '../../features/inventory/domain/repositories/inventory_repository.dart';
 import '../../features/inventory/domain/usecases/inventory_usecases.dart';
 import '../../features/inventory/presentation/cubit/inventory_cubit.dart';
-import '../../features/repairs/data/repair_repository_impl.dart';
+import '../../features/repairs/data/repositories/repair_repository_impl.dart';
+import '../../features/repairs/data/datasources/repairs_local_data_source.dart';
 import '../../features/repairs/domain/repositories/repair_repository.dart';
 import '../../features/repairs/domain/usecases/repair_usecases.dart';
 import '../../features/repairs/presentation/cubit/create_repair_cubit.dart';
@@ -139,5 +140,6 @@ void initRepairsFeature() {
   sl.registerLazySingleton(() => AddRepairPayment(sl()));
   sl.registerLazySingleton(() => CreateRepairWithDetails(sl()));
 
+  sl.registerLazySingleton<RepairsLocalDataSource>(() => RepairsLocalDataSourceImpl(sl(), sl()));
   sl.registerLazySingleton<RepairRepository>(() => RepairRepositoryImpl(sl()));
 }

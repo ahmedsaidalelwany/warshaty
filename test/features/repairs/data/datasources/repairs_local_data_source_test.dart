@@ -1,0 +1,90 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:warshaty/core/database/app_database.dart';
+import 'package:warshaty/features/inventory/data/datasources/inventory_local_data_source.dart';
+import 'package:warshaty/features/repairs/data/datasources/repairs_local_data_source.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_status.dart';
+import 'package:drift/drift.dart';
+
+void main() {
+  late AppDatabase db;
+  late InventoryLocalDataSourceImpl inventoryDataSource;
+  late RepairsLocalDataSourceImpl repairsDataSource;
+
+  setUp(() {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    inventoryDataSource = InventoryLocalDataSourceImpl(db);
+    repairsDataSource = RepairsLocalDataSourceImpl(db, inventoryDataSource);
+  });
+
+  tearDown(() async {
+    await db.close();
+  });
+
+  test('createRepairWithDetails rolls back entirely if a part lacks stock mid-transaction', () async {
+    // 1. Seed customer
+    final customerId = await db.into(db.customers).insert(CustomersCompanion(
+      name: const Value('Test Customer'),
+      phone: const Value('123456789'),
+      createdAt: Value(DateTime.now()),
+    ));
+
+    // 2. Seed inventory parts (Part 1 has stock, Part 2 does not have enough)
+    final part1Id = await db.into(db.inventory).insert(InventoryCompanion(
+      name: const Value('Part 1'),
+      quantity: const Value(5),
+      minQuantity: const Value(1),
+      purchasePrice: const Value(10.0),
+      sellingPrice: const Value(15.0),
+      createdAt: Value(DateTime.now()),
+    ));
+
+    final part2Id = await db.into(db.inventory).insert(InventoryCompanion(
+      name: const Value('Part 2'),
+      quantity: const Value(1), // Only 1 in stock
+      minQuantity: const Value(1),
+      purchasePrice: const Value(20.0),
+      sellingPrice: const Value(25.0),
+      createdAt: Value(DateTime.now()),
+    ));
+
+    final repairParams = RepairParams(
+      customerId: customerId,
+      bikeModel: 'Yamaha',
+      problemDescription: 'Fix engine',
+      laborCost: 100.0,
+      status: RepairStatus.pending,
+    );
+
+    final partsToUse = [
+      AddRepairPartParams(repairId: 0, partId: part1Id, quantity: 2, unitPrice: 15.0),
+      // Trying to use 3 of Part 2, but we only have 1 in stock!
+      AddRepairPartParams(repairId: 0, partId: part2Id, quantity: 3, unitPrice: 25.0),
+    ];
+
+    // 3. Execute the transaction
+    bool caughtException = false;
+    try {
+      await repairsDataSource.createRepairWithDetails(repairParams, partsToUse, 0.0);
+    } catch (e) {
+      caughtException = true;
+    }
+
+    // 4. Verify exception was caught
+    expect(caughtException, isTrue);
+
+    // 5. Verify the ENTIRE transaction rolled back!
+    // The repair should NOT exist.
+    final repairsCount = await db.select(db.repairs).get();
+    expect(repairsCount.length, equals(0));
+
+    // Part 1 stock should NOT be deducted (still 5), because part 2 failed and rolled back the whole zone.
+    final part1After = await (db.select(db.inventory)..where((t) => t.id.equals(part1Id))).getSingle();
+    expect(part1After.quantity, equals(5));
+
+    // RepairParts should be empty
+    final repairPartsCount = await db.select(db.repairParts).get();
+    expect(repairPartsCount.length, equals(0));
+  });
+}
