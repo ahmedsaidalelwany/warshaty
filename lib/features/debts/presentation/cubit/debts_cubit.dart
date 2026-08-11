@@ -12,10 +12,13 @@ import 'package:warshaty/features/debts/presentation/cubit/debts_state.dart';
 class DebtsCubit extends Cubit<DebtsState> {
 
   DebtsCubit({
-    required this._getCustomerDebts,
-    required this._getPaymentsHistory,
-    required this._recordGeneralPayment,
-  })  : super(DebtsInitial());
+    required GetCustomerDebts getCustomerDebts,
+    required GetPaymentsHistory getPaymentsHistory,
+    required RecordGeneralPayment recordGeneralPayment,
+  })  : _getCustomerDebts = getCustomerDebts,
+        _getPaymentsHistory = getPaymentsHistory,
+        _recordGeneralPayment = recordGeneralPayment,
+        super(DebtsInitial());
   final GetCustomerDebts _getCustomerDebts;
   final GetPaymentsHistory _getPaymentsHistory;
   final RecordGeneralPayment _recordGeneralPayment;

@@ -216,11 +216,11 @@ class DateTimeServiceImpl implements DateTimeService {
     
     final w = r - (354 * a) - ((a * 30.5).floor() - 30);
     
-    var m = (((w + 30.5) / 29.5).floor()) + 1;
+    var m = ((11 * w + 330) / 325).floor();
     if (m > 12) m = 12;
     if (m < 1) m = 1;
     
-    var d = w - (((m - 1) * 29.5).floor());
+    var d = w - ((325 * m - 320) ~/ 11) + 1;
     if (d < 1) d = 1;
     if (d > 30) d = 30;
     
