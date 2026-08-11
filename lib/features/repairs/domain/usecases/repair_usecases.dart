@@ -49,18 +49,22 @@ class UpdateRepair implements UseCase<bool, UpdateRepairParams> {
       (failure) => Left(failure),
       (success) async {
         final repairEither = await _repository.getById(params.id);
-        repairEither.fold(
-          (f) {},
-          (repair) {
+        await repairEither.fold(
+          (f) async {},
+          (repair) async {
             if (repair != null) {
-              _notificationService.cancelDebtReminder(repair.id);
+              try {
+                await _notificationService.cancelDebtReminder(repair.id);
+              } catch (_) {}
               if (repair.remainingAmount > 0 && repair.dueDate != null && _storageService.debtDueNotificationsEnabled) {
-                _notificationService.scheduleDebtReminder(
-                  repair,
-                  'Debt Reminder',
-                  'Unpaid balance of ${repair.remainingAmount} for ${repair.customer.name}',
-                  repair.dueDate!,
-                );
+                try {
+                  await _notificationService.scheduleDebtReminder(
+                    repair,
+                    'Debt Reminder',
+                    'Unpaid balance of ${repair.remainingAmount} for ${repair.customer.name}',
+                    repair.dueDate!,
+                  );
+                } catch (_) {}
               }
             }
           },
@@ -116,11 +120,13 @@ class AddRepairPayment implements UseCase<void, AddRepairPaymentParams> {
       (failure) => Left(failure),
       (success) async {
         final repairEither = await _repository.getById(params.repairId);
-        repairEither.fold(
-          (f) {},
-          (repair) {
+        await repairEither.fold(
+          (f) async {},
+          (repair) async {
             if (repair != null && repair.remainingAmount <= 0) {
-              _notificationService.cancelDebtReminder(repair.id);
+              try {
+                await _notificationService.cancelDebtReminder(repair.id);
+              } catch (_) {}
             }
           },
         );
@@ -155,16 +161,18 @@ class CreateRepairWithDetails implements UseCase<int, CreateRepairWithDetailsPar
       (failure) => Left(failure),
       (repairId) async {
         final repairEither = await _repository.getById(repairId);
-        repairEither.fold(
-          (f) {},
-          (repair) {
+        await repairEither.fold(
+          (f) async {},
+          (repair) async {
             if (repair != null && repair.remainingAmount > 0 && repair.dueDate != null && _storageService.debtDueNotificationsEnabled) {
-              _notificationService.scheduleDebtReminder(
-                repair,
-                'Debt Reminder',
-                'Unpaid balance of ${repair.remainingAmount} for ${repair.customer.name}',
-                repair.dueDate!,
-              );
+              try {
+                await _notificationService.scheduleDebtReminder(
+                  repair,
+                  'Debt Reminder',
+                  'Unpaid balance of ${repair.remainingAmount} for ${repair.customer.name}',
+                  repair.dueDate!,
+                );
+              } catch (_) {}
             }
           },
         );

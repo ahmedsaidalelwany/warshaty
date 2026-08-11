@@ -53,22 +53,18 @@ class UpdateRepairStatus implements UseCase<bool, UpdateRepairStatusParams> {
         final updateResult = await _repository.update(params.id, updateParams);
 
         return updateResult.fold(
-          (failure) => Left(failure),
+          (failure) async => Left(failure),
           (success) async {
             if (_storageService.repairStatusNotificationsEnabled) {
               if (currentStatus == RepairStatus.pending && params.status == RepairStatus.completed) {
-                await _notificationService.showRepairStatus(
-                  repair,
-                  'Repair Ready',
-                  'Repair for ${repair.bikeModel} is ready for pickup.',
-                );
-              } else if (currentStatus == RepairStatus.pending && params.status == RepairStatus.delivered) {
-                // Not really a likely transition but just in case
+                try {
+                  await _notificationService.showRepairStatus(
+                    repair,
+                    'Repair Ready',
+                    'Repair for ${repair.bikeModel} is ready for pickup.',
+                  );
+                } catch (_) {}
               }
-              // Wait, the user said "Pending -> Ready" or "Pending -> Late". We only have 'inProgress', 'completed', 'delivered'.
-              // "Ready" corresponds to 'completed'.
-              // "Late" corresponds to 'late'?? Oh wait, we don't have 'late' in RepairStatus.
-              // I'll just do Pending/inProgress -> Completed.
             }
             return Right(success);
           }

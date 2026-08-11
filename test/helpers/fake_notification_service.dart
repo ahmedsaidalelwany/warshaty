@@ -8,17 +8,21 @@ class FakeNotificationService implements NotificationService {
   final List<InventoryItemEntity> lowStockAlerts = [];
   final List<RepairEntity> repairStatusAlerts = [];
 
+  bool shouldThrow = false;
+
   @override
   Future<void> init(String defaultTimeZone) async {}
 
   @override
   Future<void> cancelDebtReminder(int repairId) async {
+    if (shouldThrow) throw Exception('Notification plugin error');
     cancelledDebts.add(repairId);
     scheduledDebts.removeWhere((e) => e['repair'].id == repairId);
   }
 
   @override
   Future<void> scheduleDebtReminder(RepairEntity repair, String title, String body, DateTime dueDate) async {
+    if (shouldThrow) throw Exception('Notification plugin error');
     // Replicates the 'do not schedule if past' rule for tests
     if (dueDate.isBefore(DateTime.now()) || dueDate.isAtSameMomentAs(DateTime.now())) {
       return;
@@ -37,11 +41,13 @@ class FakeNotificationService implements NotificationService {
 
   @override
   Future<void> showLowStockAlert(InventoryItemEntity item, String title, String body) async {
+    if (shouldThrow) throw Exception('Notification plugin error');
     lowStockAlerts.add(item);
   }
 
   @override
   Future<void> showRepairStatus(RepairEntity repair, String title, String body) async {
+    if (shouldThrow) throw Exception('Notification plugin error');
     repairStatusAlerts.add(repair);
   }
 }

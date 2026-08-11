@@ -54,12 +54,14 @@ class RecordGeneralPayment implements UseCase<void, RecordGeneralPaymentParams> 
       (failure) => Left(failure),
       (success) async {
         final repairsResult = await _repairRepository.getRepairsByCustomer(params.customerId);
-        repairsResult.fold(
-          (f) {},
-          (repairs) {
+        await repairsResult.fold(
+          (f) async {},
+          (repairs) async {
             for (final repair in repairs) {
               if (repair.remainingAmount <= 0) {
-                _notificationService.cancelDebtReminder(repair.id);
+                try {
+                  await _notificationService.cancelDebtReminder(repair.id);
+                } catch (_) {}
               }
             }
           },

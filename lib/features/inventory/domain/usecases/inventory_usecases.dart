@@ -54,7 +54,7 @@ class UpdateInventoryItem implements UseCase<bool, UpdateInventoryItemParams> {
     final result = await _repository.update(params.id, params.params);
 
     return result.fold(
-      (failure) => Left(failure),
+      (failure) async => Left(failure),
       (success) async {
         if (oldItem != null && _storageService.lowStockNotificationsEnabled) {
           final oldQuantity = oldItem!.quantity;
@@ -62,22 +62,24 @@ class UpdateInventoryItem implements UseCase<bool, UpdateInventoryItemParams> {
           final minQuantity = params.params.minQuantity;
 
           if (oldQuantity > minQuantity && newQuantity <= minQuantity) {
-            await _notificationService.showLowStockAlert(
-              InventoryItemEntity(
-                id: params.id,
-                name: params.params.name,
-                quantity: newQuantity,
-                minQuantity: minQuantity,
-                purchasePrice: params.params.purchasePrice,
-                sellingPrice: params.params.sellingPrice,
-                createdAt: oldItem!.createdAt,
-                partNumber: params.params.partNumber,
-                barcode: params.params.barcode,
-                notes: params.params.notes,
-              ),
-              'Low Stock Alert',
-              '${params.params.name} is running low on stock ($newQuantity remaining).',
-            );
+            try {
+              await _notificationService.showLowStockAlert(
+                InventoryItemEntity(
+                  id: params.id,
+                  name: params.params.name,
+                  quantity: newQuantity,
+                  minQuantity: minQuantity,
+                  purchasePrice: params.params.purchasePrice,
+                  sellingPrice: params.params.sellingPrice,
+                  createdAt: oldItem!.createdAt,
+                  partNumber: params.params.partNumber,
+                  barcode: params.params.barcode,
+                  notes: params.params.notes,
+                ),
+                'Low Stock Alert',
+                '${params.params.name} is running low on stock ($newQuantity remaining).',
+              );
+            } catch (_) {}
           }
         }
         return Right(success);

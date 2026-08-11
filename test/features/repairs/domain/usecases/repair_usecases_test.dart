@@ -7,6 +7,7 @@ import 'package:warshaty/features/repairs/domain/repositories/repair_repository.
 import 'package:warshaty/features/repairs/domain/usecases/repair_usecases.dart';
 import '../../../../helpers/fake_notification_service.dart';
 import '../../../../helpers/fake_storage_service.dart';
+import 'package:warshaty/features/customers/domain/entities/customer_entity.dart' as warshaty;
 
 class FakeRepairRepository implements RepairRepository {
   bool shouldFail = false;
@@ -71,10 +72,12 @@ class FakeRepairRepository implements RepairRepository {
     return Stream.value(const Right(null));
   }
 
+  RepairEntity? mockGetById;
+
   @override
   Future<Either<Failure, RepairEntity?>> getById(int id) async {
     if (shouldFail) return const Left(DatabaseFailure('Get by id failed'));
-    return const Right(null);
+    return Right(mockGetById);
   }
 
   @override
@@ -153,6 +156,39 @@ void main() {
       expect(result.isRight(), true);
       expect(repository.lastAddedParts?.isEmpty, true);
       expect(repository.lastInitialPayment, 0.0);
+    });
+
+    test('CreateRepairWithDetails succeeds when notification side-effect fails (Safety)', () async {
+      notificationService.shouldThrow = true;
+      storageService.debtDueNotificationsEnabled = true;
+      
+      repository.mockGetById = RepairEntity(
+        id: 100,
+        customer: const RepairCustomerInfo(id: 1, name: 'John', phone: '123'),
+        bikeModel: 'Yamaha',
+        bikePlate: '123',
+        problemDescription: 'Fix',
+        laborCost: 50,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+        dueDate: DateTime.now().add(const Duration(days: 1)),
+        status: RepairStatus.pending,
+        parts: [],
+        payments: [],
+      );
+      
+      final usecase = CreateRepairWithDetails(repository, notificationService, storageService);
+      const params = CreateRepairWithDetailsParams(
+        repair: defaultRepair,
+        parts: [],
+        initialPayment: 0,
+      );
+
+      // This should NOT throw an unhandled exception, despite notificationService.shouldThrow = true
+      final result = await usecase(params);
+      
+      // The business transaction must succeed
+      expect(result.isRight(), true);
     });
   });
 }

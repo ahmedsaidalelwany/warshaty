@@ -28,12 +28,14 @@ class UpdateDebtNotificationSetting implements UseCase<void, bool> {
       // we can add getAllRepairs() to the repo if it exists?
       // Let's just fetch all repairs from the stream watchAll() -> first.
       final result = await _repairRepository.watchAll().first;
-      result.fold(
-        (failure) => null,
-        (repairs) {
+      await result.fold(
+        (failure) async => null,
+        (repairs) async {
           for (final repair in repairs) {
             if (repair.remainingAmount > 0 && repair.dueDate != null) {
-              _notificationService.cancelDebtReminder(repair.id);
+              try {
+                await _notificationService.cancelDebtReminder(repair.id);
+              } catch (_) {}
             }
           }
         },
@@ -41,17 +43,19 @@ class UpdateDebtNotificationSetting implements UseCase<void, bool> {
     } else {
       // Re-schedule all existing debt reminders
       final result = await _repairRepository.watchAll().first;
-      result.fold(
-        (failure) => null,
-        (repairs) {
+      await result.fold(
+        (failure) async => null,
+        (repairs) async {
           for (final repair in repairs) {
             if (repair.remainingAmount > 0 && repair.dueDate != null) {
-              _notificationService.scheduleDebtReminder(
-                repair,
-                'Debt Reminder',
-                'Unpaid balance of ${repair.remainingAmount} for ${repair.customer.name}',
-                repair.dueDate!,
-              );
+              try {
+                await _notificationService.scheduleDebtReminder(
+                  repair,
+                  'Debt Reminder',
+                  'Unpaid balance of ${repair.remainingAmount} for ${repair.customer.name}',
+                  repair.dueDate!,
+                );
+              } catch (_) {}
             }
           }
         },
