@@ -23,6 +23,12 @@ import '../../features/repairs/presentation/cubit/create_repair_cubit.dart';
 import '../../features/repairs/presentation/cubit/repair_details_cubit.dart';
 import '../../features/repairs/presentation/cubit/repairs_cubit.dart';
 
+import 'features/debts/data/datasources/debts_local_data_source.dart';
+import 'features/debts/data/repositories/debt_repository_impl.dart';
+import 'features/debts/domain/repositories/debt_repository.dart';
+import 'features/debts/domain/usecases/debt_usecases.dart';
+import 'features/debts/presentation/cubit/debts_cubit.dart';
+
 final sl = GetIt.instance;
 
 Future<void> init() async {
@@ -51,7 +57,7 @@ Future<void> init() async {
   initCustomersFeature();
   initInventoryFeature();
   initRepairsFeature();
-  // initDebtsFeature();
+  initDebtsFeature();
   // initDashboardFeature();
   // initSettingsFeature();
 }
@@ -142,4 +148,22 @@ void initRepairsFeature() {
 
   sl.registerLazySingleton<RepairsLocalDataSource>(() => RepairsLocalDataSourceImpl(sl(), sl()));
   sl.registerLazySingleton<RepairRepository>(() => RepairRepositoryImpl(sl()));
+}
+
+void initDebtsFeature() {
+  // Cubit
+  sl.registerFactory(() => DebtsCubit(
+        getCustomerDebts: sl(),
+        getPaymentsHistory: sl(),
+        recordGeneralPayment: sl(),
+      ));
+
+  // UseCases
+  sl.registerLazySingleton(() => GetCustomerDebts(sl()));
+  sl.registerLazySingleton(() => GetPaymentsHistory(sl()));
+  sl.registerLazySingleton(() => RecordGeneralPayment(sl()));
+
+  // Data
+  sl.registerLazySingleton<DebtsLocalDataSource>(() => DebtsLocalDataSourceImpl(sl()));
+  sl.registerLazySingleton<DebtRepository>(() => DebtRepositoryImpl(sl()));
 }

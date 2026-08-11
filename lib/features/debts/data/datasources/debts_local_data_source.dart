@@ -1,30 +1,26 @@
 import 'package:drift/drift.dart';
 import 'package:rxdart/rxdart.dart';
-import '../../../core/database/app_database.dart';
-import '../../customers/domain/entities/customer_entity.dart';
-import '../../repairs/domain/entities/repair_entity.dart';
-import '../../repairs/domain/entities/repair_status.dart';
-import '../domain/entities/debt_entity.dart';
-import '../domain/repositories/debt_repository.dart';
+import '../../../../core/database/app_database.dart';
+import '../models/debt_model.dart';
+import 'dart:async';
 
-class DebtRepositoryImpl implements DebtRepository {
+abstract class DebtsLocalDataSource {
+  Stream<List<CustomerDebtSummaryModel>> watchCustomerDebts();
+  Stream<List<PaymentRecordModel>> watchPaymentsHistory();
+  Future<void> recordGeneralPayment(int customerId, double amount, String? notes);
+}
+
+class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
   final AppDatabase _db;
 
-  DebtRepositoryImpl(this._db);
+  DebtsLocalDataSourceImpl(this._db);
 
-  CustomerEntity _mapCustomer(Customer c) {
-    return CustomerEntity(
-      id: c.id,
-      name: c.name,
-      phone: c.phone,
-      address: c.address,
-      notes: c.notes,
-      createdAt: c.createdAt,
-    );
+  DebtCustomerInfoModel _mapCustomer(Customer c) {
+    return DebtCustomerInfoModel(id: c.id, name: c.name, phone: c.phone);
   }
 
-  PaymentEntity _mapPayment(Payment p) {
-    return PaymentEntity(
+  DebtPaymentInfoModel _mapPayment(Payment p) {
+    return DebtPaymentInfoModel(
       id: p.id,
       customerId: p.customerId,
       repairId: p.repairId,
@@ -34,23 +30,17 @@ class DebtRepositoryImpl implements DebtRepository {
     );
   }
 
-  RepairEntity _mapRepair(Repair r, CustomerEntity c) {
-    return RepairEntity(
+  DebtRepairInfoModel _mapRepair(Repair r) {
+    return DebtRepairInfoModel(
       id: r.id,
-      customer: c,
       bikeModel: r.bikeModel,
       bikePlate: r.bikePlate,
-      problemDescription: r.problemDescription,
-      notes: r.notes,
-      createdAt: r.createdAt,
-      updatedAt: r.updatedAt,
-      status: RepairStatus.fromString(r.status),
-      laborCost: r.laborCost,
+      totalCost: r.totalCost,
     );
   }
 
   @override
-  Stream<List<CustomerDebtSummary>> watchCustomerDebts() {
+  Stream<List<CustomerDebtSummaryModel>> watchCustomerDebts() {
     final customersStream = _db.select(_db.customers).watch();
     final repairsStream = _db.select(_db.repairs).watch();
 
@@ -74,7 +64,7 @@ class DebtRepositoryImpl implements DebtRepository {
         }
 
         return customers.map((c) {
-          return CustomerDebtSummary(
+          return CustomerDebtSummaryModel(
             customer: _mapCustomer(c),
             totalDebt: totalDebtMap[c.id] ?? 0.0,
             totalPaid: totalPaidMap[c.id] ?? 0.0,
@@ -85,7 +75,7 @@ class DebtRepositoryImpl implements DebtRepository {
   }
 
   @override
-  Stream<List<PaymentRecord>> watchPaymentsHistory() {
+  Stream<List<PaymentRecordModel>> watchPaymentsHistory() {
     final paymentsQuery = _db.select(_db.payments).join([
       innerJoin(_db.customers, _db.customers.id.equalsExp(_db.payments.customerId)),
       leftOuterJoin(_db.repairs, _db.repairs.id.equalsExp(_db.payments.repairId)),
@@ -97,12 +87,10 @@ class DebtRepositoryImpl implements DebtRepository {
         final customer = row.readTable(_db.customers);
         final repair = row.readTableOrNull(_db.repairs);
 
-        final customerEntity = _mapCustomer(customer);
-
-        return PaymentRecord(
+        return PaymentRecordModel(
           payment: _mapPayment(payment),
-          customer: customerEntity,
-          repair: repair != null ? _mapRepair(repair, customerEntity) : null,
+          customer: _mapCustomer(customer),
+          repair: repair != null ? _mapRepair(repair) : null,
         );
       }).toList();
     });
@@ -115,13 +103,12 @@ class DebtRepositoryImpl implements DebtRepository {
     await _db.transaction(() async {
       await _db.into(_db.payments).insert(PaymentsCompanion(
         customerId: Value(customerId),
-        repairId: const Value(null), // General payment, not linked to specific repair
+        repairId: const Value(null),
         amount: Value(amount),
         paymentDate: Value(DateTime.now()),
         notes: Value(notes),
       ));
 
-      // We need to distribute this payment among unpaid repairs for this customer
       final unpaidRepairs = await (_db.select(_db.repairs)
             ..where((t) => t.customerId.equals(customerId) & t.remainingAmount.isBiggerThan(const Constant(0)))
             ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.asc)]))
