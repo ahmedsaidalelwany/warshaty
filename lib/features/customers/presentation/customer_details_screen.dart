@@ -249,7 +249,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text(l10n.totalCost, style: TextStyle(fontSize: 14.sp)),
+                            Text(l10n.totalPaid, style: TextStyle(fontSize: 14.sp)),
                             SizedBox(height: 4.h),
                             Text(
                               '${profile.totalSpend.toStringAsFixed(0)} ${l10n.currency}',

@@ -35,7 +35,7 @@ class GetCustomerFullProfile implements UseCase<CustomerFullProfileEntity, int> 
     if (paymentsEither.isLeft()) return paymentsEither.fold(Left.new, (_) => throw Exception());
     final payments = paymentsEither.getOrElse(() => []);
 
-    final totalSpend = repairs.fold<double>(0.0, (sum, r) => sum + r.totalCost);
+    final totalSpend = payments.fold<double>(0.0, (sum, p) => sum + p.payment.amount);
 
     return Right(CustomerFullProfileEntity(
       customer: customer,
