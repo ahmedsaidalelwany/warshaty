@@ -6,12 +6,13 @@ import 'l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app/router.dart';
 import 'core/constants/app_constants.dart';
-import 'core/di/injection_container.dart';
-import 'core/services/storage_service.dart';
+import 'legacy/legacy_providers.dart';
+import 'core/di/injection_container.dart' as di;
 import 'core/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await di.init();
   final prefs = await SharedPreferences.getInstance();
 
   runApp(

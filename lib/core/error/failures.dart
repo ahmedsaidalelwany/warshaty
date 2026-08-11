@@ -1,28 +1,22 @@
-/// Base failure class for error handling across all layers.
-///
-/// All domain-layer errors are represented as [Failure] subtypes,
-/// ensuring the UI never deals with raw exceptions.
-sealed class Failure {
-  final String message;
-  final Object? exception;
+import 'package:equatable/equatable.dart';
 
-  const Failure(this.message, [this.exception]);
+abstract class Failure extends Equatable {
+  final String message;
+
+  const Failure(this.message);
 
   @override
-  String toString() => '$runtimeType: $message';
+  List<Object?> get props => [message];
 }
 
-/// A failure originating from database operations.
 class DatabaseFailure extends Failure {
-  const DatabaseFailure(super.message, [super.exception]);
+  const DatabaseFailure(super.message);
 }
 
-/// A failure originating from input validation.
+class CacheFailure extends Failure {
+  const CacheFailure(super.message);
+}
+
 class ValidationFailure extends Failure {
   const ValidationFailure(super.message);
-}
-
-/// A catch-all failure for unexpected errors.
-class UnknownFailure extends Failure {
-  const UnknownFailure([super.message = 'An unknown error occurred', super.exception]);
 }

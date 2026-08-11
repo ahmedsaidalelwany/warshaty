@@ -2,26 +2,20 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../database/app_database.dart';
+abstract class BackupService {
+  Future<String?> exportBackup();
+  Future<bool> importBackup();
+}
 
-final databaseProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase();
-  ref.onDispose(() => db.close());
-  return db;
-});
-
-final backupServiceProvider = Provider<BackupService>((ref) {
-  return BackupService(ref.watch(databaseProvider));
-});
-
-class BackupService {
+class BackupServiceImpl implements BackupService {
   final AppDatabase _db;
 
-  BackupService(this._db);
+  BackupServiceImpl(this._db);
 
+  @override
   Future<String?> exportBackup() async {
     final customers = await _db.select(_db.customers).get();
     final inventory = await _db.select(_db.inventory).get();
@@ -102,6 +96,7 @@ class BackupService {
     return file.path;
   }
 
+  @override
   Future<bool> importBackup() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,

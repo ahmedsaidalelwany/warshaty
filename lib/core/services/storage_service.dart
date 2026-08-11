@@ -1,20 +1,38 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError('SharedPreferences not initialized');
-});
+abstract class StorageService {
+  String get locale;
+  Future<bool> setLocale(String code);
 
-final storageServiceProvider = Provider<StorageService>((ref) {
-  final prefs = ref.watch(sharedPreferencesProvider);
-  return StorageService(prefs);
-});
+  bool get isDstEnabled;
+  Future<bool> setDstEnabled(bool val);
 
-class StorageService {
+  String get timeZone;
+  Future<bool> setTimeZone(String tz);
+
+  ThemeMode get themeMode;
+  Future<bool> setThemeMode(String mode);
+
+  String get workshopName;
+  Future<bool> setWorkshopName(String val);
+
+  String get workshopPhone;
+  Future<bool> setWorkshopPhone(String val);
+
+  String get workshopAddress;
+  Future<bool> setWorkshopAddress(String val);
+
+  Future<void> setWorkshopInfo(String name, String phone, String address);
+
+  int get hijriAdjustment;
+  Future<bool> setHijriAdjustment(int days);
+}
+
+class StorageServiceImpl implements StorageService {
   final SharedPreferences _prefs;
 
-  StorageService(this._prefs);
+  StorageServiceImpl(this._prefs);
 
   static const String keyLocale = 'app_locale';
   static const String keyThemeMode = 'app_theme_mode';
@@ -26,18 +44,25 @@ class StorageService {
   static const String keyHijriAdjustment = 'hijri_adjustment';
 
   // Locale
+  @override
   String get locale => _prefs.getString(keyLocale) ?? 'ar';
+  @override
   Future<bool> setLocale(String code) => _prefs.setString(keyLocale, code);
 
   // DST (Daylight Saving Time)
+  @override
   bool get isDstEnabled => _prefs.getBool(keyDstEnabled) ?? false;
+  @override
   Future<bool> setDstEnabled(bool val) => _prefs.setBool(keyDstEnabled, val);
 
   // Timezone (e.g. Africa/Cairo, Asia/Riyadh, etc.)
+  @override
   String get timeZone => _prefs.getString(keyTimezone) ?? 'Africa/Cairo';
+  @override
   Future<bool> setTimeZone(String tz) => _prefs.setString(keyTimezone, tz);
 
   // Theme Mode: system, light, dark
+  @override
   ThemeMode get themeMode {
     final mode = _prefs.getString(keyThemeMode) ?? 'system';
     switch (mode) {
@@ -50,18 +75,26 @@ class StorageService {
     }
   }
 
+  @override
   Future<bool> setThemeMode(String mode) => _prefs.setString(keyThemeMode, mode);
 
   // Workshop Info
+  @override
   String get workshopName => _prefs.getString(keyWorkshopName) ?? 'ورشتي لصيانة الدراجات';
+  @override
   Future<bool> setWorkshopName(String val) => _prefs.setString(keyWorkshopName, val);
 
+  @override
   String get workshopPhone => _prefs.getString(keyWorkshopPhone) ?? '';
+  @override
   Future<bool> setWorkshopPhone(String val) => _prefs.setString(keyWorkshopPhone, val);
 
+  @override
   String get workshopAddress => _prefs.getString(keyWorkshopAddress) ?? '';
+  @override
   Future<bool> setWorkshopAddress(String val) => _prefs.setString(keyWorkshopAddress, val);
 
+  @override
   Future<void> setWorkshopInfo(String name, String phone, String address) async {
     await _prefs.setString(keyWorkshopName, name);
     await _prefs.setString(keyWorkshopPhone, phone);
@@ -69,6 +102,8 @@ class StorageService {
   }
 
   // Hijri Date Adjustment (offset in days)
+  @override
   int get hijriAdjustment => _prefs.getInt(keyHijriAdjustment) ?? 0;
+  @override
   Future<bool> setHijriAdjustment(int days) => _prefs.setInt(keyHijriAdjustment, days);
 }

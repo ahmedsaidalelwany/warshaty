@@ -1,18 +1,39 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../database/app_database.dart';
+import '../services/backup_service.dart';
+import '../services/datetime_service.dart';
 import '../services/storage_service.dart';
 
-/// Global application state providers.
-///
-/// Extracted from main.dart to avoid circular imports (e.g., settings_screen
-/// importing main.dart) and to centralize dependency injection.
+final sl = GetIt.instance;
 
-final appLocaleProvider = StateProvider<Locale>((ref) {
-  final storage = ref.watch(storageServiceProvider);
-  return Locale(storage.locale);
-});
+Future<void> init() async {
+  //! External
+  final sharedPreferences = await SharedPreferences.getInstance();
+  sl.registerLazySingleton(() => sharedPreferences);
+  
+  sl.registerLazySingleton(() => AppDatabase());
 
-final appThemeProvider = StateProvider<ThemeMode>((ref) {
-  final storage = ref.watch(storageServiceProvider);
-  return storage.themeMode;
-});
+  //! Core Services
+  sl.registerLazySingleton<StorageService>(() => StorageServiceImpl(sl()));
+  
+  sl.registerLazySingleton<DateTimeService>(() {
+    final storage = sl<StorageService>();
+    return DateTimeServiceImpl(
+      timeZone: storage.timeZone,
+      isDstEnabled: storage.isDstEnabled,
+      locale: storage.locale,
+      hijriAdjustment: storage.hijriAdjustment,
+    );
+  });
+
+  sl.registerLazySingleton<BackupService>(() => BackupServiceImpl(sl()));
+
+  //! Features
+  // initCustomersFeature();
+  // initInventoryFeature();
+  // initRepairsFeature();
+  // initDebtsFeature();
+  // initDashboardFeature();
+  // initSettingsFeature();
+}

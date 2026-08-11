@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../l10n/app_localizations.dart';
 import 'storage_service.dart';
@@ -48,40 +47,33 @@ const List<IanaTimeZone> supportedTimeZones = [
   ),
 ];
 
-final timeZoneProvider = StateProvider<String>((ref) {
-  return ref.watch(storageServiceProvider).timeZone;
-});
+abstract class DateTimeService {
+  IanaTimeZone get activeTimeZone;
+  int get totalOffsetHours;
+  DateTime adjust(DateTime dt);
+  DateTime now();
+  String formatTime(DateTime dt);
+  String formatShortTime(DateTime dt);
+  String formatDate(DateTime dt);
+  String formatRelativeDate(DateTime dt, AppLocalizations l10n);
+  String formatDateTime(DateTime dt);
+  String formatHijriDate(DateTime dt);
+}
 
-final dstEnabledProvider = StateProvider<bool>((ref) {
-  return ref.watch(storageServiceProvider).isDstEnabled;
-});
-
-final hijriAdjustmentProvider = StateProvider<int>((ref) {
-  return ref.watch(storageServiceProvider).hijriAdjustment;
-});
-
-final dateTimeServiceProvider = Provider<DateTimeService>((ref) {
-  final tz = ref.watch(timeZoneProvider);
-  final dst = ref.watch(dstEnabledProvider);
-  final locale = ref.watch(storageServiceProvider).locale;
-  final hijriAdj = ref.watch(hijriAdjustmentProvider);
-  return DateTimeService(timeZone: tz, isDstEnabled: dst, locale: locale, hijriAdjustment: hijriAdj);
-});
-
-class DateTimeService {
+class DateTimeServiceImpl implements DateTimeService {
   final String timeZone;
   final bool isDstEnabled;
   final String locale;
   final int hijriAdjustment;
 
-  DateTimeService({
+  DateTimeServiceImpl({
     required this.timeZone,
     required this.isDstEnabled,
     required this.locale,
     required this.hijriAdjustment,
   });
 
-  /// Retrieve active IanaTimeZone configuration
+  @override
   IanaTimeZone get activeTimeZone {
     return supportedTimeZones.firstWhere(
           (tz) => tz.id == timeZone,
@@ -89,41 +81,41 @@ class DateTimeService {
     );
   }
 
-  /// Calculates total offset hours based on active IANA TimeZone + DST offset
+  @override
   int get totalOffsetHours {
     return activeTimeZone.standardOffsetHours + (isDstEnabled ? 1 : 0);
   }
 
-  /// Adjusts a given DateTime according to selected IANA Timezone & DST setting
+  @override
   DateTime adjust(DateTime dt) {
     final utc = dt.isUtc ? dt : dt.toUtc();
     return utc.add(Duration(hours: totalOffsetHours));
   }
 
-  /// Get current time adjusted with Timezone & DST
+  @override
   DateTime now() {
     return adjust(DateTime.now());
   }
 
-  /// Format time (e.g. 10:30:45 AM / 02:00 PM / 03:00 PM)
+  @override
   String formatTime(DateTime dt) {
     final adjusted = adjust(dt);
     return DateFormat.jms(locale).format(adjusted);
   }
 
-  /// Format short time (e.g. 02:00 PM / 03:00 PM)
+  @override
   String formatShortTime(DateTime dt) {
     final adjusted = adjust(dt);
     return DateFormat.jm(locale).format(adjusted);
   }
 
-  /// Format date (e.g. 01/08/2026)
+  @override
   String formatDate(DateTime dt) {
     final adjusted = adjust(dt);
     return DateFormat('dd/MM/yyyy', 'en').format(adjusted);
   }
 
-  /// Returns localized relative date (Today, Yesterday, Tomorrow) or formatted date
+  @override
   String formatRelativeDate(DateTime dt, AppLocalizations l10n) {
     final nowDt = now();
     final target = adjust(dt);
@@ -146,13 +138,12 @@ class DateTimeService {
     return formatDate(dt);
   }
 
-  /// Format full DateTime string
+  @override
   String formatDateTime(DateTime dt) {
     return '${formatDate(dt)} - ${formatShortTime(dt)}';
   }
 
-  /// Convert Gregorian date to Hijri date
-  /// Returns formatted string like "١ محرم ١٤٤٦" or "1 Muharram 1446"
+  @override
   String formatHijriDate(DateTime dt) {
     try {
       final adjusted = adjust(dt);
