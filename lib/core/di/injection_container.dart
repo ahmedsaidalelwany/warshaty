@@ -23,11 +23,11 @@ import '../../features/repairs/presentation/cubit/create_repair_cubit.dart';
 import '../../features/repairs/presentation/cubit/repair_details_cubit.dart';
 import '../../features/repairs/presentation/cubit/repairs_cubit.dart';
 
-import 'features/debts/data/datasources/debts_local_data_source.dart';
-import 'features/debts/data/repositories/debt_repository_impl.dart';
-import 'features/debts/domain/repositories/debt_repository.dart';
-import 'features/debts/domain/usecases/debt_usecases.dart';
-import 'features/debts/presentation/cubit/debts_cubit.dart';
+import '../../features/debts/data/datasources/debts_local_data_source.dart';
+import '../../features/debts/data/repositories/debt_repository_impl.dart';
+import '../../features/debts/domain/repositories/debt_repository.dart';
+import '../../features/debts/domain/usecases/debt_usecases.dart';
+import '../../features/debts/presentation/cubit/debts_cubit.dart';
 
 final sl = GetIt.instance;
 

@@ -11,6 +11,7 @@ import '../../../core/widgets/snackbar_helper.dart';
 import '../../customers/presentation/cubit/customers_cubit.dart';
 import '../../customers/presentation/cubit/customers_state.dart';
 import '../../customers/domain/usecases/customer_usecases.dart';
+import '../../customers/domain/entities/customer_entity.dart';
 import '../../inventory/domain/entities/inventory_item.dart';
 import '../../inventory/presentation/cubit/inventory_cubit.dart';
 import '../../inventory/presentation/cubit/inventory_state.dart';

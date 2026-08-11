@@ -127,58 +127,58 @@ class BackupServiceImpl implements BackupService {
       // Insert customers
       for (final c in (data['customers'] as List)) {
         await _db.into(_db.customers).insert(CustomersCompanion.insert(
-          id: Value(c['id']),
-          name: c['name'],
-          phone: c['phone'],
-          address: Value(c['address']),
-          notes: Value(c['notes']),
-          createdAt: Value(DateTime.parse(c['createdAt'])),
+          id: Value(c['id'] as int),
+          name: c['name'] as String,
+          phone: c['phone'] as String,
+          address: Value(c['address'] as String?),
+          notes: Value(c['notes'] as String?),
+          createdAt: Value(DateTime.parse(c['createdAt'] as String)),
         ));
       }
 
       // Insert inventory
       for (final i in (data['inventory'] as List)) {
         await _db.into(_db.inventory).insert(InventoryCompanion.insert(
-          id: Value(i['id']),
-          name: i['name'],
-          partNumber: Value(i['partNumber']),
-          quantity: Value(i['quantity'] ?? 0),
-          minQuantity: Value(i['minQuantity'] ?? 2),
+          id: Value(i['id'] as int),
+          name: i['name'] as String,
+          partNumber: Value(i['partNumber'] as String?),
+          quantity: Value((i['quantity'] as int?) ?? 0),
+          minQuantity: Value((i['minQuantity'] as int?) ?? 2),
           purchasePrice: Value((i['purchasePrice'] as num).toDouble()),
           sellingPrice: Value((i['sellingPrice'] as num).toDouble()),
-          notes: Value(i['notes']),
-          createdAt: Value(DateTime.parse(i['createdAt'])),
+          notes: Value(i['notes'] as String?),
+          createdAt: Value(DateTime.parse(i['createdAt'] as String)),
         ));
       }
 
       // Insert repairs
       for (final r in (data['repairs'] as List)) {
         await _db.into(_db.repairs).insert(RepairsCompanion.insert(
-          id: Value(r['id']),
-          customerId: r['customerId'],
-          bikeModel: r['bikeModel'],
-          bikePlate: Value(r['bikePlate']),
-          problemDescription: r['problemDescription'],
-          status: Value(r['status']),
+          id: Value(r['id'] as int),
+          customerId: r['customerId'] as int,
+          bikeModel: r['bikeModel'] as String,
+          bikePlate: Value(r['bikePlate'] as String?),
+          problemDescription: r['problemDescription'] as String,
+          status: Value(r['status'] as String),
           laborCost: Value((r['laborCost'] as num).toDouble()),
           partsCost: Value((r['partsCost'] as num).toDouble()),
           totalCost: Value((r['totalCost'] as num).toDouble()),
           paidAmount: Value((r['paidAmount'] as num).toDouble()),
           remainingAmount: Value((r['remainingAmount'] as num).toDouble()),
-          notes: Value(r['notes']),
-          createdAt: Value(DateTime.parse(r['createdAt'])),
-          updatedAt: Value(r['updatedAt'] != null ? DateTime.parse(r['updatedAt']) : null),
+          notes: Value(r['notes'] as String?),
+          createdAt: Value(DateTime.parse(r['createdAt'] as String)),
+          updatedAt: Value(r['updatedAt'] != null ? DateTime.parse(r['updatedAt'] as String) : null),
         ));
       }
 
       // Insert repair parts
       for (final p in (data['repairParts'] as List)) {
         await _db.into(_db.repairParts).insert(RepairPartsCompanion.insert(
-          id: Value(p['id']),
-          repairId: p['repairId'],
-          partId: Value(p['partId']),
-          partName: p['partName'],
-          quantity: Value(p['quantity']),
+          id: Value(p['id'] as int),
+          repairId: p['repairId'] as int,
+          partId: Value(p['partId'] as int?),
+          partName: p['partName'] as String,
+          quantity: Value(p['quantity'] as int),
           unitPrice: Value((p['unitPrice'] as num).toDouble()),
           totalPrice: Value((p['totalPrice'] as num).toDouble()),
         ));
@@ -187,20 +187,20 @@ class BackupServiceImpl implements BackupService {
       // Insert payments
       for (final pay in (data['payments'] as List)) {
         await _db.into(_db.payments).insert(PaymentsCompanion.insert(
-          id: Value(pay['id']),
-          customerId: pay['customerId'],
-          repairId: Value(pay['repairId']),
+          id: Value(pay['id'] as int),
+          customerId: pay['customerId'] as int,
+          repairId: Value(pay['repairId'] as int?),
           amount: (pay['amount'] as num).toDouble(),
-          paymentDate: Value(DateTime.parse(pay['paymentDate'])),
-          notes: Value(pay['notes']),
+          paymentDate: Value(DateTime.parse(pay['paymentDate'] as String)),
+          notes: Value(pay['notes'] as String?),
         ));
       }
 
       // Insert settings
       for (final s in (data['settings'] as List)) {
         await _db.into(_db.settingsTable).insert(SettingsTableCompanion.insert(
-          key: s['key'],
-          value: s['value'],
+          key: s['key'] as String,
+          value: s['value'] as String,
         ));
       }
     });

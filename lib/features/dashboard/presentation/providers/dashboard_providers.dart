@@ -1,7 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../debts/presentation/providers/debt_providers.dart';
-import '../../../inventory/presentation/providers/inventory_providers.dart';
-import '../../../repairs/presentation/providers/repair_providers.dart';
+import '../../../../legacy/legacy_providers.dart';
 import '../../domain/entities/dashboard_entity.dart';
 
 final dashboardSummaryProvider = Provider<AsyncValue<DashboardSummaryEntity>>((ref) {
@@ -14,10 +12,10 @@ final dashboardSummaryProvider = Provider<AsyncValue<DashboardSummaryEntity>>((r
     return const AsyncValue.loading();
   }
 
-  if (repairsAsync.hasError) return AsyncValue.error(repairsAsync.error!, repairsAsync.stackTrace!);
-  if (paymentsAsync.hasError) return AsyncValue.error(paymentsAsync.error!, paymentsAsync.stackTrace!);
-  if (debtsAsync.hasError) return AsyncValue.error(debtsAsync.error!, debtsAsync.stackTrace!);
-  if (inventoryAsync.hasError) return AsyncValue.error(inventoryAsync.error!, inventoryAsync.stackTrace!);
+  if (repairsAsync.hasError) return AsyncValue.error(repairsAsync.error!, repairsAsync.stackTrace ?? StackTrace.current);
+  if (paymentsAsync.hasError) return AsyncValue.error(paymentsAsync.error!, paymentsAsync.stackTrace ?? StackTrace.current);
+  if (debtsAsync.hasError) return AsyncValue.error(debtsAsync.error!, debtsAsync.stackTrace ?? StackTrace.current);
+  if (inventoryAsync.hasError) return AsyncValue.error(inventoryAsync.error!, inventoryAsync.stackTrace ?? StackTrace.current);
 
   final repairs = repairsAsync.value ?? [];
   final payments = paymentsAsync.value ?? [];

@@ -6,6 +6,7 @@ import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/services/datetime_service.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../legacy/legacy_providers.dart';
 import 'providers/dashboard_providers.dart';
 
 class DashboardScreen extends ConsumerWidget {

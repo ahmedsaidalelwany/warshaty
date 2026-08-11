@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import '../../../core/error/failures.dart';
+import '../../../../core/error/failures.dart';
 import '../entities/repair_entity.dart';
 
 abstract class RepairRepository {
