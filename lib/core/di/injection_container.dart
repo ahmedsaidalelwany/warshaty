@@ -10,7 +10,8 @@ import '../../features/customers/data/datasources/customers_local_data_source.da
 import '../../features/customers/domain/usecases/customer_usecases.dart';
 import '../../features/customers/presentation/cubit/customers_cubit.dart';
 import '../../features/customers/presentation/cubit/customer_details_cubit.dart';
-import '../../features/inventory/data/inventory_repository_impl.dart';
+import '../../features/inventory/data/repositories/inventory_repository_impl.dart';
+import '../../features/inventory/data/datasources/inventory_local_data_source.dart';
 import '../../features/inventory/domain/repositories/inventory_repository.dart';
 import '../../features/inventory/domain/usecases/inventory_usecases.dart';
 import '../../features/inventory/presentation/cubit/inventory_cubit.dart';
@@ -106,6 +107,7 @@ void initInventoryFeature() {
   sl.registerLazySingleton(() => UpdateInventoryItem(sl()));
   sl.registerLazySingleton(() => DeleteInventoryItem(sl()));
 
+  sl.registerLazySingleton<InventoryLocalDataSource>(() => InventoryLocalDataSourceImpl(sl()));
   sl.registerLazySingleton<InventoryRepository>(() => InventoryRepositoryImpl(sl()));
 }
 
