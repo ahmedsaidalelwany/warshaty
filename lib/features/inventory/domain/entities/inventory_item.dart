@@ -2,6 +2,13 @@
 ///
 /// Completely independent of Drift or Flutter frameworks.
 class InventoryItemEntity {
+
+  const InventoryItemEntity({
+    required this.id,
+    required this.name,
+    required this.quantity, required this.minQuantity, required this.purchasePrice, required this.sellingPrice, required this.createdAt, this.partNumber,
+    this.notes,
+  });
   final int id;
   final String name;
   final String? partNumber;
@@ -12,24 +19,18 @@ class InventoryItemEntity {
   final String? notes;
   final DateTime createdAt;
 
-  const InventoryItemEntity({
-    required this.id,
-    required this.name,
-    this.partNumber,
-    required this.quantity,
-    required this.minQuantity,
-    required this.purchasePrice,
-    required this.sellingPrice,
-    this.notes,
-    required this.createdAt,
-  });
-
   /// Whether this item's stock is at or below the minimum alert threshold.
   bool get isLowStock => quantity <= minQuantity;
 }
 
 /// Parameters required to create or update an inventory item.
 class InventoryItemParams {
+
+  const InventoryItemParams({
+    required this.name,
+    required this.quantity, required this.minQuantity, required this.purchasePrice, required this.sellingPrice, this.partNumber,
+    this.notes,
+  });
   final String name;
   final String? partNumber;
   final int quantity;
@@ -37,14 +38,4 @@ class InventoryItemParams {
   final double purchasePrice;
   final double sellingPrice;
   final String? notes;
-
-  const InventoryItemParams({
-    required this.name,
-    this.partNumber,
-    required this.quantity,
-    required this.minQuantity,
-    required this.purchasePrice,
-    required this.sellingPrice,
-    this.notes,
-  });
 }

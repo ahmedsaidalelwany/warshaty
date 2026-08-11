@@ -1,28 +1,30 @@
-import '../entities/inventory_item.dart';
+import 'package:dartz/dartz.dart';
+import 'package:warshaty/core/error/failures.dart';
+import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
 
 /// Abstract repository interface for inventory operations.
 abstract class InventoryRepository {
   /// Watches all inventory items.
-  Stream<List<InventoryItemEntity>> watchAll();
+  Stream<Either<Failure, List<InventoryItemEntity>>> watchAll();
 
   /// Watches a single inventory item by [id].
-  Stream<InventoryItemEntity?> watchById(int id);
+  Stream<Either<Failure, InventoryItemEntity?>> watchById(int id);
 
   /// Searches inventory by name or part number.
-  Future<List<InventoryItemEntity>> search(String query);
+  Future<Either<Failure, List<InventoryItemEntity>>> search(String query);
 
   /// Retrieves a single item by [id].
-  Future<InventoryItemEntity?> getById(int id);
+  Future<Either<Failure, InventoryItemEntity?>> getById(int id);
 
   /// Adds a new inventory item.
-  Future<int> add(InventoryItemParams params);
+  Future<Either<Failure, int>> add(InventoryItemParams params);
 
   /// Updates an existing inventory item.
-  Future<bool> update(int id, InventoryItemParams params);
+  Future<Either<Failure, bool>> update(int id, InventoryItemParams params);
 
   /// Deducts stock from an item, ensuring it doesn't drop below 0.
-  Future<bool> deductStock(int id, int amount);
+  Future<Either<Failure, bool>> deductStock(int id, int amount);
 
   /// Deletes an inventory item.
-  Future<void> delete(int id);
+  Future<Either<Failure, void>> delete(int id);
 }

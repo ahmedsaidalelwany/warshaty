@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../core/l10n/l10n_extension.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/snackbar_helper.dart';
-import '../../domain/entities/inventory_item.dart';
-import '../providers/inventory_providers.dart';
+import 'package:warshaty/core/l10n/l10n_extension.dart';
+import 'package:warshaty/core/widgets/app_button.dart';
+import 'package:warshaty/core/widgets/app_text_field.dart';
+import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
+import 'package:warshaty/features/inventory/presentation/cubit/inventory_cubit.dart';
 
-void showAddInventoryDialog(BuildContext context, WidgetRef ref, [InventoryItemEntity? existing]) {
+void showAddInventoryDialog(BuildContext context, {InventoryItemEntity? existing}) {
   final l10n = context.l10n;
   final isEdit = existing != null;
   final nameController = TextEditingController(text: existing?.name);
@@ -19,7 +18,7 @@ void showAddInventoryDialog(BuildContext context, WidgetRef ref, [InventoryItemE
   final sellPriceController = TextEditingController(text: existing?.sellingPrice.toString() ?? '0');
   final formKey = GlobalKey<FormState>();
 
-  showDialog(
+  showDialog<void>(
     context: context,
     builder: (ctx) {
       return AlertDialog(
@@ -90,10 +89,9 @@ void showAddInventoryDialog(BuildContext context, WidgetRef ref, [InventoryItemE
             IconButton(
               icon: Icon(Icons.delete_outline, size: 22.sp),
               onPressed: () async {
-                await ref.read(deleteInventoryItemProvider).call(existing.id);
+                await context.read<InventoryCubit>().delete(existing.id);
                 if (ctx.mounted) {
                   Navigator.pop(ctx);
-                  SnackbarHelper.showSuccess(context, l10n.success);
                 }
               },
             ),
@@ -115,14 +113,13 @@ void showAddInventoryDialog(BuildContext context, WidgetRef ref, [InventoryItemE
                 );
 
                 if (isEdit) {
-                  await ref.read(updateInventoryItemProvider).call(existing.id, params);
+                  await context.read<InventoryCubit>().updateItem(existing.id, params);
                 } else {
-                  await ref.read(addInventoryItemProvider).call(params);
+                  await context.read<InventoryCubit>().add(params);
                 }
                 
                 if (ctx.mounted) {
                   Navigator.pop(ctx);
-                  SnackbarHelper.showSuccess(context, l10n.success);
                 }
               }
             },
