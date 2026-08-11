@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:dartz/dartz.dart';
+import 'package:warshaty/core/error/failures.dart';
+import 'package:warshaty/features/customers/domain/entities/customer_entity.dart';
 import 'package:warshaty/features/customers/domain/usecases/customer_usecases.dart';
 import 'package:warshaty/features/customers/presentation/cubit/customer_details_state.dart';
 
@@ -18,7 +21,7 @@ class CustomerDetailsCubit extends Cubit<CustomerDetailsState> {
   final GetCustomerRepairs getCustomerRepairs;
   final GetCustomerPayments getCustomerPayments;
 
-  StreamSubscription? _customerSubscription;
+  StreamSubscription<Either<Failure, CustomerEntity?>>? _customerSubscription;
 
   void _init() {
     emit(CustomerDetailsLoading());

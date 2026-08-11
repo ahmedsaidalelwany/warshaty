@@ -5,7 +5,8 @@ import '../services/backup_service.dart';
 import '../services/datetime_service.dart';
 import '../services/storage_service.dart';
 import '../../features/customers/domain/repositories/customer_repository.dart';
-import '../../features/customers/data/customer_repository_impl.dart';
+import '../../features/customers/data/repositories/customer_repository_impl.dart';
+import '../../features/customers/data/datasources/customers_local_data_source.dart';
 import '../../features/customers/domain/usecases/customer_usecases.dart';
 import '../../features/customers/presentation/cubit/customers_cubit.dart';
 import '../../features/customers/presentation/cubit/customer_details_cubit.dart';
@@ -85,6 +86,7 @@ void initCustomersFeature() {
   sl.registerLazySingleton(() => GetCustomerRepairs(sl()));
   sl.registerLazySingleton(() => GetCustomerPayments(sl()));
 
+  sl.registerLazySingleton<CustomersLocalDataSource>(() => CustomersLocalDataSourceImpl(sl()));
   sl.registerLazySingleton<CustomerRepository>(() => CustomerRepositoryImpl(sl()));
 }
 
