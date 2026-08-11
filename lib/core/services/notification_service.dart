@@ -34,11 +34,11 @@ class NotificationServiceImpl implements NotificationService {
 
   // Deterministic IDs
   @visibleForTesting
-  int getDebtId(int repairId) => 1000000000 + repairId;
+  int getDebtId(int repairId) => 100000000 + repairId;
   @visibleForTesting
-  int getStockId(int itemId) => 2000000000 + itemId;
+  int getStockId(int itemId) => 200000000 + itemId;
   @visibleForTesting
-  int getRepairId(int repairId) => 3000000000 + repairId;
+  int getRepairId(int repairId) => 300000000 + repairId;
 
   @override
   Future<void> init(String defaultTimeZone) async {
