@@ -162,9 +162,12 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  l10n.usedParts,
-                                  style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+                                Flexible(
+                                  child: Text(
+                                    l10n.usedParts,
+                                    style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                                 TextButton.icon(
                                   onPressed: _showAddPartDialog,

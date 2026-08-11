@@ -8,6 +8,7 @@ import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart'
 import 'package:warshaty/features/inventory/presentation/cubit/inventory_cubit.dart';
 import 'package:warshaty/features/inventory/domain/usecases/generate_barcode_for_item.dart';
 import 'package:warshaty/core/di/injection_container.dart';
+import 'package:warshaty/features/inventory/presentation/screens/barcode_scanner_screen.dart';
 import 'package:barcode_widget/barcode_widget.dart';
 
 void showAddInventoryDialog(BuildContext context, {InventoryItemEntity? existing}) {
@@ -55,7 +56,9 @@ void showAddInventoryDialog(BuildContext context, {InventoryItemEntity? existing
                       icon: const Icon(Icons.qr_code_scanner),
                       color: Theme.of(context).primaryColor,
                       onPressed: () async {
-                        final result = await Navigator.of(context).pushNamed('/inventory/scanner');
+                        final result = await Navigator.of(context).push<String>(
+                          MaterialPageRoute(builder: (_) => const BarcodeScannerScreen()),
+                        );
                         if (result != null && result is String) {
                           barcodeController.text = result;
                         }

@@ -60,10 +60,9 @@ class NotificationServiceImpl implements NotificationService {
     );
     await _plugin.initialize(settings: initializationSettings);
     
-    // Request Android 13+ permissions if needed
+    // Request Android 13+ notification permission (in-app dialog)
     if (!kIsWeb) {
       await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
-      await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestExactAlarmsPermission();
     }
     _initialized = true;
   }
