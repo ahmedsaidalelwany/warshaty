@@ -8,6 +8,8 @@ import 'package:warshaty/features/repairs/domain/usecases/repair_usecases.dart';
 import '../../../../helpers/fake_notification_service.dart';
 import '../../../../helpers/fake_storage_service.dart';
 import 'package:warshaty/features/customers/domain/entities/customer_entity.dart' as warshaty;
+import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
+import 'package:warshaty/features/inventory/domain/repositories/inventory_repository.dart';
 
 class FakeRepairRepository implements RepairRepository {
   bool shouldFail = false;
@@ -86,14 +88,47 @@ class FakeRepairRepository implements RepairRepository {
   }
 }
 
+class FakeInventoryRepository implements InventoryRepository {
+  InventoryItemEntity? mockGetById;
+  
+  @override
+  Future<Either<Failure, int>> add(InventoryItemParams params) async => const Right(1);
+
+  @override
+  Future<Either<Failure, bool>> deductStock(int id, int amount) async => const Right(true);
+
+  @override
+  Future<Either<Failure, void>> delete(int id) async => const Right(null);
+
+  @override
+  Future<Either<Failure, InventoryItemEntity?>> getByBarcode(String barcode) async => const Right(null);
+
+  @override
+  Future<Either<Failure, InventoryItemEntity?>> getById(int id) async => Right(mockGetById);
+
+  @override
+  Future<Either<Failure, List<InventoryItemEntity>>> search(String query) async => const Right([]);
+
+  @override
+  Future<Either<Failure, bool>> update(int id, InventoryItemParams params) async => const Right(true);
+
+  @override
+  Stream<Either<Failure, List<InventoryItemEntity>>> watchAll() => Stream.value(const Right([]));
+
+  @override
+  Stream<Either<Failure, InventoryItemEntity?>> watchById(int id) => Stream.value(const Right(null));
+}
+
 void main() {
   group('Repair UseCases', () {
     late FakeRepairRepository repository;
+    late FakeInventoryRepository inventoryRepository;
     late FakeNotificationService notificationService;
     late FakeStorageService storageService;
 
     setUp(() {
       repository = FakeRepairRepository();
+      inventoryRepository = FakeInventoryRepository();
       notificationService = FakeNotificationService();
       storageService = FakeStorageService();
     });
@@ -107,7 +142,7 @@ void main() {
     );
 
     test('CreateRepairWithDetails calls repository correctly on success', () async {
-      final usecase = CreateRepairWithDetails(repository, notificationService, storageService);
+      final usecase = CreateRepairWithDetails(repository, inventoryRepository, notificationService, storageService);
       const params = CreateRepairWithDetailsParams(
         repair: defaultRepair,
         parts: [
@@ -128,7 +163,7 @@ void main() {
 
     test('CreateRepairWithDetails returns Failure when repository fails', () async {
       repository.shouldFail = true;
-      final usecase = CreateRepairWithDetails(repository, notificationService, storageService);
+      final usecase = CreateRepairWithDetails(repository, inventoryRepository, notificationService, storageService);
       const params = CreateRepairWithDetailsParams(
         repair: defaultRepair,
         parts: [],
@@ -145,7 +180,7 @@ void main() {
     });
 
     test('CreateRepairWithDetails handles zero parts and zero payment', () async {
-      final usecase = CreateRepairWithDetails(repository, notificationService, storageService);
+      final usecase = CreateRepairWithDetails(repository, inventoryRepository, notificationService, storageService);
       const params = CreateRepairWithDetailsParams(
         repair: defaultRepair,
         parts: [],
@@ -177,7 +212,7 @@ void main() {
         payments: [],
       );
       
-      final usecase = CreateRepairWithDetails(repository, notificationService, storageService);
+      final usecase = CreateRepairWithDetails(repository, inventoryRepository, notificationService, storageService);
       const params = CreateRepairWithDetailsParams(
         repair: defaultRepair,
         parts: [],
@@ -189,6 +224,37 @@ void main() {
       
       // The business transaction must succeed
       expect(result.isRight(), true);
+    });
+
+    test('CreateRepairWithDetails triggers low stock notification when boundary crossed', () async {
+      storageService.lowStockNotificationsEnabled = true;
+      
+      inventoryRepository.mockGetById = InventoryItemEntity(
+        id: 1,
+        name: 'Oil Filter',
+        quantity: 5,
+        minQuantity: 3,
+        purchasePrice: 10,
+        sellingPrice: 20,
+        createdAt: DateTime.now(),
+      );
+
+      final usecase = CreateRepairWithDetails(repository, inventoryRepository, notificationService, storageService);
+      const params = CreateRepairWithDetailsParams(
+        repair: defaultRepair,
+        parts: [
+          AddRepairPartParams(repairId: 0, partId: 1, quantity: 2, unitPrice: 20),
+        ],
+        initialPayment: 0,
+      );
+
+      final result = await usecase(params);
+      expect(result.isRight(), true);
+      
+      // oldQuantity (5) > minQuantity (3) AND newQuantity (3) <= minQuantity (3)
+      expect(notificationService.lowStockAlerts.length, 1);
+      expect(notificationService.lowStockAlerts.first.name, 'Oil Filter');
+      expect(notificationService.lowStockAlerts.first.quantity, 3);
     });
   });
 }

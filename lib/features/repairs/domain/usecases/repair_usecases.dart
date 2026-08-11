@@ -5,6 +5,8 @@ import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
 import 'package:warshaty/core/services/notification_service.dart';
 import 'package:warshaty/core/services/storage_service.dart';
 import 'package:warshaty/features/repairs/domain/repositories/repair_repository.dart';
+import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
+import 'package:warshaty/features/inventory/domain/repositories/inventory_repository.dart';
 
 class GetRepairs implements StreamUseCase<List<RepairEntity>, NoParams> {
   GetRepairs(this._repository);
@@ -84,12 +86,59 @@ class DeleteRepair implements UseCase<void, int> {
 }
 
 class AddRepairPart implements UseCase<void, AddRepairPartParams> {
-  AddRepairPart(this._repository);
+  AddRepairPart(
+    this._repository,
+    this._inventoryRepository,
+    this._notificationService,
+    this._storageService,
+  );
   final RepairRepository _repository;
+  final InventoryRepository _inventoryRepository;
+  final NotificationService _notificationService;
+  final StorageService _storageService;
   
   @override
-  Future<Either<Failure, void>> call(AddRepairPartParams params) => 
-      _repository.addPart(params.repairId, params.partId, params.quantity, params.unitPrice);
+  Future<Either<Failure, void>> call(AddRepairPartParams params) async {
+    // Fetch item before deduction to know oldQuantity
+    final oldItemEither = await _inventoryRepository.getById(params.partId);
+    InventoryItemEntity? oldItem;
+    oldItemEither.fold((l) => null, (item) => oldItem = item);
+
+    final result = await _repository.addPart(params.repairId, params.partId, params.quantity, params.unitPrice);
+
+    return result.fold(
+      (failure) async => Left(failure),
+      (success) async {
+        if (oldItem != null && _storageService.lowStockNotificationsEnabled) {
+          final oldQty = oldItem!.quantity;
+          final newQty = oldQty - params.quantity;
+          final minQty = oldItem!.minQuantity;
+
+          if (oldQty > minQty && newQty <= minQty) {
+            try {
+              await _notificationService.showLowStockAlert(
+                InventoryItemEntity(
+                  id: oldItem!.id,
+                  name: oldItem!.name,
+                  quantity: newQty,
+                  minQuantity: oldItem!.minQuantity,
+                  purchasePrice: oldItem!.purchasePrice,
+                  sellingPrice: oldItem!.sellingPrice,
+                  createdAt: oldItem!.createdAt,
+                  partNumber: oldItem!.partNumber,
+                  barcode: oldItem!.barcode,
+                  notes: oldItem!.notes,
+                ),
+                'Low Stock Alert',
+                '${oldItem!.name} is running low on stock ($newQty remaining).',
+              );
+            } catch (_) {}
+          }
+        }
+        return Right(success);
+      },
+    );
+  }
 }
 
 class RemoveRepairPart implements UseCase<void, int> {
@@ -149,16 +198,31 @@ class CreateRepairWithDetailsParams {
 }
 
 class CreateRepairWithDetails implements UseCase<int, CreateRepairWithDetailsParams> {
-  CreateRepairWithDetails(this._repository, this._notificationService, this._storageService);
+  CreateRepairWithDetails(
+    this._repository,
+    this._inventoryRepository,
+    this._notificationService,
+    this._storageService,
+  );
   final RepairRepository _repository;
+  final InventoryRepository _inventoryRepository;
   final NotificationService _notificationService;
   final StorageService _storageService;
   
   @override
   Future<Either<Failure, int>> call(CreateRepairWithDetailsParams params) async {
+    // Fetch items before deduction to know oldQuantity
+    final oldItems = <int, InventoryItemEntity>{};
+    for (final p in params.parts) {
+      final oldItemEither = await _inventoryRepository.getById(p.partId);
+      oldItemEither.fold((l) => null, (item) {
+        if (item != null) oldItems[p.partId] = item;
+      });
+    }
+
     final result = await _repository.createRepairWithDetails(params.repair, params.parts, params.initialPayment);
     return result.fold(
-      (failure) => Left(failure),
+      (failure) async => Left(failure),
       (repairId) async {
         final repairEither = await _repository.getById(repairId);
         await repairEither.fold(
@@ -176,6 +240,38 @@ class CreateRepairWithDetails implements UseCase<int, CreateRepairWithDetailsPar
             }
           },
         );
+
+        if (_storageService.lowStockNotificationsEnabled) {
+          for (final p in params.parts) {
+            final oldItem = oldItems[p.partId];
+            if (oldItem != null) {
+              final oldQty = oldItem.quantity;
+              final newQty = oldQty - p.quantity;
+              final minQty = oldItem.minQuantity;
+
+              if (oldQty > minQty && newQty <= minQty) {
+                try {
+                  await _notificationService.showLowStockAlert(
+                    InventoryItemEntity(
+                      id: oldItem.id,
+                      name: oldItem.name,
+                      quantity: newQty,
+                      minQuantity: oldItem.minQuantity,
+                      purchasePrice: oldItem.purchasePrice,
+                      sellingPrice: oldItem.sellingPrice,
+                      createdAt: oldItem.createdAt,
+                      partNumber: oldItem.partNumber,
+                      barcode: oldItem.barcode,
+                      notes: oldItem.notes,
+                    ),
+                    'Low Stock Alert',
+                    '${oldItem.name} is running low on stock ($newQty remaining).',
+                  );
+                } catch (_) {}
+              }
+            }
+          }
+        }
         return Right(repairId);
       }
     );

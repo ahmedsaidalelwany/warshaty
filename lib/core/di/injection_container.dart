@@ -181,10 +181,10 @@ void initRepairsFeature() {
   sl.registerLazySingleton(() => AddRepair(sl()));
   sl.registerLazySingleton(() => UpdateRepair(sl(), sl(), sl()));
   sl.registerLazySingleton(() => DeleteRepair(sl()));
-  sl.registerLazySingleton(() => AddRepairPart(sl()));
+  sl.registerLazySingleton(() => AddRepairPart(sl(), sl(), sl(), sl()));
   sl.registerLazySingleton(() => RemoveRepairPart(sl()));
   sl.registerLazySingleton(() => AddRepairPayment(sl(), sl()));
-  sl.registerLazySingleton(() => CreateRepairWithDetails(sl(), sl(), sl()));
+  sl.registerLazySingleton(() => CreateRepairWithDetails(sl(), sl(), sl(), sl()));
   sl.registerLazySingleton(() => GetRepairsByCustomer(sl()));
   sl.registerLazySingleton(() => UpdateRepairStatus(sl(), sl(), sl()));
 
