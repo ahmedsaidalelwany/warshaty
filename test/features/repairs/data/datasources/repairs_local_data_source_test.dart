@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:warshaty/core/database/app_database.dart';
@@ -5,7 +6,6 @@ import 'package:warshaty/features/inventory/data/datasources/inventory_local_dat
 import 'package:warshaty/features/repairs/data/datasources/repairs_local_data_source.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_status.dart';
-import 'package:drift/drift.dart';
 
 void main() {
   late AppDatabase db;
@@ -35,8 +35,8 @@ void main() {
       name: const Value('Part 1'),
       quantity: const Value(5),
       minQuantity: const Value(1),
-      purchasePrice: const Value(10.0),
-      sellingPrice: const Value(15.0),
+      purchasePrice: const Value(10),
+      sellingPrice: const Value(15),
       createdAt: Value(DateTime.now()),
     ));
 
@@ -44,8 +44,8 @@ void main() {
       name: const Value('Part 2'),
       quantity: const Value(1), // Only 1 in stock
       minQuantity: const Value(1),
-      purchasePrice: const Value(20.0),
-      sellingPrice: const Value(25.0),
+      purchasePrice: const Value(20),
+      sellingPrice: const Value(25),
       createdAt: Value(DateTime.now()),
     ));
 
@@ -53,20 +53,20 @@ void main() {
       customerId: customerId,
       bikeModel: 'Yamaha',
       problemDescription: 'Fix engine',
-      laborCost: 100.0,
+      laborCost: 100,
       status: RepairStatus.pending,
     );
 
     final partsToUse = [
-      AddRepairPartParams(repairId: 0, partId: part1Id, quantity: 2, unitPrice: 15.0),
+      AddRepairPartParams(repairId: 0, partId: part1Id, quantity: 2, unitPrice: 15),
       // Trying to use 3 of Part 2, but we only have 1 in stock!
-      AddRepairPartParams(repairId: 0, partId: part2Id, quantity: 3, unitPrice: 25.0),
+      AddRepairPartParams(repairId: 0, partId: part2Id, quantity: 3, unitPrice: 25),
     ];
 
     // 3. Execute the transaction
-    bool caughtException = false;
+    var caughtException = false;
     try {
-      await repairsDataSource.createRepairWithDetails(repairParams, partsToUse, 0.0);
+      await repairsDataSource.createRepairWithDetails(repairParams, partsToUse, 0);
     } catch (e) {
       caughtException = true;
     }
@@ -101,8 +101,8 @@ void main() {
       name: const Value('Happy Part 1'),
       quantity: const Value(10),
       minQuantity: const Value(2),
-      purchasePrice: const Value(10.0),
-      sellingPrice: const Value(20.0),
+      purchasePrice: const Value(10),
+      sellingPrice: const Value(20),
       createdAt: Value(DateTime.now()),
     ));
 
@@ -110,16 +110,16 @@ void main() {
       customerId: customerId,
       bikeModel: 'Honda',
       problemDescription: 'Oil change',
-      laborCost: 50.0,
+      laborCost: 50,
       status: RepairStatus.inProgress,
     );
 
     final partsToUse = [
-      AddRepairPartParams(repairId: 0, partId: part1Id, quantity: 2, unitPrice: 20.0), // cost = 40.0
+      AddRepairPartParams(repairId: 0, partId: part1Id, quantity: 2, unitPrice: 20), // cost = 40.0
     ];
 
     // 3. Execute
-    final repairId = await repairsDataSource.createRepairWithDetails(repairParams, partsToUse, 10.0);
+    final repairId = await repairsDataSource.createRepairWithDetails(repairParams, partsToUse, 10);
 
     // 4. Verify
     final repair = await repairsDataSource.getById(repairId);

@@ -2,29 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/l10n/l10n_extension.dart';
-import '../../../core/utils/responsive.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/snackbar_helper.dart';
-import '../../customers/presentation/cubit/customers_cubit.dart';
-import '../../customers/presentation/cubit/customers_state.dart';
-import '../../customers/domain/usecases/customer_usecases.dart';
-import '../../customers/domain/entities/customer_entity.dart';
-import '../../inventory/domain/entities/inventory_item.dart';
-import '../../inventory/presentation/cubit/inventory_cubit.dart';
-import '../../inventory/presentation/cubit/inventory_state.dart';
-import '../domain/entities/repair_entity.dart';
-import '../domain/entities/repair_status.dart';
-import '../domain/usecases/repair_usecases.dart';
-import 'cubit/create_repair_cubit.dart';
-import 'cubit/create_repair_state.dart';
+import 'package:warshaty/core/l10n/l10n_extension.dart';
+import 'package:warshaty/core/utils/responsive.dart';
+import 'package:warshaty/core/widgets/app_button.dart';
+import 'package:warshaty/core/widgets/app_card.dart';
+import 'package:warshaty/core/widgets/app_text_field.dart';
+import 'package:warshaty/core/widgets/snackbar_helper.dart';
+import 'package:warshaty/features/customers/domain/entities/customer_entity.dart';
+import 'package:warshaty/features/customers/presentation/cubit/customers_cubit.dart';
+import 'package:warshaty/features/customers/presentation/cubit/customers_state.dart';
+import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
+import 'package:warshaty/features/inventory/presentation/cubit/inventory_cubit.dart';
+import 'package:warshaty/features/inventory/presentation/cubit/inventory_state.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_status.dart';
+import 'package:warshaty/features/repairs/domain/usecases/repair_usecases.dart';
+import 'package:warshaty/features/repairs/presentation/cubit/create_repair_cubit.dart';
+import 'package:warshaty/features/repairs/presentation/cubit/create_repair_state.dart';
 
 class CreateRepairScreen extends StatefulWidget {
-  final int initialTab;
 
   const CreateRepairScreen({super.key, this.initialTab = 0});
+  final int initialTab;
 
   @override
   State<CreateRepairScreen> createState() => _CreateRepairScreenState();
@@ -76,7 +75,7 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
   }
 
   double get _partsTotalCost {
-    return _partsUsed.fold(0.0, (sum, item) => sum + item.totalPrice);
+    return _partsUsed.fold<double>(0, (sum, item) => sum + item.totalPrice);
   }
 
   double get _grandTotal {
@@ -279,9 +278,9 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
                       ),
                     ),
                     if (state is CreateRepairLoading)
-                      Container(
+                      const ColoredBox(
                         color: Colors.black12,
-                        child: const Center(child: CircularProgressIndicator()),
+                        child: Center(child: CircularProgressIndicator()),
                       ),
                   ],
                 );
@@ -358,7 +357,7 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
               } else if (state is CustomersLoaded) {
                 final customers = state.customers;
                 return DropdownButtonFormField<int>(
-                  value: _selectedCustomerId,
+                  initialValue: _selectedCustomerId,
                   decoration: InputDecoration(
                     labelText: l10n.selectCustomer,
                     prefixIcon: Icon(Icons.person_outlined, size: 20.sp),
@@ -398,7 +397,7 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
     );
   }
 
-  void _saveCustomerAndReturn() async {
+  Future<void> _saveCustomerAndReturn() async {
     final l10n = context.l10n;
     if (_customerFormKey.currentState?.validate() ?? false) {
       final params = CustomerParams(
@@ -430,7 +429,7 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
   void _showAddPartDialog() {
     final l10n = context.l10n;
     final state = context.read<InventoryCubit>().state;
-    List<InventoryItemEntity> items = [];
+    var items = <InventoryItemEntity>[];
     if (state is InventoryLoaded) {
       items = state.items;
     }
@@ -440,7 +439,7 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
       return;
     }
 
-    InventoryItemEntity selectedItem = items.first;
+    var selectedItem = items.first;
     final qtyController = TextEditingController(text: '1');
     final priceController = TextEditingController(text: selectedItem.sellingPrice.toString());
     final formKey = GlobalKey<FormState>();
@@ -458,7 +457,7 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     DropdownButtonFormField<InventoryItemEntity>(
-                      value: selectedItem,
+                      initialValue: selectedItem,
                       decoration: InputDecoration(labelText: l10n.selectPart),
                       items: items.map((item) {
                         return DropdownMenuItem<InventoryItemEntity>(
@@ -568,15 +567,15 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
 }
 
 class _AddedPart {
-  final InventoryItemEntity item;
-  final int quantity;
-  final double unitPrice;
 
   _AddedPart({
     required this.item,
     required this.quantity,
     required this.unitPrice,
   });
+  final InventoryItemEntity item;
+  final int quantity;
+  final double unitPrice;
 
   double get totalPrice => quantity * unitPrice;
 }

@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../core/l10n/l10n_extension.dart';
-import 'route_paths.dart';
+import 'package:warshaty/app/route_paths.dart';
+import 'package:warshaty/core/l10n/l10n_extension.dart';
 
 /// The persistent bottom navigation shell that wraps all main screens.
 ///
 /// Extracted from router.dart to separate routing config from UI rendering.
 class AppShell extends StatelessWidget {
+
+  const AppShell({required this.child, super.key});
   final Widget child;
 
-  const AppShell({super.key, required this.child});
-
   int _calculateSelectedIndex(BuildContext context) {
-    final String location = GoRouterState.of(context).uri.path;
+    final location = GoRouterState.of(context).uri.path;
     if (location.startsWith(RoutePaths.repairs)) return 1;
     if (location.startsWith(RoutePaths.inventory)) return 2;
     if (location.startsWith(RoutePaths.debts)) return 3;

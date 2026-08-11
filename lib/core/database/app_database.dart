@@ -1,8 +1,9 @@
 import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 part 'app_database.g.dart';
 
@@ -23,8 +24,8 @@ class Inventory extends Table {
   TextColumn get partNumber => text().nullable()();
   IntColumn get quantity => integer().withDefault(const Constant(0))();
   IntColumn get minQuantity => integer().withDefault(const Constant(2))();
-  RealColumn get purchasePrice => real().withDefault(const Constant(0.0))();
-  RealColumn get sellingPrice => real().withDefault(const Constant(0.0))();
+  RealColumn get purchasePrice => real().withDefault(const Constant(0))();
+  RealColumn get sellingPrice => real().withDefault(const Constant(0))();
   TextColumn get notes => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
@@ -36,11 +37,11 @@ class Repairs extends Table {
   TextColumn get bikePlate => text().nullable()();
   TextColumn get problemDescription => text()();
   TextColumn get status => text().withDefault(const Constant('pending'))(); // pending, in_progress, completed, delivered
-  RealColumn get laborCost => real().withDefault(const Constant(0.0))();
-  RealColumn get partsCost => real().withDefault(const Constant(0.0))();
-  RealColumn get totalCost => real().withDefault(const Constant(0.0))();
-  RealColumn get paidAmount => real().withDefault(const Constant(0.0))();
-  RealColumn get remainingAmount => real().withDefault(const Constant(0.0))();
+  RealColumn get laborCost => real().withDefault(const Constant(0))();
+  RealColumn get partsCost => real().withDefault(const Constant(0))();
+  RealColumn get totalCost => real().withDefault(const Constant(0))();
+  RealColumn get paidAmount => real().withDefault(const Constant(0))();
+  RealColumn get remainingAmount => real().withDefault(const Constant(0))();
   TextColumn get notes => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().nullable()();
@@ -52,8 +53,8 @@ class RepairParts extends Table {
   IntColumn get partId => integer().nullable()();
   TextColumn get partName => text()();
   IntColumn get quantity => integer().withDefault(const Constant(1))();
-  RealColumn get unitPrice => real().withDefault(const Constant(0.0))();
-  RealColumn get totalPrice => real().withDefault(const Constant(0.0))();
+  RealColumn get unitPrice => real().withDefault(const Constant(0))();
+  RealColumn get totalPrice => real().withDefault(const Constant(0))();
 }
 
 class Payments extends Table {

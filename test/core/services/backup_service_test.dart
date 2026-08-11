@@ -1,6 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:drift/native.dart';
 import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:warshaty/core/database/app_database.dart';
 import 'package:warshaty/core/services/backup_service.dart';
 
@@ -25,11 +25,11 @@ void main() {
       createdAt: Value(DateTime.now()),
     ));
 
-    final inventoryId = await db.into(db.inventory).insert(InventoryCompanion.insert(
+    await db.into(db.inventory).insert(InventoryCompanion.insert(
       name: 'Test Part',
       quantity: const Value(10),
-      purchasePrice: const Value(5.0),
-      sellingPrice: const Value(10.0),
+      purchasePrice: const Value(5),
+      sellingPrice: const Value(10),
       createdAt: Value(DateTime.now()),
     ));
 
@@ -38,11 +38,11 @@ void main() {
       bikeModel: 'Yamaha',
       problemDescription: 'Fix engine',
       status: const Value('pending'),
-      laborCost: const Value(50.0),
-      partsCost: const Value(10.0),
-      totalCost: const Value(60.0),
-      paidAmount: const Value(0.0),
-      remainingAmount: const Value(60.0),
+      laborCost: const Value(50),
+      partsCost: const Value(10),
+      totalCost: const Value(60),
+      paidAmount: const Value(0),
+      remainingAmount: const Value(60),
       createdAt: Value(DateTime.now()),
     ));
 
@@ -50,13 +50,13 @@ void main() {
       repairId: repairId,
       partName: 'Test Part',
       quantity: const Value(1),
-      unitPrice: const Value(10.0),
-      totalPrice: const Value(10.0),
+      unitPrice: const Value(10),
+      totalPrice: const Value(10),
     ));
 
     await db.into(db.payments).insert(PaymentsCompanion.insert(
       customerId: customerId,
-      amount: 20.0,
+      amount: 20,
       paymentDate: Value(DateTime.now()),
     ));
 

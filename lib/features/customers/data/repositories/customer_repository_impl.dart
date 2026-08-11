@@ -1,26 +1,25 @@
 import 'package:dartz/dartz.dart';
 import 'package:warshaty/core/error/failures.dart';
+import 'package:warshaty/features/customers/data/datasources/customers_local_data_source.dart';
 import 'package:warshaty/features/customers/domain/entities/customer_entity.dart';
 import 'package:warshaty/features/customers/domain/repositories/customer_repository.dart';
-import 'package:warshaty/features/customers/domain/usecases/customer_usecases.dart';
-import '../datasources/customers_local_data_source.dart';
 
 class CustomerRepositoryImpl implements CustomerRepository {
-  final CustomersLocalDataSource _localDataSource;
 
   CustomerRepositoryImpl(this._localDataSource);
+  final CustomersLocalDataSource _localDataSource;
 
   @override
   Stream<Either<Failure, List<CustomerEntity>>> watchAll() {
     return _localDataSource.watchAll()
-        .map((models) => Right<Failure, List<CustomerEntity>>(models))
+        .map(Right<Failure, List<CustomerEntity>>.new)
         .handleError((error) => Left<Failure, List<CustomerEntity>>(DatabaseFailure(error.toString())));
   }
 
   @override
   Stream<Either<Failure, CustomerEntity?>> watchById(int id) {
     return _localDataSource.watchById(id)
-        .map((model) => Right<Failure, CustomerEntity?>(model))
+        .map(Right<Failure, CustomerEntity?>.new)
         .handleError((error) => Left<Failure, CustomerEntity?>(DatabaseFailure(error.toString())));
   }
 

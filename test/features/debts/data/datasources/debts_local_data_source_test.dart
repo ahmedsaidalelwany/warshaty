@@ -1,6 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:warshaty/core/database/app_database.dart';
 import 'package:warshaty/features/debts/data/datasources/debts_local_data_source.dart';
 
@@ -33,12 +33,12 @@ void main() {
         customerId: customerId,
         bikeModel: 'Model A',
         problemDescription: 'Problem A',
-        status: Value('pending'),
-        laborCost: Value(50),
-        partsCost: Value(50),
-        totalCost: Value(100),
-        paidAmount: Value(20),
-        remainingAmount: Value(80), // 80 unpaid
+        status: const Value('pending'),
+        laborCost: const Value(50),
+        partsCost: const Value(50),
+        totalCost: const Value(100),
+        paidAmount: const Value(20),
+        remainingAmount: const Value(80), // 80 unpaid
         createdAt: Value(DateTime.now()),
       ),
     );
@@ -48,12 +48,12 @@ void main() {
         customerId: customerId,
         bikeModel: 'Model B',
         problemDescription: 'Problem B',
-        status: Value('pending'),
-        laborCost: Value(100),
-        partsCost: Value(0),
-        totalCost: Value(100),
-        paidAmount: Value(0),
-        remainingAmount: Value(100), // 100 unpaid
+        status: const Value('pending'),
+        laborCost: const Value(100),
+        partsCost: const Value(0),
+        totalCost: const Value(100),
+        paidAmount: const Value(0),
+        remainingAmount: const Value(100), // 100 unpaid
         createdAt: Value(DateTime.now()),
       ),
     );
@@ -96,17 +96,17 @@ void main() {
     );
 
     // 2. Create one unpaid repair
-    final repairId = await db.into(db.repairs).insert(
+    await db.into(db.repairs).insert(
       RepairsCompanion.insert(
         customerId: customerId,
         bikeModel: 'Model A',
         problemDescription: 'Problem A',
-        status: Value('pending'),
-        laborCost: Value(100),
-        partsCost: Value(0),
-        totalCost: Value(100),
-        paidAmount: Value(20),
-        remainingAmount: Value(80), // 80 unpaid
+        status: const Value('pending'),
+        laborCost: const Value(100),
+        partsCost: const Value(0),
+        totalCost: const Value(100),
+        paidAmount: const Value(20),
+        remainingAmount: const Value(80), // 80 unpaid
         createdAt: Value(DateTime.now()),
       ),
     );

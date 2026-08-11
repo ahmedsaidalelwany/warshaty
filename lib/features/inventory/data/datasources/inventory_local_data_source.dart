@@ -1,9 +1,10 @@
-import 'package:drift/drift.dart';
-import '../../../../core/database/app_database.dart';
-import '../../../../core/constants/app_constants.dart';
-import '../../domain/entities/inventory_item.dart';
 import 'dart:async';
-import '../models/inventory_item_model.dart';
+
+import 'package:drift/drift.dart';
+import 'package:warshaty/core/constants/app_constants.dart';
+import 'package:warshaty/core/database/app_database.dart';
+import 'package:warshaty/features/inventory/data/models/inventory_item_model.dart';
+import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
 
 abstract class InventoryLocalDataSource {
   Stream<List<InventoryItemModel>> watchAll();
@@ -17,16 +18,16 @@ abstract class InventoryLocalDataSource {
 }
 
 class InventoryLocalDataSourceImpl implements InventoryLocalDataSource {
-  final AppDatabase _db;
 
   InventoryLocalDataSourceImpl(this._db);
+  final AppDatabase _db;
 
   @override
   Stream<List<InventoryItemModel>> watchAll() {
     return (_db.select(_db.inventory)
           ..orderBy([(t) => OrderingTerm(expression: t.name)]))
         .watch()
-        .map((rows) => rows.map((r) => InventoryItemModel.fromDb(r)).toList());
+        .map((rows) => rows.map(InventoryItemModel.fromDb).toList());
   }
 
   @override
@@ -40,14 +41,14 @@ class InventoryLocalDataSourceImpl implements InventoryLocalDataSource {
   Future<List<InventoryItemModel>> search(String query) async {
     if (query.trim().isEmpty) {
       final rows = await (_db.select(_db.inventory)..limit(AppConstants.searchQueryLimit)).get();
-      return rows.map((r) => InventoryItemModel.fromDb(r)).toList();
+      return rows.map(InventoryItemModel.fromDb).toList();
     }
     final q = '%${query.trim()}%';
     final rows = await (_db.select(_db.inventory)
           ..where((t) => t.name.like(q) | t.partNumber.like(q))
           ..limit(AppConstants.searchQueryLimit))
         .get();
-    return rows.map((r) => InventoryItemModel.fromDb(r)).toList();
+    return rows.map(InventoryItemModel.fromDb).toList();
   }
 
   @override
@@ -58,7 +59,7 @@ class InventoryLocalDataSourceImpl implements InventoryLocalDataSource {
 
   @override
   Future<int> add(InventoryItemParams params) async {
-    return await _db.into(_db.inventory).insert(InventoryCompanion(
+    return _db.into(_db.inventory).insert(InventoryCompanion(
       name: Value(params.name),
       partNumber: Value(params.partNumber),
       quantity: Value(params.quantity),

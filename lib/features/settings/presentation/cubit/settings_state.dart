@@ -2,11 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
 class SettingsState extends Equatable {
-  final Locale locale;
-  final ThemeMode themeMode;
-  final String timeZone;
-  final bool isDstEnabled;
-  final int hijriAdjustment;
 
   const SettingsState({
     required this.locale,
@@ -15,6 +10,11 @@ class SettingsState extends Equatable {
     required this.isDstEnabled,
     required this.hijriAdjustment,
   });
+  final Locale locale;
+  final ThemeMode themeMode;
+  final String timeZone;
+  final bool isDstEnabled;
+  final int hijriAdjustment;
 
   SettingsState copyWith({
     Locale? locale,

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/services/storage_service.dart';
-import 'settings_state.dart';
+import 'package:warshaty/core/services/storage_service.dart';
+import 'package:warshaty/features/settings/presentation/cubit/settings_state.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
-  final StorageService _storageService;
 
   SettingsCubit(this._storageService)
       : super(SettingsState(
@@ -14,6 +13,7 @@ class SettingsCubit extends Cubit<SettingsState> {
           isDstEnabled: _storageService.isDstEnabled,
           hijriAdjustment: _storageService.hijriAdjustment,
         ));
+  final StorageService _storageService;
 
   Future<void> updateLocale(Locale locale) async {
     await _storageService.setLocale(locale.languageCode);
@@ -21,7 +21,12 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   Future<void> updateThemeMode(ThemeMode themeMode) async {
-    await _storageService.setThemeMode(themeMode);
+    final modeString = themeMode == ThemeMode.light
+        ? 'light'
+        : themeMode == ThemeMode.dark
+            ? 'dark'
+            : 'system';
+    await _storageService.setThemeMode(modeString);
     emit(state.copyWith(themeMode: themeMode));
   }
 
@@ -30,7 +35,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     emit(state.copyWith(timeZone: timeZone));
   }
 
-  Future<void> updateDstEnabled(bool isEnabled) async {
+  Future<void> updateDstEnabled({required bool isEnabled}) async {
     await _storageService.setDstEnabled(isEnabled);
     emit(state.copyWith(isDstEnabled: isEnabled));
   }

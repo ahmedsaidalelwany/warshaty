@@ -1,11 +1,7 @@
 
-import '../../../repairs/domain/entities/repair_entity.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
 
 class DashboardSummaryEntity {
-  final List<RepairEntity> activeRepairs;
-  final double todayRevenue;
-  final double totalUnpaidDebt;
-  final int lowStockAlerts;
   
   const DashboardSummaryEntity({
     required this.activeRepairs,
@@ -13,4 +9,8 @@ class DashboardSummaryEntity {
     required this.totalUnpaidDebt,
     required this.lowStockAlerts,
   });
+  final List<RepairEntity> activeRepairs;
+  final double todayRevenue;
+  final double totalUnpaidDebt;
+  final int lowStockAlerts;
 }

@@ -2,21 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppTextField extends StatelessWidget {
-  final String label;
-  final String? hint;
-  final TextEditingController? controller;
-  final TextInputType keyboardType;
-  final IconData? prefixIcon;
-  final Widget? suffixIcon;
-  final FormFieldValidator<String>? validator;
-  final ValueChanged<String>? onChanged;
-  final int maxLines;
-  final bool readOnly;
-  final VoidCallback? onTap;
 
   const AppTextField({
-    super.key,
-    required this.label,
+    required this.label, super.key,
     this.hint,
     this.controller,
     this.keyboardType = TextInputType.text,
@@ -28,6 +16,17 @@ class AppTextField extends StatelessWidget {
     this.readOnly = false,
     this.onTap,
   });
+  final String label;
+  final String? hint;
+  final TextEditingController? controller;
+  final TextInputType keyboardType;
+  final IconData? prefixIcon;
+  final Widget? suffixIcon;
+  final FormFieldValidator<String>? validator;
+  final ValueChanged<String>? onChanged;
+  final int maxLines;
+  final bool readOnly;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

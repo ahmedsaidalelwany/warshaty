@@ -1,10 +1,10 @@
-import 'package:drift/drift.dart';
-import '../../../../core/database/app_database.dart';
-import '../../../../core/constants/app_constants.dart';
-import '../../domain/usecases/customer_usecases.dart';
-import '../../domain/entities/customer_entity.dart'; // For CustomerRepairInfo, CustomerPaymentInfo
 import 'dart:async';
-import '../models/customer_model.dart';
+
+import 'package:drift/drift.dart';
+import 'package:warshaty/core/constants/app_constants.dart';
+import 'package:warshaty/core/database/app_database.dart';
+import 'package:warshaty/features/customers/data/models/customer_model.dart';
+import 'package:warshaty/features/customers/domain/entities/customer_entity.dart'; // For CustomerRepairInfo, CustomerPaymentInfo
 
 abstract class CustomersLocalDataSource {
   Stream<List<CustomerModel>> watchAll();
@@ -20,16 +20,16 @@ abstract class CustomersLocalDataSource {
 }
 
 class CustomersLocalDataSourceImpl implements CustomersLocalDataSource {
-  final AppDatabase _db;
 
   CustomersLocalDataSourceImpl(this._db);
+  final AppDatabase _db;
 
   @override
   Stream<List<CustomerModel>> watchAll() {
     return (_db.select(_db.customers)
           ..orderBy([(t) => OrderingTerm(expression: t.name)]))
         .watch()
-        .map((rows) => rows.map((r) => CustomerModel.fromDb(r)).toList());
+        .map((rows) => rows.map(CustomerModel.fromDb).toList());
   }
 
   @override
@@ -43,14 +43,14 @@ class CustomersLocalDataSourceImpl implements CustomersLocalDataSource {
   Future<List<CustomerModel>> search(String query) async {
     if (query.trim().isEmpty) {
       final rows = await (_db.select(_db.customers)..limit(AppConstants.searchQueryLimit)).get();
-      return rows.map((r) => CustomerModel.fromDb(r)).toList();
+      return rows.map(CustomerModel.fromDb).toList();
     }
     final q = '%${query.trim()}%';
     final rows = await (_db.select(_db.customers)
           ..where((t) => t.name.like(q) | t.phone.like(q))
           ..limit(AppConstants.searchQueryLimit))
         .get();
-    return rows.map((r) => CustomerModel.fromDb(r)).toList();
+    return rows.map(CustomerModel.fromDb).toList();
   }
 
   @override
@@ -61,7 +61,7 @@ class CustomersLocalDataSourceImpl implements CustomersLocalDataSource {
 
   @override
   Future<int> add(CustomerParams params) async {
-    return await _db.into(_db.customers).insert(CustomersCompanion(
+    return _db.into(_db.customers).insert(CustomersCompanion(
       name: Value(params.name),
       phone: Value(params.phone),
       address: Value(params.address),

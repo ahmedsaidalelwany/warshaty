@@ -1,8 +1,9 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:rxdart/rxdart.dart';
-import '../../../../core/database/app_database.dart';
-import '../models/debt_model.dart';
-import 'dart:async';
+import 'package:warshaty/core/database/app_database.dart';
+import 'package:warshaty/features/debts/data/models/debt_model.dart';
 
 abstract class DebtsLocalDataSource {
   Stream<List<CustomerDebtSummaryModel>> watchCustomerDebts();
@@ -11,9 +12,9 @@ abstract class DebtsLocalDataSource {
 }
 
 class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
-  final AppDatabase _db;
 
   DebtsLocalDataSourceImpl(this._db);
+  final AppDatabase _db;
 
   DebtCustomerInfoModel _mapCustomer(Customer c) {
     return DebtCustomerInfoModel(id: c.id, name: c.name, phone: c.phone);
@@ -48,15 +49,15 @@ class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
       customersStream,
       repairsStream,
       (List<Customer> customers, List<Repair> repairs) {
-        final Map<int, double> totalDebtMap = {};
-        final Map<int, double> totalPaidMap = {};
+        final totalDebtMap = <int, double>{};
+        final totalPaidMap = <int, double>{};
 
-        for (var c in customers) {
+        for (final c in customers) {
           totalDebtMap[c.id] = 0.0;
           totalPaidMap[c.id] = 0.0;
         }
 
-        for (var r in repairs) {
+        for (final r in repairs) {
           if (totalDebtMap.containsKey(r.customerId)) {
             totalDebtMap[r.customerId] = totalDebtMap[r.customerId]! + r.totalCost;
             totalPaidMap[r.customerId] = totalPaidMap[r.customerId]! + r.paidAmount;
@@ -111,16 +112,16 @@ class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
 
       final unpaidRepairs = await (_db.select(_db.repairs)
             ..where((t) => t.customerId.equals(customerId) & t.remainingAmount.isBiggerThan(const Constant(0)))
-            ..orderBy([(t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.asc)]))
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
           .get();
 
-      double remainingPayment = amount;
+      var remainingPayment = amount;
 
       // Note: Writing directly to the repairs table here is a pragmatic exception 
       // for atomicity within the same transaction, rather than an architectural rule.
       // Normally, cross-feature orchestration should happen via UseCases, or by injecting 
       // the target feature's DataSource (as done with Inventory in Repairs).
-      for (var r in unpaidRepairs) {
+      for (final r in unpaidRepairs) {
         if (remainingPayment <= 0) break;
 
         final amountToApply = remainingPayment >= r.remainingAmount ? r.remainingAmount : remainingPayment;

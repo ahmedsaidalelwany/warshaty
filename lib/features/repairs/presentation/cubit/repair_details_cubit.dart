@@ -5,7 +5,7 @@ import 'package:warshaty/core/error/failures.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_status.dart';
 import 'package:warshaty/features/repairs/domain/usecases/repair_usecases.dart';
-import 'repair_details_state.dart';
+import 'package:warshaty/features/repairs/presentation/cubit/repair_details_state.dart';
 
 class RepairDetailsCubit extends Cubit<RepairDetailsState> {
   RepairDetailsCubit({

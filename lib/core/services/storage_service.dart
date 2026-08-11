@@ -30,9 +30,9 @@ abstract class StorageService {
 }
 
 class StorageServiceImpl implements StorageService {
-  final SharedPreferences _prefs;
 
   StorageServiceImpl(this._prefs);
+  final SharedPreferences _prefs;
 
   static const String keyLocale = 'app_locale';
   static const String keyThemeMode = 'app_theme_mode';

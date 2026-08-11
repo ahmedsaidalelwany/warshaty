@@ -1,29 +1,27 @@
 import 'dart:async';
+
+import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:dartz/dartz.dart';
-import '../../../../core/error/failures.dart';
-import '../../../../core/usecases/usecase.dart';
-import '../../domain/entities/debt_entity.dart';
-import '../../domain/usecases/debt_usecases.dart';
-import 'debts_state.dart';
+import 'package:warshaty/core/error/failures.dart';
+import 'package:warshaty/core/usecases/usecase.dart';
+import 'package:warshaty/features/debts/domain/entities/debt_entity.dart';
+import 'package:warshaty/features/debts/domain/usecases/debt_usecases.dart';
+import 'package:warshaty/features/debts/presentation/cubit/debts_state.dart';
 
 class DebtsCubit extends Cubit<DebtsState> {
+
+  DebtsCubit({
+    required this._getCustomerDebts,
+    required this._getPaymentsHistory,
+    required this._recordGeneralPayment,
+  })  : super(DebtsInitial());
   final GetCustomerDebts _getCustomerDebts;
   final GetPaymentsHistory _getPaymentsHistory;
   final RecordGeneralPayment _recordGeneralPayment;
 
-  StreamSubscription? _debtsSubscription;
-  StreamSubscription? _paymentsSubscription;
-
-  DebtsCubit({
-    required GetCustomerDebts getCustomerDebts,
-    required GetPaymentsHistory getPaymentsHistory,
-    required RecordGeneralPayment recordGeneralPayment,
-  })  : _getCustomerDebts = getCustomerDebts,
-        _getPaymentsHistory = getPaymentsHistory,
-        _recordGeneralPayment = recordGeneralPayment,
-        super(DebtsInitial());
+  StreamSubscription<dynamic>? _debtsSubscription;
+  StreamSubscription<dynamic>? _paymentsSubscription;
 
   void loadData() {
     emit(DebtsLoading());
@@ -49,9 +47,7 @@ class DebtsCubit extends Cubit<DebtsState> {
           ),
         );
       },
-    ).listen((state) {
-      emit(state);
-    });
+    ).listen(emit);
   }
 
   Future<void> recordPayment(int customerId, double amount, String? notes) async {

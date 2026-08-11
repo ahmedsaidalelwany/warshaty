@@ -1,17 +1,16 @@
 import 'package:intl/intl.dart';
-import '../../l10n/app_localizations.dart';
-import 'storage_service.dart';
+import 'package:warshaty/l10n/app_localizations.dart';
 
 class IanaTimeZone {
-  final String id;
-  final String displayName;
-  final int standardOffsetHours;
 
   const IanaTimeZone({
     required this.id,
     required this.displayName,
     required this.standardOffsetHours,
   });
+  final String id;
+  final String displayName;
+  final int standardOffsetHours;
 }
 
 const List<IanaTimeZone> supportedTimeZones = [
@@ -61,10 +60,6 @@ abstract class DateTimeService {
 }
 
 class DateTimeServiceImpl implements DateTimeService {
-  final String timeZone;
-  final bool isDstEnabled;
-  final String locale;
-  final int hijriAdjustment;
 
   DateTimeServiceImpl({
     required this.timeZone,
@@ -72,6 +67,10 @@ class DateTimeServiceImpl implements DateTimeService {
     required this.locale,
     required this.hijriAdjustment,
   });
+  final String timeZone;
+  final bool isDstEnabled;
+  final String locale;
+  final int hijriAdjustment;
 
   @override
   IanaTimeZone get activeTimeZone {
@@ -170,15 +169,15 @@ class DateTimeServiceImpl implements DateTimeService {
           : [
         'Muharram',
         'Safar',
-        'Rabi\' al-awwal',
-        'Rabi\' al-thani',
+        "Rabi' al-awwal",
+        "Rabi' al-thani",
         'Jumada al-ula',
         'Jumada al-thaniya',
         'Rajab',
-        'Sha\'ban',
+        "Sha'ban",
         'Ramadan',
         'Shawwal',
-        'Dhu al-Qi\'dah',
+        "Dhu al-Qi'dah",
         'Dhu al-Hijjah'
       ];
 
@@ -187,7 +186,7 @@ class DateTimeServiceImpl implements DateTimeService {
       final year = hijri['year'] ?? 1;
       
       // Ensure month is within valid range
-      int safeMonth = month;
+      var safeMonth = month;
       if (safeMonth < 1) safeMonth = 1;
       if (safeMonth > 12) safeMonth = 12;
       
@@ -203,29 +202,29 @@ class DateTimeServiceImpl implements DateTimeService {
   /// Using accurate Julian Day Number conversion
   Map<String, int> _gregorianToHijri(int gy, int gm, int gd) {
     // Convert Gregorian to Julian Day Number
-    int jd = _toJulianDay(gy, gm, gd);
+    var jd = _toJulianDay(gy, gm, gd);
     
     // Convert Julian Day to Hijri
     jd = jd + 1; // Adjustment
     
-    int n = jd - 1948440 + 1;
-    int q = (n / 10631).floor();
-    int r = n % 10631;
+    final n = jd - 1948440 + 1;
+    final q = (n / 10631).floor();
+    final r = n % 10631;
     
-    int a = ((r / 354.36667).floor());
+    var a = (r / 354.36667).floor();
     if (a > 30) a = 30;
     
-    int w = r - (354 * a) - (((a * 30.5).floor() - 30));
+    final w = r - (354 * a) - ((a * 30.5).floor() - 30);
     
-    int m = (((w + 30.5) / 29.5).floor()) + 1;
+    var m = (((w + 30.5) / 29.5).floor()) + 1;
     if (m > 12) m = 12;
     if (m < 1) m = 1;
     
-    int d = w - (((m - 1) * 29.5).floor());
+    var d = w - (((m - 1) * 29.5).floor());
     if (d < 1) d = 1;
     if (d > 30) d = 30;
     
-    int y = 30 * q + a + 1;
+    final y = 30 * q + a + 1;
     
     return {
       'year': y,
@@ -236,9 +235,9 @@ class DateTimeServiceImpl implements DateTimeService {
 
   /// Convert Gregorian date to Julian Day Number
   int _toJulianDay(int year, int month, int day) {
-    int a = ((14 - month) / 12).floor();
-    int y = year + 4800 - a;
-    int m = month + 12 * a - 3;
+    final a = ((14 - month) / 12).floor();
+    final y = year + 4800 - a;
+    final m = month + 12 * a - 3;
     
     return day + (153 * m + 2) ~/ 5 + 365 * y + (y / 4).floor() - 
            (y / 100).floor() + (y / 400).floor() - 32045;

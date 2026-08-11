@@ -2,22 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppButton extends StatelessWidget {
-  final String text;
-  final VoidCallback? onPressed;
-  final IconData? icon;
-  final bool isLoading;
-  final bool isOutlined;
-  final Color? color;
 
   const AppButton({
-    super.key,
-    required this.text,
+    required this.text, super.key,
     this.onPressed,
     this.icon,
     this.isLoading = false,
     this.isOutlined = false,
     this.color,
   });
+  final String text;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool isLoading;
+  final bool isOutlined;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {

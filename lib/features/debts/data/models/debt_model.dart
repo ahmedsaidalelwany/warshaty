@@ -1,4 +1,4 @@
-import '../../domain/entities/debt_entity.dart';
+import 'package:warshaty/features/debts/domain/entities/debt_entity.dart';
 
 class DebtCustomerInfoModel extends DebtCustomerInfo {
   const DebtCustomerInfoModel({
@@ -12,8 +12,7 @@ class DebtRepairInfoModel extends DebtRepairInfo {
   const DebtRepairInfoModel({
     required super.id,
     required super.bikeModel,
-    super.bikePlate,
-    required super.totalCost,
+    required super.totalCost, super.bikePlate,
   });
 }
 
@@ -21,9 +20,7 @@ class DebtPaymentInfoModel extends DebtPaymentInfo {
   const DebtPaymentInfoModel({
     required super.id,
     required super.customerId,
-    super.repairId,
-    required super.amount,
-    required super.paymentDate,
+    required super.amount, required super.paymentDate, super.repairId,
     super.notes,
   });
 }

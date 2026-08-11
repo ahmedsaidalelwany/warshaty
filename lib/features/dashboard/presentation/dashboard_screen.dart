@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/l10n/l10n_extension.dart';
-import '../../../core/services/datetime_service.dart';
-import '../../../core/utils/responsive.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/di/injection_container.dart';
-import 'cubit/dashboard_cubit.dart';
-import 'cubit/dashboard_state.dart';
+import 'package:warshaty/core/di/injection_container.dart';
+import 'package:warshaty/core/l10n/l10n_extension.dart';
+import 'package:warshaty/core/services/datetime_service.dart';
+import 'package:warshaty/core/utils/responsive.dart';
+import 'package:warshaty/core/widgets/app_card.dart';
+import 'package:warshaty/features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'package:warshaty/features/dashboard/presentation/cubit/dashboard_state.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -333,15 +333,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
 }
 
 class _QuickActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
 
   const _QuickActionButton({
     required this.icon,
     required this.label,
     required this.onTap,
   });
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {

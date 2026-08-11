@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../core/di/injection_container.dart';
-import '../../../core/l10n/l10n_extension.dart';
-import '../../../core/services/datetime_service.dart';
-import '../../../core/utils/responsive.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/snackbar_helper.dart';
-import '../domain/entities/debt_entity.dart';
-import 'cubit/debts_cubit.dart';
-import 'cubit/debts_state.dart';
+import 'package:warshaty/core/di/injection_container.dart';
+import 'package:warshaty/core/l10n/l10n_extension.dart';
+import 'package:warshaty/core/services/datetime_service.dart';
+import 'package:warshaty/core/utils/responsive.dart';
+import 'package:warshaty/core/widgets/app_button.dart';
+import 'package:warshaty/core/widgets/app_card.dart';
+import 'package:warshaty/core/widgets/app_text_field.dart';
+import 'package:warshaty/core/widgets/snackbar_helper.dart';
+import 'package:warshaty/features/debts/domain/entities/debt_entity.dart';
+import 'package:warshaty/features/debts/presentation/cubit/debts_cubit.dart';
+import 'package:warshaty/features/debts/presentation/cubit/debts_state.dart';
 
 class DebtsScreen extends StatefulWidget {
   const DebtsScreen({super.key});
@@ -95,7 +95,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
     final l10n = context.l10n;
     final pendingDebts = debts.where((d) => d.remainingBalance > 0).toList();
     final paidDebts = debts.where((d) => d.remainingBalance == 0).toList();
-    final totalDebtSum = pendingDebts.fold(0.0, (sum, d) => sum + d.remainingBalance);
+    final totalDebtSum = pendingDebts.fold<double>(0, (sum, d) => sum + d.remainingBalance);
 
     return SingleChildScrollView(
       padding: padding,
@@ -138,7 +138,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
                 Icon(
                   Icons.account_balance_wallet,
                   size: 40.sp,
-                  color: Theme.of(context).colorScheme.onPrimary.withOpacity(0.8),
+                  color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.8),
                 ),
               ],
             ),
@@ -290,7 +290,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
 
   void _showRecordPaymentDialog(BuildContext context, CustomerDebtSummary d) {
     final l10n = context.l10n;
-    bool isPaidInFull = false;
+    var isPaidInFull = false;
     final amountController = TextEditingController(text: d.remainingBalance.toStringAsFixed(0));
     final notesController = TextEditingController();
     final formKey = GlobalKey<FormState>();

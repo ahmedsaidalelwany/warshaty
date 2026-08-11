@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
-import '../../../../core/error/failures.dart';
-import '../entities/debt_entity.dart';
+import 'package:warshaty/core/error/failures.dart';
+import 'package:warshaty/features/debts/domain/entities/debt_entity.dart';
 
 abstract class DebtRepository {
   /// Watches customer debts, aggregated across all their repairs.

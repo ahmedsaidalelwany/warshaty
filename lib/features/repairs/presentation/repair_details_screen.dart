@@ -2,23 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/l10n/l10n_extension.dart';
-import '../../../core/services/datetime_service.dart';
-import '../../../core/utils/responsive.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/snackbar_helper.dart';
-import '../../../core/di/injection_container.dart';
-import '../domain/entities/repair_entity.dart';
-import '../domain/entities/repair_status.dart';
-import 'cubit/repair_details_cubit.dart';
-import 'cubit/repair_details_state.dart';
+import 'package:warshaty/core/di/injection_container.dart';
+import 'package:warshaty/core/l10n/l10n_extension.dart';
+import 'package:warshaty/core/services/datetime_service.dart';
+import 'package:warshaty/core/utils/responsive.dart';
+import 'package:warshaty/core/widgets/app_button.dart';
+import 'package:warshaty/core/widgets/app_card.dart';
+import 'package:warshaty/core/widgets/app_text_field.dart';
+import 'package:warshaty/core/widgets/snackbar_helper.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_status.dart';
+import 'package:warshaty/features/repairs/presentation/cubit/repair_details_cubit.dart';
+import 'package:warshaty/features/repairs/presentation/cubit/repair_details_state.dart';
 
 class RepairDetailsScreen extends StatelessWidget {
-  final int repairId;
 
-  const RepairDetailsScreen({super.key, required this.repairId});
+  const RepairDetailsScreen({required this.repairId, super.key});
+  final int repairId;
 
   @override
   Widget build(BuildContext context) {
@@ -331,7 +331,7 @@ class RepairDetailsScreen extends StatelessWidget {
 
   void _showRecordPaymentDialog(BuildContext context, RepairEntity repair) {
     final l10n = context.l10n;
-    bool isPaidInFull = false;
+    var isPaidInFull = false;
     final amountController = TextEditingController(text: repair.remainingAmount.toStringAsFixed(0));
     final notesController = TextEditingController();
     final formKey = GlobalKey<FormState>();

@@ -1,12 +1,13 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:rxdart/rxdart.dart';
-import '../../../../core/constants/app_constants.dart';
-import '../../../../core/database/app_database.dart';
-import '../../domain/entities/repair_entity.dart';
-import '../../domain/entities/repair_status.dart';
-import 'dart:async';
-import '../models/repair_model.dart';
-import '../../../../features/inventory/data/datasources/inventory_local_data_source.dart';
+import 'package:warshaty/core/constants/app_constants.dart';
+import 'package:warshaty/core/database/app_database.dart';
+import 'package:warshaty/features/inventory/data/datasources/inventory_local_data_source.dart';
+import 'package:warshaty/features/repairs/data/models/repair_model.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_status.dart';
 
 abstract class RepairsLocalDataSource {
   Stream<List<RepairModel>> watchAll();
@@ -22,10 +23,10 @@ abstract class RepairsLocalDataSource {
 }
 
 class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
-  final AppDatabase _db;
-  final InventoryLocalDataSource _inventoryLocalDataSource;
 
   RepairsLocalDataSourceImpl(this._db, this._inventoryLocalDataSource);
+  final AppDatabase _db;
+  final InventoryLocalDataSource _inventoryLocalDataSource;
 
   RepairCustomerInfoModel _mapCustomer(Customer c) {
     return RepairCustomerInfoModel(id: c.id, name: c.name, phone: c.phone);
@@ -56,9 +57,9 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
   Stream<List<RepairModel>> watchAll() {
     final repairsStream = _db.select(_db.repairs).watch();
     final customersStream = _db.select(_db.customers).watch();
-    final partsStream = (_db.select(_db.repairParts).join([
+    final partsStream = _db.select(_db.repairParts).join([
       leftOuterJoin(_db.inventory, _db.inventory.id.equalsExp(_db.repairParts.partId)),
-    ])).watch();
+    ]).watch();
     final paymentsStream = _db.select(_db.payments).watch();
 
     return Rx.combineLatest4(repairsStream, customersStream, partsStream, paymentsStream, (
@@ -67,7 +68,7 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
       List<TypedResult> rawParts,
       List<Payment> payments,
     ) {
-      final customerMap = {for (var c in customers) c.id: c};
+      final customerMap = {for (final c in customers) c.id: c};
       final partsMap = <int, List<RepairPartModel>>{};
       for (final row in rawParts) {
         final rp = row.readTable(_db.repairParts);
@@ -111,12 +112,12 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
   @override
   Future<RepairModel?> getById(int id) async {
     final stream = watchById(id);
-    return await stream.first;
+    return stream.first;
   }
 
   @override
   Future<int> add(RepairParams params) async {
-    return await _db.into(_db.repairs).insert(RepairsCompanion(
+    return _db.into(_db.repairs).insert(RepairsCompanion(
       customerId: Value(params.customerId),
       bikeModel: Value(params.bikeModel),
       bikePlate: Value(params.bikePlate),
@@ -133,13 +134,13 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
 
   @override
   Future<int> createRepairWithDetails(RepairParams repair, List<AddRepairPartParams> parts, double initialPayment) async {
-    return await _db.transaction(() async {
+    return _db.transaction(() async {
       final repairId = await add(repair);
 
       for (final partParams in parts) {
         final part = await (_db.select(_db.inventory)..where((t) => t.id.equals(partParams.partId))).getSingleOrNull();
-        if (part == null) throw Exception("Part not found");
-        if (part.quantity < partParams.quantity) throw Exception("Not enough stock for part ${part.name}");
+        if (part == null) throw Exception('Part not found');
+        if (part.quantity < partParams.quantity) throw Exception('Not enough stock for part ${part.name}');
 
         // Use the injected InventoryLocalDataSource within the same transaction zone!
         await _inventoryLocalDataSource.deductStock(partParams.partId, partParams.quantity);
@@ -161,7 +162,7 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
       }
 
       if (initialPayment > 0) {
-        await addPayment(repairId, repair.customerId, initialPayment, "Initial payment");
+        await addPayment(repairId, repair.customerId, initialPayment, 'Initial payment');
       }
 
       return repairId;
@@ -170,7 +171,7 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
 
   @override
   Future<bool> updateItem(int id, RepairParams params) async {
-    return await _db.transaction(() async {
+    return _db.transaction(() async {
       final existing = await (_db.select(_db.repairs)..where((t) => t.id.equals(id))).getSingleOrNull();
       if (existing == null) return false;
 
@@ -199,11 +200,11 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
   Future<void> addPart(int repairId, int partId, int quantity, double unitPrice) async {
     await _db.transaction(() async {
       final repair = await (_db.select(_db.repairs)..where((t) => t.id.equals(repairId))).getSingleOrNull();
-      if (repair == null) throw Exception("Repair not found");
+      if (repair == null) throw Exception('Repair not found');
 
       final part = await (_db.select(_db.inventory)..where((t) => t.id.equals(partId))).getSingleOrNull();
-      if (part == null) throw Exception("Part not found");
-      if (part.quantity < quantity) throw Exception("Not enough stock");
+      if (part == null) throw Exception('Part not found');
+      if (part.quantity < quantity) throw Exception('Not enough stock');
 
       await _inventoryLocalDataSource.deductStock(partId, quantity);
 

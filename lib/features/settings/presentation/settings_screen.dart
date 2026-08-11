@@ -2,18 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../core/l10n/l10n_extension.dart';
-import '../../../core/services/backup_service.dart';
-import '../../../core/services/datetime_service.dart';
-import '../../../core/services/storage_service.dart';
-import '../../../core/utils/responsive.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/snackbar_helper.dart';
-import '../../../core/di/injection_container.dart';
-import 'cubit/settings_cubit.dart';
-import 'cubit/settings_state.dart';
+import 'package:warshaty/core/di/injection_container.dart';
+import 'package:warshaty/core/l10n/l10n_extension.dart';
+import 'package:warshaty/core/services/backup_service.dart';
+import 'package:warshaty/core/services/datetime_service.dart';
+import 'package:warshaty/core/services/storage_service.dart';
+import 'package:warshaty/core/utils/responsive.dart';
+import 'package:warshaty/core/widgets/app_button.dart';
+import 'package:warshaty/core/widgets/app_card.dart';
+import 'package:warshaty/core/widgets/app_text_field.dart';
+import 'package:warshaty/core/widgets/snackbar_helper.dart';
+import 'package:warshaty/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:warshaty/features/settings/presentation/cubit/settings_state.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -206,7 +206,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           subtitle: Text(l10n.dstDescription, style: TextStyle(fontSize: 12.sp)),
                           value: state.isDstEnabled,
                           onChanged: (val) {
-                            context.read<SettingsCubit>().updateDstEnabled(val);
+                            context.read<SettingsCubit>().updateDstEnabled(isEnabled: val);
                           },
                         ),
                         Divider(height: 1.r),
@@ -293,7 +293,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         CircleAvatar(
                           radius: 32.r,
                           backgroundColor: Theme.of(context).colorScheme.primary,
-                          child: Image.asset("assets/logo/logo.png", width: 40.w, height: 40.h),
+                          child: Image.asset('assets/logo/logo.png', width: 40.w, height: 40.h),
                         ),
                         SizedBox(height: 12.h),
                         Text(

@@ -1,38 +1,35 @@
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../database/app_database.dart';
-import '../services/backup_service.dart';
-import '../services/datetime_service.dart';
-import '../services/storage_service.dart';
-import '../../features/customers/domain/repositories/customer_repository.dart';
-import '../../features/customers/data/repositories/customer_repository_impl.dart';
-import '../../features/customers/data/datasources/customers_local_data_source.dart';
-import '../../features/customers/domain/usecases/customer_usecases.dart';
-import '../../features/customers/presentation/cubit/customers_cubit.dart';
-import '../../features/customers/presentation/cubit/customer_details_cubit.dart';
-import '../../features/inventory/data/repositories/inventory_repository_impl.dart';
-import '../../features/inventory/data/datasources/inventory_local_data_source.dart';
-import '../../features/inventory/domain/repositories/inventory_repository.dart';
-import '../../features/inventory/domain/usecases/inventory_usecases.dart';
-import '../../features/inventory/presentation/cubit/inventory_cubit.dart';
-import '../../features/repairs/data/repositories/repair_repository_impl.dart';
-import '../../features/repairs/data/datasources/repairs_local_data_source.dart';
-import '../../features/repairs/domain/repositories/repair_repository.dart';
-import '../../features/repairs/domain/usecases/repair_usecases.dart';
-import '../../features/repairs/presentation/cubit/create_repair_cubit.dart';
-import '../../features/repairs/presentation/cubit/repair_details_cubit.dart';
-import '../../features/repairs/presentation/cubit/repairs_cubit.dart';
-
-import '../../features/debts/data/datasources/debts_local_data_source.dart';
-import '../../features/debts/data/repositories/debt_repository_impl.dart';
-import '../../features/debts/domain/repositories/debt_repository.dart';
-import '../../features/debts/domain/usecases/debt_usecases.dart';
-import '../../features/debts/presentation/cubit/debts_cubit.dart';
-
-import '../../features/dashboard/domain/usecases/dashboard_usecases.dart';
-import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
-
-import '../../features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:warshaty/core/database/app_database.dart';
+import 'package:warshaty/core/services/backup_service.dart';
+import 'package:warshaty/core/services/datetime_service.dart';
+import 'package:warshaty/core/services/storage_service.dart';
+import 'package:warshaty/features/customers/data/datasources/customers_local_data_source.dart';
+import 'package:warshaty/features/customers/data/repositories/customer_repository_impl.dart';
+import 'package:warshaty/features/customers/domain/repositories/customer_repository.dart';
+import 'package:warshaty/features/customers/domain/usecases/customer_usecases.dart';
+import 'package:warshaty/features/customers/presentation/cubit/customer_details_cubit.dart';
+import 'package:warshaty/features/customers/presentation/cubit/customers_cubit.dart';
+import 'package:warshaty/features/dashboard/domain/usecases/dashboard_usecases.dart';
+import 'package:warshaty/features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'package:warshaty/features/debts/data/datasources/debts_local_data_source.dart';
+import 'package:warshaty/features/debts/data/repositories/debt_repository_impl.dart';
+import 'package:warshaty/features/debts/domain/repositories/debt_repository.dart';
+import 'package:warshaty/features/debts/domain/usecases/debt_usecases.dart';
+import 'package:warshaty/features/debts/presentation/cubit/debts_cubit.dart';
+import 'package:warshaty/features/inventory/data/datasources/inventory_local_data_source.dart';
+import 'package:warshaty/features/inventory/data/repositories/inventory_repository_impl.dart';
+import 'package:warshaty/features/inventory/domain/repositories/inventory_repository.dart';
+import 'package:warshaty/features/inventory/domain/usecases/inventory_usecases.dart';
+import 'package:warshaty/features/inventory/presentation/cubit/inventory_cubit.dart';
+import 'package:warshaty/features/repairs/data/datasources/repairs_local_data_source.dart';
+import 'package:warshaty/features/repairs/data/repositories/repair_repository_impl.dart';
+import 'package:warshaty/features/repairs/domain/repositories/repair_repository.dart';
+import 'package:warshaty/features/repairs/domain/usecases/repair_usecases.dart';
+import 'package:warshaty/features/repairs/presentation/cubit/create_repair_cubit.dart';
+import 'package:warshaty/features/repairs/presentation/cubit/repair_details_cubit.dart';
+import 'package:warshaty/features/repairs/presentation/cubit/repairs_cubit.dart';
+import 'package:warshaty/features/settings/presentation/cubit/settings_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -41,7 +38,7 @@ Future<void> init() async {
   final sharedPreferences = await SharedPreferences.getInstance();
   sl.registerLazySingleton(() => sharedPreferences);
   
-  sl.registerLazySingleton(() => AppDatabase());
+  sl.registerLazySingleton(AppDatabase.new);
 
   //! Core Services
   sl.registerLazySingleton<StorageService>(() => StorageServiceImpl(sl()));

@@ -1,4 +1,4 @@
-import '../error/failures.dart';
+import 'package:warshaty/core/error/failures.dart';
 
 /// A discriminated union representing either a successful value or a failure.
 ///
@@ -39,12 +39,12 @@ sealed class Result<T> {
 
 /// Represents a successful result containing [data].
 class Success<T> extends Result<T> {
-  final T data;
   const Success(this.data);
+  final T data;
 }
 
 /// Represents an error result containing a [failure].
 class Error<T> extends Result<T> {
-  final Failure failure;
   const Error(this.failure);
+  final Failure failure;
 }

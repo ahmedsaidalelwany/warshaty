@@ -1,25 +1,25 @@
 import 'package:dartz/dartz.dart';
 import 'package:warshaty/core/error/failures.dart';
+import 'package:warshaty/features/inventory/data/datasources/inventory_local_data_source.dart';
 import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
 import 'package:warshaty/features/inventory/domain/repositories/inventory_repository.dart';
-import '../datasources/inventory_local_data_source.dart';
 
 class InventoryRepositoryImpl implements InventoryRepository {
-  final InventoryLocalDataSource _localDataSource;
 
   InventoryRepositoryImpl(this._localDataSource);
+  final InventoryLocalDataSource _localDataSource;
 
   @override
   Stream<Either<Failure, List<InventoryItemEntity>>> watchAll() {
     return _localDataSource.watchAll()
-        .map((models) => Right<Failure, List<InventoryItemEntity>>(models))
+        .map(Right<Failure, List<InventoryItemEntity>>.new)
         .handleError((error) => Left<Failure, List<InventoryItemEntity>>(DatabaseFailure(error.toString())));
   }
 
   @override
   Stream<Either<Failure, InventoryItemEntity?>> watchById(int id) {
     return _localDataSource.watchById(id)
-        .map((model) => Right<Failure, InventoryItemEntity?>(model))
+        .map(Right<Failure, InventoryItemEntity?>.new)
         .handleError((error) => Left<Failure, InventoryItemEntity?>(DatabaseFailure(error.toString())));
   }
 

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'l10n/app_localizations.dart';
-import 'app/router.dart';
-import 'core/constants/app_constants.dart';
-import 'core/di/injection_container.dart' as di;
-import 'core/di/injection_container.dart';
-import 'core/theme/app_theme.dart';
-import 'features/settings/presentation/cubit/settings_cubit.dart';
-import 'features/settings/presentation/cubit/settings_state.dart';
+import 'package:warshaty/app/router.dart';
+import 'package:warshaty/core/constants/app_constants.dart';
+import 'package:warshaty/core/di/injection_container.dart' as di;
+import 'package:warshaty/core/di/injection_container.dart';
+import 'package:warshaty/core/theme/app_theme.dart';
+import 'package:warshaty/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:warshaty/features/settings/presentation/cubit/settings_state.dart';
+import 'package:warshaty/l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

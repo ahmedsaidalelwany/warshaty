@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/services/datetime_service.dart';
-import 'cubit/repairs_cubit.dart';
-import 'cubit/repairs_state.dart';
-import '../../../core/di/injection_container.dart';
-import '../../../core/l10n/l10n_extension.dart';
-import '../../../core/utils/responsive.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/app_text_field.dart';
-import '../domain/entities/repair_entity.dart';
+import 'package:warshaty/core/di/injection_container.dart';
+import 'package:warshaty/core/l10n/l10n_extension.dart';
+import 'package:warshaty/core/services/datetime_service.dart';
+import 'package:warshaty/core/utils/responsive.dart';
+import 'package:warshaty/core/widgets/app_card.dart';
+import 'package:warshaty/core/widgets/app_text_field.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
+import 'package:warshaty/features/repairs/presentation/cubit/repairs_cubit.dart';
+import 'package:warshaty/features/repairs/presentation/cubit/repairs_state.dart';
 
 class RepairsScreen extends StatefulWidget {
   const RepairsScreen({super.key});

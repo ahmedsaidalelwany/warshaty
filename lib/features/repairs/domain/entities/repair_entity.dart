@@ -1,33 +1,39 @@
-import 'repair_status.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_status.dart';
 
 /// Localized aggregate for Customer info needed in a Repair context.
 class RepairCustomerInfo {
-  final int id;
-  final String name;
-  final String phone;
 
   const RepairCustomerInfo({
     required this.id,
     required this.name,
     required this.phone,
   });
+  final int id;
+  final String name;
+  final String phone;
 }
 
 /// Localized aggregate for Inventory Part info needed in a Repair context.
 class RepairPartInfo {
-  final int id;
-  final String name;
-  final String? partNumber;
 
   const RepairPartInfo({
     required this.id,
     required this.name,
     this.partNumber,
   });
+  final int id;
+  final String name;
+  final String? partNumber;
 }
 
 /// Represents a part used in a repair work order.
 class RepairPartEntity {
+
+  const RepairPartEntity({
+    required this.id,
+    required this.repairId,
+    required this.partName, required this.quantity, required this.unitPrice, this.part,
+  });
   final int id;
   final int repairId;
   final RepairPartInfo? part; // Nullable if the part was deleted from inventory but history is kept
@@ -35,39 +41,39 @@ class RepairPartEntity {
   final int quantity;
   final double unitPrice;
 
-  const RepairPartEntity({
-    required this.id,
-    required this.repairId,
-    this.part,
-    required this.partName,
-    required this.quantity,
-    required this.unitPrice,
-  });
-
   double get totalPrice => quantity * unitPrice;
 }
 
 /// Represents a payment made against a repair or customer debt.
 class PaymentEntity {
+
+  const PaymentEntity({
+    required this.id,
+    required this.customerId,
+    required this.amount, required this.paymentDate, this.repairId,
+    this.notes,
+  });
   final int id;
   final int customerId;
   final int? repairId;
   final double amount;
   final DateTime paymentDate;
   final String? notes;
-
-  const PaymentEntity({
-    required this.id,
-    required this.customerId,
-    this.repairId,
-    required this.amount,
-    required this.paymentDate,
-    this.notes,
-  });
 }
 
 /// The main Repair aggregate root entity.
-class RepairEntity {
+class RepairEntity { // Only payments specifically linked to this repair
+
+  const RepairEntity({
+    required this.id,
+    required this.customer,
+    required this.bikeModel,
+    required this.problemDescription, required this.createdAt, required this.status, required this.laborCost, this.bikePlate,
+    this.notes,
+    this.updatedAt,
+    this.parts = const [],
+    this.payments = const [],
+  });
   final int id;
   final RepairCustomerInfo customer;
   final String bikeModel;
@@ -80,31 +86,16 @@ class RepairEntity {
   final double laborCost;
   
   final List<RepairPartEntity> parts;
-  final List<PaymentEntity> payments; // Only payments specifically linked to this repair
-
-  const RepairEntity({
-    required this.id,
-    required this.customer,
-    required this.bikeModel,
-    this.bikePlate,
-    required this.problemDescription,
-    this.notes,
-    required this.createdAt,
-    this.updatedAt,
-    required this.status,
-    required this.laborCost,
-    this.parts = const [],
-    this.payments = const [],
-  });
+  final List<PaymentEntity> payments;
 
   /// Total cost of all parts used.
-  double get partsCost => parts.fold(0.0, (sum, part) => sum + part.totalPrice);
+  double get partsCost => parts.fold<double>(0, (sum, part) => sum + part.totalPrice);
 
   /// Total cost of the repair (labor + parts).
   double get totalCost => laborCost + partsCost;
 
   /// Total amount paid specifically for this repair.
-  double get paidAmount => payments.fold(0.0, (sum, payment) => sum + payment.amount);
+  double get paidAmount => payments.fold<double>(0, (sum, payment) => sum + payment.amount);
 
   /// Remaining amount to be paid for this repair.
   double get remainingAmount => totalCost - paidAmount;
@@ -112,6 +103,15 @@ class RepairEntity {
 
 /// Input parameters for creating/updating a repair.
 class RepairParams {
+
+  const RepairParams({
+    required this.customerId,
+    required this.bikeModel,
+    required this.problemDescription, required this.laborCost, required this.status, this.bikePlate,
+    this.createdAt,
+    this.updatedAt,
+    this.notes,
+  });
   final int customerId;
   final String bikeModel;
   final String? bikePlate;
@@ -121,29 +121,17 @@ class RepairParams {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final String? notes;
-
-  const RepairParams({
-    required this.customerId,
-    required this.bikeModel,
-    this.bikePlate,
-    required this.problemDescription,
-    required this.laborCost,
-    required this.status,
-    this.createdAt,
-    this.updatedAt,
-    this.notes,
-  });
 }
 
 class AddRepairPartParams {
-  final int repairId;
-  final int partId;
-  final int quantity;
-  final double unitPrice;
   const AddRepairPartParams({
     required this.repairId, 
     required this.partId, 
     required this.quantity, 
     required this.unitPrice,
   });
+  final int repairId;
+  final int partId;
+  final int quantity;
+  final double unitPrice;
 }

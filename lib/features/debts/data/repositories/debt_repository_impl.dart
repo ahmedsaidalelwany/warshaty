@@ -1,25 +1,25 @@
 import 'package:dartz/dartz.dart';
 import 'package:warshaty/core/error/failures.dart';
-import '../datasources/debts_local_data_source.dart';
-import '../../domain/entities/debt_entity.dart';
-import '../../domain/repositories/debt_repository.dart';
+import 'package:warshaty/features/debts/data/datasources/debts_local_data_source.dart';
+import 'package:warshaty/features/debts/domain/entities/debt_entity.dart';
+import 'package:warshaty/features/debts/domain/repositories/debt_repository.dart';
 
 class DebtRepositoryImpl implements DebtRepository {
-  final DebtsLocalDataSource _localDataSource;
 
   DebtRepositoryImpl(this._localDataSource);
+  final DebtsLocalDataSource _localDataSource;
 
   @override
   Stream<Either<Failure, List<CustomerDebtSummary>>> watchCustomerDebts() {
     return _localDataSource.watchCustomerDebts()
-        .map((models) => Right<Failure, List<CustomerDebtSummary>>(models))
+        .map(Right<Failure, List<CustomerDebtSummary>>.new)
         .handleError((error) => Left<Failure, List<CustomerDebtSummary>>(DatabaseFailure(error.toString())));
   }
 
   @override
   Stream<Either<Failure, List<PaymentRecord>>> watchPaymentsHistory() {
     return _localDataSource.watchPaymentsHistory()
-        .map((models) => Right<Failure, List<PaymentRecord>>(models))
+        .map(Right<Failure, List<PaymentRecord>>.new)
         .handleError((error) => Left<Failure, List<PaymentRecord>>(DatabaseFailure(error.toString())));
   }
 

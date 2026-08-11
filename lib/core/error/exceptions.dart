@@ -1,14 +1,14 @@
 class DatabaseException implements Exception {
-  final String message;
   DatabaseException(this.message);
+  final String message;
 }
 
 class CacheException implements Exception {
-  final String message;
   CacheException(this.message);
+  final String message;
 }
 
 class ValidationException implements Exception {
-  final String message;
   ValidationException(this.message);
+  final String message;
 }

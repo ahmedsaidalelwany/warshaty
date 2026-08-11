@@ -1,17 +1,12 @@
-import '../../domain/entities/inventory_item.dart';
-import '../../../../core/database/app_database.dart'; // Drift generated class
+import 'package:warshaty/core/database/app_database.dart'; // Drift generated class
+import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
 
 class InventoryItemModel extends InventoryItemEntity {
   const InventoryItemModel({
     required super.id,
     required super.name,
-    super.partNumber,
-    required super.quantity,
-    required super.minQuantity,
-    required super.purchasePrice,
-    required super.sellingPrice,
+    required super.quantity, required super.minQuantity, required super.purchasePrice, required super.sellingPrice, required super.createdAt, super.partNumber,
     super.notes,
-    required super.createdAt,
   });
 
   factory InventoryItemModel.fromDb(InventoryData row) {

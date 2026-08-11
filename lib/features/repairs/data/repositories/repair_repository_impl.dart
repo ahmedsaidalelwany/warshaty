@@ -1,25 +1,25 @@
 import 'package:dartz/dartz.dart';
 import 'package:warshaty/core/error/failures.dart';
+import 'package:warshaty/features/repairs/data/datasources/repairs_local_data_source.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
 import 'package:warshaty/features/repairs/domain/repositories/repair_repository.dart';
-import '../datasources/repairs_local_data_source.dart';
 
 class RepairRepositoryImpl implements RepairRepository {
-  final RepairsLocalDataSource _localDataSource;
 
   RepairRepositoryImpl(this._localDataSource);
+  final RepairsLocalDataSource _localDataSource;
 
   @override
   Stream<Either<Failure, List<RepairEntity>>> watchAll() {
     return _localDataSource.watchAll()
-        .map((models) => Right<Failure, List<RepairEntity>>(models))
+        .map(Right<Failure, List<RepairEntity>>.new)
         .handleError((error) => Left<Failure, List<RepairEntity>>(DatabaseFailure(error.toString())));
   }
 
   @override
   Stream<Either<Failure, RepairEntity?>> watchById(int id) {
     return _localDataSource.watchById(id)
-        .map((model) => Right<Failure, RepairEntity?>(model))
+        .map(Right<Failure, RepairEntity?>.new)
         .handleError((error) => Left<Failure, RepairEntity?>(DatabaseFailure(error.toString())));
   }
 

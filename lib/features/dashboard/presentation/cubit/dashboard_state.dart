@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import '../../domain/entities/dashboard_entity.dart';
+import 'package:warshaty/features/dashboard/domain/entities/dashboard_entity.dart';
 
 abstract class DashboardState extends Equatable {
   const DashboardState();
@@ -13,18 +13,18 @@ class DashboardInitial extends DashboardState {}
 class DashboardLoading extends DashboardState {}
 
 class DashboardLoaded extends DashboardState {
-  final DashboardSummaryEntity summary;
 
   const DashboardLoaded(this.summary);
+  final DashboardSummaryEntity summary;
 
   @override
   List<Object?> get props => [summary];
 }
 
 class DashboardError extends DashboardState {
-  final String message;
 
   const DashboardError(this.message);
+  final String message;
 
   @override
   List<Object?> get props => [message];

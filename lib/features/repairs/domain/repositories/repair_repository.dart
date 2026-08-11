@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
-import '../../../../core/error/failures.dart';
-import '../entities/repair_entity.dart';
+import 'package:warshaty/core/error/failures.dart';
+import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
 
 abstract class RepairRepository {
   /// Watches all repairs, including their associated customer, parts, and payments.

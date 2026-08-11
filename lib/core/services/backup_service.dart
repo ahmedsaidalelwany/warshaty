@@ -4,7 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import '../database/app_database.dart';
+import 'package:warshaty/core/database/app_database.dart';
 abstract class BackupService {
   Future<String?> exportBackup();
   Future<bool> importBackup();
@@ -13,9 +13,9 @@ abstract class BackupService {
 }
 
 class BackupServiceImpl implements BackupService {
-  final AppDatabase _db;
 
   BackupServiceImpl(this._db);
+  final AppDatabase _db;
 
   @override
   Future<Map<String, dynamic>> generateBackupData() async {

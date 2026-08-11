@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/usecases/usecase.dart';
-import '../../domain/usecases/dashboard_usecases.dart';
-import 'dashboard_state.dart';
+import 'package:warshaty/core/usecases/usecase.dart';
+import 'package:warshaty/features/dashboard/domain/usecases/dashboard_usecases.dart';
+import 'package:warshaty/features/dashboard/presentation/cubit/dashboard_state.dart';
 
 class DashboardCubit extends Cubit<DashboardState> {
-  final GetDashboardSummary _getDashboardSummary;
-  StreamSubscription? _subscription;
 
   DashboardCubit(this._getDashboardSummary) : super(DashboardInitial());
+  final GetDashboardSummary _getDashboardSummary;
+  StreamSubscription<dynamic>? _subscription;
 
   void loadDashboard() {
     emit(DashboardLoading());
@@ -20,7 +20,7 @@ class DashboardCubit extends Cubit<DashboardState> {
           (summary) => emit(DashboardLoaded(summary)),
         );
       },
-      onError: (error) {
+      onError: (Object error) {
         emit(DashboardError(error.toString()));
       },
     );

@@ -1,17 +1,13 @@
 import 'package:dartz/dartz.dart';
 import 'package:rxdart/rxdart.dart';
-import '../../../../core/error/failures.dart';
-import '../../../../core/usecases/usecase.dart';
-import '../entities/dashboard_entity.dart';
-import '../../../repairs/domain/usecases/repair_usecases.dart';
-import '../../../debts/domain/usecases/debt_usecases.dart';
-import '../../../inventory/domain/usecases/inventory_usecases.dart';
+import 'package:warshaty/core/error/failures.dart';
+import 'package:warshaty/core/usecases/usecase.dart';
+import 'package:warshaty/features/dashboard/domain/entities/dashboard_entity.dart';
+import 'package:warshaty/features/debts/domain/usecases/debt_usecases.dart';
+import 'package:warshaty/features/inventory/domain/usecases/inventory_usecases.dart';
+import 'package:warshaty/features/repairs/domain/usecases/repair_usecases.dart';
 
 class GetDashboardSummary implements StreamUseCase<DashboardSummaryEntity, NoParams> {
-  final GetRepairs _getRepairs;
-  final GetPaymentsHistory _getPaymentsHistory;
-  final GetCustomerDebts _getCustomerDebts;
-  final GetInventoryItems _getInventoryItems;
 
   GetDashboardSummary(
     this._getRepairs,
@@ -19,6 +15,10 @@ class GetDashboardSummary implements StreamUseCase<DashboardSummaryEntity, NoPar
     this._getCustomerDebts,
     this._getInventoryItems,
   );
+  final GetRepairs _getRepairs;
+  final GetPaymentsHistory _getPaymentsHistory;
+  final GetCustomerDebts _getCustomerDebts;
+  final GetInventoryItems _getInventoryItems;
 
   @override
   Stream<Either<Failure, DashboardSummaryEntity>> call(NoParams params) {
@@ -33,10 +33,10 @@ class GetDashboardSummary implements StreamUseCase<DashboardSummaryEntity, NoPar
         debtsEither,
         inventoryEither,
       ) {
-        if (repairsEither.isLeft()) return repairsEither.fold((l) => Left(l), (_) => throw Exception());
-        if (paymentsEither.isLeft()) return paymentsEither.fold((l) => Left(l), (_) => throw Exception());
-        if (debtsEither.isLeft()) return debtsEither.fold((l) => Left(l), (_) => throw Exception());
-        if (inventoryEither.isLeft()) return inventoryEither.fold((l) => Left(l), (_) => throw Exception());
+        if (repairsEither.isLeft()) return repairsEither.fold(Left.new, (_) => throw Exception());
+        if (paymentsEither.isLeft()) return paymentsEither.fold(Left.new, (_) => throw Exception());
+        if (debtsEither.isLeft()) return debtsEither.fold(Left.new, (_) => throw Exception());
+        if (inventoryEither.isLeft()) return inventoryEither.fold(Left.new, (_) => throw Exception());
 
         final repairs = repairsEither.getOrElse(() => []);
         final payments = paymentsEither.getOrElse(() => []);
@@ -50,11 +50,11 @@ class GetDashboardSummary implements StreamUseCase<DashboardSummaryEntity, NoPar
           return p.payment.paymentDate.year == now.year &&
               p.payment.paymentDate.month == now.month &&
               p.payment.paymentDate.day == now.day;
-        }).fold(0.0, (sum, p) => sum + p.payment.amount);
+        }).fold<double>(0, (sum, p) => sum + p.payment.amount);
 
         final totalUnpaidDebt = debts
             .where((d) => d.remainingBalance > 0)
-            .fold(0.0, (sum, d) => sum + d.remainingBalance);
+            .fold<double>(0, (sum, d) => sum + d.remainingBalance);
 
         final lowStockAlerts = inventory.where((i) => i.quantity <= i.minQuantity).length;
 

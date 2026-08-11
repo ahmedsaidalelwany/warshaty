@@ -10,7 +10,7 @@ class AppConstants {
 
   // ─── Database & Query Limits ─────────────────────────────────
   static const int maxStockQuantity = 99999;
-  static const double maxMonetaryValue = 999999.0;
+  static const double maxMonetaryValue = 999999;
   static const int searchQueryLimit = 50;
 
   // ─── UI Limits ───────────────────────────────────────────────
