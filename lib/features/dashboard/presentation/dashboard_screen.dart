@@ -182,6 +182,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             onTap: () => context.go('/inventory'),
                           ),
                         ),
+                        SizedBox(width: 10.w),
+                        Expanded(
+                          child: _QuickActionButton(
+                            icon: Icons.bar_chart,
+                            label: 'Analytics',
+                            onTap: () => context.push('/analytics'),
+                          ),
+                        ),
                       ],
                     ),
 

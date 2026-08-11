@@ -20,6 +20,7 @@ import 'package:warshaty/features/repairs/presentation/repairs_screen.dart';
 import 'package:warshaty/features/settings/presentation/settings_screen.dart';
 import 'package:warshaty/features/splash/presentation/splash_screen.dart';
 import 'package:warshaty/features/inventory/presentation/screens/barcode_scanner_screen.dart';
+import 'package:warshaty/features/analytics/presentation/analytics_screen.dart';
 
 final appRouter = GoRouter(
     initialLocation: RoutePaths.splash,
@@ -123,6 +124,10 @@ final appRouter = GoRouter(
           GoRoute(
             path: RoutePaths.settings,
             builder: (context, state) => const SettingsScreen(),
+          ),
+          GoRoute(
+            path: RoutePaths.analytics,
+            builder: (context, state) => const AnalyticsScreen(),
           ),
         ],
       ),

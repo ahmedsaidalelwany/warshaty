@@ -15,4 +15,5 @@ class RoutePaths {
   static const String barcodeScanner = 'scanner';
   static const String debts = '/debts';
   static const String settings = '/settings';
+  static const String analytics = '/analytics';
 }

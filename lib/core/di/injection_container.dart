@@ -36,6 +36,11 @@ import 'package:warshaty/features/repairs/presentation/cubit/repair_details_cubi
 import 'package:warshaty/features/repairs/presentation/cubit/repairs_cubit.dart';
 import 'package:warshaty/features/settings/domain/usecases/update_debt_notification_setting.dart';
 import 'package:warshaty/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:warshaty/features/analytics/data/datasources/analytics_local_data_source.dart';
+import 'package:warshaty/features/analytics/data/repositories/analytics_repository_impl.dart';
+import 'package:warshaty/features/analytics/domain/repositories/analytics_repository.dart';
+import 'package:warshaty/features/analytics/domain/usecases/analytics_usecases.dart';
+import 'package:warshaty/features/analytics/presentation/cubit/analytics_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -70,6 +75,18 @@ Future<void> init() async {
   initDebtsFeature();
   initDashboardFeature();
   initSettingsFeature();
+  initAnalyticsFeature();
+}
+
+void initAnalyticsFeature() {
+  sl.registerFactory(() => AnalyticsCubit(sl(), sl(), sl()));
+
+  sl.registerLazySingleton(() => GetRevenueReport(sl()));
+  sl.registerLazySingleton(() => GetInventoryPerformanceReport(sl()));
+  sl.registerLazySingleton(() => GetCustomerActivityReport(sl()));
+
+  sl.registerLazySingleton<AnalyticsLocalDataSource>(() => AnalyticsLocalDataSourceImpl(sl()));
+  sl.registerLazySingleton<AnalyticsRepository>(() => AnalyticsRepositoryImpl(sl()));
 }
 
 void initSettingsFeature() {
