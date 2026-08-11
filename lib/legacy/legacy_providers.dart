@@ -15,5 +15,7 @@ final timeZoneProvider = StateProvider<String>((ref) => sl<StorageService>().tim
 final dstEnabledProvider = StateProvider<bool>((ref) => sl<StorageService>().isDstEnabled);
 final hijriAdjustmentProvider = StateProvider<int>((ref) => sl<StorageService>().hijriAdjustment);
 
+
+
 final appLocaleProvider = StateProvider<Locale>((ref) => Locale(sl<StorageService>().locale));
 final appThemeProvider = StateProvider<ThemeMode>((ref) => sl<StorageService>().themeMode);

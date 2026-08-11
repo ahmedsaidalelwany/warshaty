@@ -4,6 +4,21 @@ import '../database/app_database.dart';
 import '../services/backup_service.dart';
 import '../services/datetime_service.dart';
 import '../services/storage_service.dart';
+import '../../features/customers/domain/repositories/customer_repository.dart';
+import '../../features/customers/data/customer_repository_impl.dart';
+import '../../features/customers/domain/usecases/customer_usecases.dart';
+import '../../features/customers/presentation/cubit/customers_cubit.dart';
+import '../../features/customers/presentation/cubit/customer_details_cubit.dart';
+import '../../features/inventory/data/inventory_repository_impl.dart';
+import '../../features/inventory/domain/repositories/inventory_repository.dart';
+import '../../features/inventory/domain/usecases/inventory_usecases.dart';
+import '../../features/inventory/presentation/cubit/inventory_cubit.dart';
+import '../../features/repairs/data/repair_repository_impl.dart';
+import '../../features/repairs/domain/repositories/repair_repository.dart';
+import '../../features/repairs/domain/usecases/repair_usecases.dart';
+import '../../features/repairs/presentation/cubit/create_repair_cubit.dart';
+import '../../features/repairs/presentation/cubit/repair_details_cubit.dart';
+import '../../features/repairs/presentation/cubit/repairs_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -30,10 +45,95 @@ Future<void> init() async {
   sl.registerLazySingleton<BackupService>(() => BackupServiceImpl(sl()));
 
   //! Features
-  // initCustomersFeature();
-  // initInventoryFeature();
-  // initRepairsFeature();
+  initCustomersFeature();
+  initInventoryFeature();
+  initRepairsFeature();
   // initDebtsFeature();
   // initDashboardFeature();
   // initSettingsFeature();
+}
+
+void initCustomersFeature() {
+  // Cubit
+  sl.registerFactory(() => CustomersCubit(
+    getCustomers: sl(),
+    getCustomerDetails: sl(),
+    searchCustomers: sl(),
+    addCustomer: sl(),
+    updateCustomer: sl(),
+    deleteCustomer: sl(),
+    getCustomerDebt: sl(),
+  ));
+
+  sl.registerFactoryParam<CustomerDetailsCubit, int, void>(
+    (customerId, _) => CustomerDetailsCubit(
+      customerId: customerId,
+      getCustomerDetails: sl(),
+      getCustomerRepairs: sl(),
+      getCustomerPayments: sl(),
+    ),
+  );
+
+  // UseCases
+  sl.registerLazySingleton(() => GetCustomers(sl()));
+  sl.registerLazySingleton(() => GetCustomerDetails(sl()));
+  sl.registerLazySingleton(() => SearchCustomers(sl()));
+  sl.registerLazySingleton(() => AddCustomer(sl()));
+  sl.registerLazySingleton(() => UpdateCustomer(sl()));
+  sl.registerLazySingleton(() => DeleteCustomer(sl()));
+  sl.registerLazySingleton(() => GetCustomerDebt(sl()));
+  sl.registerLazySingleton(() => GetCustomerRepairs(sl()));
+  sl.registerLazySingleton(() => GetCustomerPayments(sl()));
+
+  sl.registerLazySingleton<CustomerRepository>(() => CustomerRepositoryImpl(sl()));
+}
+
+void initInventoryFeature() {
+  // Feature: Inventory
+  sl.registerFactory(() => InventoryCubit(
+    getInventoryItems: sl(),
+    searchInventory: sl(),
+    addInventoryItem: sl(),
+    updateInventoryItem: sl(),
+    deleteInventoryItem: sl(),
+  ));
+
+  sl.registerLazySingleton(() => GetInventoryItems(sl()));
+  sl.registerLazySingleton(() => SearchInventory(sl()));
+  sl.registerLazySingleton(() => AddInventoryItem(sl()));
+  sl.registerLazySingleton(() => UpdateInventoryItem(sl()));
+  sl.registerLazySingleton(() => DeleteInventoryItem(sl()));
+
+  sl.registerLazySingleton<InventoryRepository>(() => InventoryRepositoryImpl(sl()));
+}
+
+void initRepairsFeature() {
+  // Feature: Repairs
+  sl.registerFactory(() => RepairsCubit(
+    getRepairs: sl(),
+    deleteRepair: sl(),
+  ));
+  sl.registerFactory(() => RepairDetailsCubit(
+    getRepairDetails: sl(),
+    deleteRepair: sl(),
+    updateRepair: sl(),
+    removeRepairPart: sl(),
+    addRepairPayment: sl(),
+  ));
+  sl.registerFactory(() => CreateRepairCubit(
+    createRepairWithDetails: sl(),
+  ));
+
+  // Repairs
+  sl.registerLazySingleton(() => GetRepairs(sl()));
+  sl.registerLazySingleton(() => GetRepairDetails(sl()));
+  sl.registerLazySingleton(() => AddRepair(sl()));
+  sl.registerLazySingleton(() => UpdateRepair(sl()));
+  sl.registerLazySingleton(() => DeleteRepair(sl()));
+  sl.registerLazySingleton(() => AddRepairPart(sl()));
+  sl.registerLazySingleton(() => RemoveRepairPart(sl()));
+  sl.registerLazySingleton(() => AddRepairPayment(sl()));
+  sl.registerLazySingleton(() => CreateRepairWithDetails(sl()));
+
+  sl.registerLazySingleton<RepairRepository>(() => RepairRepositoryImpl(sl()));
 }

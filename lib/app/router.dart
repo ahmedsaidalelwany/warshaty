@@ -1,12 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../core/di/injection_container.dart';
 import '../features/splash/presentation/splash_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/customers/presentation/customers_screen.dart';
+import '../features/customers/presentation/cubit/customers_cubit.dart';
 import '../features/customers/presentation/customer_details_screen.dart';
+import '../features/customers/presentation/cubit/customer_details_cubit.dart';
 import '../features/repairs/presentation/repairs_screen.dart';
+import '../features/repairs/presentation/cubit/repairs_cubit.dart';
 import '../features/repairs/presentation/create_repair_screen.dart';
+import '../features/repairs/presentation/cubit/create_repair_cubit.dart';
 import '../features/repairs/presentation/repair_details_screen.dart';
+import '../features/repairs/presentation/cubit/repair_details_cubit.dart';
+import '../features/inventory/presentation/cubit/inventory_cubit.dart';
 import '../features/inventory/presentation/inventory_screen.dart';
 import '../features/debts/presentation/debts_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -32,40 +40,75 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: RoutePaths.customers,
-            builder: (context, state) => const CustomersScreen(),
+            builder: (context, state) => BlocProvider<CustomersCubit>(
+              create: (context) => sl<CustomersCubit>(),
+              child: const CustomersScreen(),
+            ),
             routes: [
               GoRoute(
                 path: RoutePaths.customerDetails,
                 builder: (context, state) {
                   final id = int.parse(state.pathParameters['id']!);
-                  return CustomerDetailsScreen(customerId: id);
+                  return BlocProvider<CustomerDetailsCubit>(
+                    create: (context) => sl<CustomerDetailsCubit>(param1: id),
+                    child: CustomerDetailsScreen(customerId: id),
+                  );
                 },
               ),
             ],
           ),
           GoRoute(
             path: RoutePaths.repairs,
-            builder: (context, state) => const RepairsScreen(),
+            builder: (context, state) => BlocProvider<RepairsCubit>(
+              create: (context) => sl<RepairsCubit>(),
+              child: const RepairsScreen(),
+            ),
             routes: [
               GoRoute(
                 path: RoutePaths.repairCreate,
                 builder: (context, state) {
                   final tab = int.tryParse(state.uri.queryParameters['tab'] ?? '0') ?? 0;
-                  return CreateRepairScreen(initialTab: tab);
+                  return MultiBlocProvider(
+                    providers: [
+                      BlocProvider<CreateRepairCubit>(
+                        create: (context) => sl<CreateRepairCubit>(),
+                      ),
+                      BlocProvider<CustomersCubit>(
+                        create: (context) => sl<CustomersCubit>(),
+                      ),
+                      BlocProvider<InventoryCubit>(
+                        create: (context) => sl<InventoryCubit>(),
+                      ),
+                    ],
+                    child: CreateRepairScreen(initialTab: tab),
+                  );
                 },
               ),
               GoRoute(
                 path: RoutePaths.repairDetails,
                 builder: (context, state) {
                   final id = int.parse(state.pathParameters['id']!);
-                  return RepairDetailsScreen(repairId: id);
+                  return MultiBlocProvider(
+                    providers: [
+                      BlocProvider<RepairDetailsCubit>(
+                        create: (context) => sl<RepairDetailsCubit>()..loadDetails(id),
+                      ),
+                      BlocProvider<InventoryCubit>(
+                        create: (context) => sl<InventoryCubit>(),
+                      ),
+                    ],
+                    child: RepairDetailsScreen(repairId: id),
+                  );
                 },
               ),
             ],
           ),
           GoRoute(
             path: RoutePaths.inventory,
-            builder: (context, state) => const InventoryScreen(),
+            builder: (context, state) => BlocProvider(
+              create: (context) => sl<InventoryCubit>(),
+              child: const InventoryScreen(),
+            ),
           ),
           GoRoute(
             path: RoutePaths.debts,
