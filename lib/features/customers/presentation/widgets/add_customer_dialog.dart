@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../core/l10n/l10n_extension.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/snackbar_helper.dart';
-import '../../domain/entities/customer_entity.dart';
-import '../providers/customer_providers.dart';
+import 'package:warshaty/core/l10n/l10n_extension.dart';
+import 'package:warshaty/core/widgets/app_button.dart';
+import 'package:warshaty/core/widgets/app_text_field.dart';
+import 'package:warshaty/features/customers/domain/entities/customer_entity.dart';
+import 'package:warshaty/features/customers/presentation/cubit/customers_cubit.dart';
 
 /// Shows a dialog to add or edit a customer.
 ///
 /// Extracted from the global function in customers_screen.dart.
 /// Accepts an optional [existing] customer entity for edit mode.
-void showAddCustomerDialog(BuildContext context, WidgetRef ref, [CustomerEntity? existing]) {
+void showAddCustomerDialog(BuildContext context, {CustomerEntity? existing}) {
   final l10n = context.l10n;
   final isEdit = existing != null;
   final nameController = TextEditingController(text: existing?.name);
@@ -21,7 +20,7 @@ void showAddCustomerDialog(BuildContext context, WidgetRef ref, [CustomerEntity?
   final notesController = TextEditingController(text: existing?.notes);
   final formKey = GlobalKey<FormState>();
 
-  showDialog(
+  showDialog<void>(
     context: context,
     builder: (ctx) {
       return AlertDialog(
@@ -74,15 +73,16 @@ void showAddCustomerDialog(BuildContext context, WidgetRef ref, [CustomerEntity?
                   notes: notesController.text.trim().isEmpty ? null : notesController.text.trim(),
                 );
 
+                final customersCubit = context.read<CustomersCubit>();
+                
                 if (isEdit) {
-                  await ref.read(updateCustomerProvider).call(existing.id, params);
+                  await customersCubit.update(existing.id, params);
                 } else {
-                  await ref.read(addCustomerProvider).call(params);
+                  await customersCubit.add(params);
                 }
 
                 if (ctx.mounted) {
                   Navigator.pop(ctx);
-                  SnackbarHelper.showSuccess(context, l10n.success);
                 }
               }
             },

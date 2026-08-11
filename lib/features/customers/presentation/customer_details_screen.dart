@@ -1,64 +1,60 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/l10n/l10n_extension.dart';
-import '../../../core/services/datetime_service.dart';
-import '../../../core/utils/responsive.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/snackbar_helper.dart';
-import '../../repairs/data/repair_repository.dart';
-import '../../debts/data/debt_repository.dart';
-import 'providers/customer_providers.dart';
-import 'widgets/add_customer_dialog.dart';
+import 'package:warshaty/core/di/injection_container.dart';
+import 'package:warshaty/core/l10n/l10n_extension.dart';
+import 'package:warshaty/core/services/datetime_service.dart';
+import 'package:warshaty/core/utils/responsive.dart';
+import 'package:warshaty/core/widgets/app_card.dart';
+import 'package:warshaty/core/widgets/snackbar_helper.dart';
+import 'package:warshaty/features/customers/presentation/cubit/customer_details_cubit.dart';
+import 'package:warshaty/features/customers/presentation/cubit/customer_details_state.dart';
+import 'package:warshaty/features/customers/presentation/cubit/customers_cubit.dart';
+import 'package:warshaty/features/customers/presentation/widgets/add_customer_dialog.dart';
 
-class CustomerDetailsScreen extends ConsumerWidget {
+class CustomerDetailsScreen extends StatefulWidget {
+  const CustomerDetailsScreen({required this.customerId, super.key});
+
   final int customerId;
 
-  const CustomerDetailsScreen({super.key, required this.customerId});
-
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  State<CustomerDetailsScreen> createState() => _CustomerDetailsScreenState();
+}
+
+class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final dateTimeService = ref.watch(dateTimeServiceProvider);
-    final customerAsync = ref.watch(customerDetailsStreamProvider(customerId));
-    // These cross-feature providers will be refactored when repairs/debts phases execute
-    final repairsAsync = ref.watch(repairsStreamProvider);
-    final paymentsAsync = ref.watch(paymentsStreamProvider);
+    final dateTimeService = sl<DateTimeService>();
     final isTablet = Responsive.isTablet(context);
     final padding = Responsive.pagePadding(context);
 
-    return customerAsync.when(
-      data: (customer) {
-        if (customer == null) {
+    return BlocBuilder<CustomerDetailsCubit, CustomerDetailsState>(
+      builder: (context, state) {
+        if (state is CustomerDetailsLoading) {
+          return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+        } else if (state is CustomerDetailsError) {
+          return Scaffold(appBar: AppBar(), body: Center(child: Text('Error: ${state.message}', style: TextStyle(fontSize: 14.sp))));
+        } else if (state is CustomerDetailsLoaded) {
+          final customer = state.customer;
+          final customerRepairs = state.repairs;
+          final customerPayments = state.payments;
+
+          final totalDebtRemaining = customerRepairs.fold<double>(0, (sum, r) => sum + r.remainingAmount);
+
           return Scaffold(
-            appBar: AppBar(),
-            body: Center(child: Text(l10n.customerNotFound, style: TextStyle(fontSize: 14.sp))),
-          );
-        }
-
-        final customerRepairs = (repairsAsync.value ?? [])
-            .where((r) => r.customer.id == customerId)
-            .toList();
-
-        final customerPayments = (paymentsAsync.value ?? [])
-            .where((p) => p.customer.id == customerId)
-            .toList();
-
-        final totalDebtRemaining = customerRepairs.fold(0.0, (sum, r) => sum + r.repair.remainingAmount);
-
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(customer.name),
+            appBar: AppBar(
+              title: Text(customer.name),
             actions: [
               IconButton(
                 icon: Icon(Icons.edit_outlined, size: 22.sp),
-                onPressed: () => showAddCustomerDialog(context, ref, customer),
+                onPressed: () => showAddCustomerDialog(context, existing: customer),
               ),
               IconButton(
                 icon: Icon(Icons.delete_outline, size: 22.sp),
                 onPressed: () {
-                  showDialog(
+                  showDialog<void>(
                     context: context,
                     builder: (ctx) => AlertDialog(
                       title: Text(l10n.delete, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
@@ -70,7 +66,8 @@ class CustomerDetailsScreen extends ConsumerWidget {
                         ),
                         TextButton(
                           onPressed: () async {
-                            await ref.read(deleteCustomerProvider).call(customerId);
+                            final customersCubit = context.read<CustomersCubit>();
+                            await customersCubit.delete(widget.customerId);
                             if (ctx.mounted) {
                               Navigator.pop(ctx);
                               context.pop();
@@ -222,21 +219,21 @@ class CustomerDetailsScreen extends ConsumerWidget {
                   else
                     ...customerRepairs.map((r) {
                       return AppCard(
-                        onTap: () => context.push('/repairs/details/${r.repair.id}'),
+                        onTap: () => context.push('/repairs/details/${r.id}'),
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: Text(r.repair.bikeModel, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp)),
-                          subtitle: Text(r.repair.problemDescription, style: TextStyle(fontSize: 13.sp)),
+                          title: Text(r.bikeModel, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp)),
+                          subtitle: Text(r.problemDescription, style: TextStyle(fontSize: 13.sp)),
                           trailing: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                '${r.repair.totalCost.toStringAsFixed(0)} ${l10n.currency}',
+                                '${r.totalCost.toStringAsFixed(0)} ${l10n.currency}',
                                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
                               ),
                               Text(
-                                r.repair.status,
+                                r.status,
                                 style: TextStyle(
                                   fontSize: 11.sp,
                                   color: Theme.of(context).textTheme.bodySmall?.color,
@@ -276,12 +273,12 @@ class CustomerDetailsScreen extends ConsumerWidget {
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            '${p.payment.amount.toStringAsFixed(0)} ${l10n.currency}',
+                            '${p.amount.toStringAsFixed(0)} ${l10n.currency}',
                             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp),
                           ),
-                          subtitle: Text(p.payment.notes ?? l10n.paymentReceived, style: TextStyle(fontSize: 13.sp)),
+                          subtitle: Text(p.notes ?? l10n.paymentReceived, style: TextStyle(fontSize: 13.sp)),
                           trailing: Text(
-                            dateTimeService.formatDate(p.payment.paymentDate),
+                            dateTimeService.formatDate(p.paymentDate),
                             style: TextStyle(
                               fontSize: 12.sp,
                               color: Theme.of(context).textTheme.bodySmall?.color,
@@ -297,9 +294,9 @@ class CustomerDetailsScreen extends ConsumerWidget {
             ),
           ),
         );
+        }
+        return const SizedBox.shrink();
       },
-      loading: () => Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator())),
-      error: (err, stack) => Scaffold(appBar: AppBar(), body: Center(child: Text('Error: $err', style: TextStyle(fontSize: 14.sp)))),
     );
   }
 }

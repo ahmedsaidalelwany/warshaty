@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/database/app_database.dart';
-import '../../../core/services/backup_service.dart';
+import 'package:warshaty/core/database/app_database.dart';
+import 'package:warshaty/core/services/backup_service.dart';
 
 final customerRepositoryProvider = Provider<CustomerRepository>((ref) {
   return CustomerRepository(ref.watch(databaseProvider));
@@ -16,13 +16,13 @@ final customerDetailsStreamProvider = StreamProvider.family<Customer?, int>((ref
 });
 
 class CustomerRepository {
-  final AppDatabase _db;
 
   CustomerRepository(this._db);
+  final AppDatabase _db;
 
   Stream<List<Customer>> watchCustomers() {
     return (_db.select(_db.customers)
-          ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+          ..orderBy([(t) => OrderingTerm(expression: t.name)]))
         .watch();
   }
 
@@ -79,7 +79,7 @@ class CustomerRepository {
     final repairs = await (_db.select(_db.repairs)
           ..where((t) => t.customerId.equals(customerId)))
         .get();
-    final totalRemaining = repairs.fold(0.0, (sum, r) => sum + r.remainingAmount);
+    final totalRemaining = repairs.fold(0, (sum, r) => sum + r.remainingAmount);
     return totalRemaining;
   }
 }

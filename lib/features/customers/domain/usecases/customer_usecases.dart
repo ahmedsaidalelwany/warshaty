@@ -1,58 +1,84 @@
-import '../entities/customer_entity.dart';
-import '../repositories/customer_repository.dart';
+import 'package:dartz/dartz.dart';
+import 'package:warshaty/core/error/failures.dart';
+import 'package:warshaty/core/usecases/usecase.dart';
+import 'package:warshaty/features/customers/domain/entities/customer_entity.dart';
+import 'package:warshaty/features/customers/domain/repositories/customer_repository.dart';
 
-/// Watches all customers as a reactive stream.
-class GetCustomers {
-  final CustomerRepository _repository;
+class GetCustomers implements StreamUseCase<List<CustomerEntity>, NoParams> {
   GetCustomers(this._repository);
+  final CustomerRepository _repository;
 
-  Stream<List<CustomerEntity>> call() => _repository.watchAll();
+  @override
+  Stream<Either<Failure, List<CustomerEntity>>> call(NoParams params) => _repository.watchAll();
 }
 
-/// Watches a single customer by ID.
-class GetCustomerDetails {
-  final CustomerRepository _repository;
+class GetCustomerDetails implements StreamUseCase<CustomerEntity?, int> {
   GetCustomerDetails(this._repository);
+  final CustomerRepository _repository;
 
-  Stream<CustomerEntity?> call(int id) => _repository.watchById(id);
+  @override
+  Stream<Either<Failure, CustomerEntity?>> call(int id) => _repository.watchById(id);
 }
 
-/// Searches customers by name or phone.
-class SearchCustomers {
-  final CustomerRepository _repository;
+class SearchCustomers implements UseCase<List<CustomerEntity>, String> {
   SearchCustomers(this._repository);
+  final CustomerRepository _repository;
 
-  Future<List<CustomerEntity>> call(String query) => _repository.search(query);
+  @override
+  Future<Either<Failure, List<CustomerEntity>>> call(String query) => _repository.search(query);
 }
 
-/// Adds a new customer.
-class AddCustomer {
-  final CustomerRepository _repository;
+class AddCustomer implements UseCase<int, CustomerParams> {
   AddCustomer(this._repository);
+  final CustomerRepository _repository;
 
-  Future<int> call(CustomerParams params) => _repository.add(params);
+  @override
+  Future<Either<Failure, int>> call(CustomerParams params) => _repository.add(params);
 }
 
-/// Updates an existing customer.
-class UpdateCustomer {
-  final CustomerRepository _repository;
+class UpdateCustomerParams {
+
+  UpdateCustomerParams({required this.id, required this.params});
+  final int id;
+  final CustomerParams params;
+}
+
+class UpdateCustomer implements UseCase<bool, UpdateCustomerParams> {
   UpdateCustomer(this._repository);
+  final CustomerRepository _repository;
 
-  Future<bool> call(int id, CustomerParams params) => _repository.update(id, params);
+  @override
+  Future<Either<Failure, bool>> call(UpdateCustomerParams params) => _repository.update(params.id, params.params);
 }
 
-/// Deletes a customer and cascades cleanup.
-class DeleteCustomer {
-  final CustomerRepository _repository;
+class DeleteCustomer implements UseCase<void, int> {
   DeleteCustomer(this._repository);
+  final CustomerRepository _repository;
 
-  Future<void> call(int id) => _repository.delete(id);
+  @override
+  Future<Either<Failure, void>> call(int id) => _repository.delete(id);
 }
 
-/// Gets the total remaining debt for a customer.
-class GetCustomerDebt {
-  final CustomerRepository _repository;
+class GetCustomerDebt implements UseCase<double, int> {
   GetCustomerDebt(this._repository);
+  final CustomerRepository _repository;
 
-  Future<double> call(int customerId) => _repository.getDebt(customerId);
+  @override
+  Future<Either<Failure, double>> call(int customerId) => _repository.getDebt(customerId);
+}
+
+class GetCustomerRepairs implements UseCase<List<CustomerRepairInfo>, int> {
+  GetCustomerRepairs(this._repository);
+  final CustomerRepository _repository;
+
+  @override
+  Future<Either<Failure, List<CustomerRepairInfo>>> call(int customerId) => _repository.getCustomerRepairs(customerId);
+}
+
+class GetCustomerPayments implements UseCase<List<CustomerPaymentInfo>, int> {
+  GetCustomerPayments(this._repository);
+  final CustomerRepository _repository;
+
+  @override
+  Future<Either<Failure, List<CustomerPaymentInfo>>> call(int customerId) => _repository.getCustomerPayments(customerId);
 }
