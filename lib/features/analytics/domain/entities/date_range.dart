@@ -8,13 +8,13 @@ class DateRange extends Equatable {
   final DateTime end;
 
   /// Returns a new DateRange spanning exactly the inclusive bounds of the two dates.
-  /// Start becomes 00:00:00.000 and end becomes 23:59:59.999.
+  /// Start becomes 00:00:00.000 of the start date and end becomes 00:00:00.000 of the day AFTER the end date (exclusive boundary).
   factory DateRange.inclusiveBounds(DateTime start, DateTime end) {
     if (start.isAfter(end)) {
       throw ArgumentError('start date must be before or equal to end date');
     }
     final s = DateTime(start.year, start.month, start.day);
-    final e = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+    final e = DateTime(end.year, end.month, end.day).add(const Duration(days: 1));
     return DateRange(start: s, end: e);
   }
 

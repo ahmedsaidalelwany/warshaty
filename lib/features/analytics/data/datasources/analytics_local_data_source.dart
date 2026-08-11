@@ -43,7 +43,7 @@ class AnalyticsLocalDataSourceImpl implements AnalyticsLocalDataSource {
     // Given the expected scale (local workshop app), aggregating in Dart for a date range is extremely fast and completely avoids SQL dialect date function complexities.
     
     final payments = await (_db.select(_db.payments)
-          ..where((tbl) => tbl.paymentDate.isBetweenValues(range.start, range.end)))
+          ..where((tbl) => tbl.paymentDate.isBiggerOrEqualValue(range.start) & tbl.paymentDate.isSmallerThanValue(range.end)))
         .get();
 
     // Group by month

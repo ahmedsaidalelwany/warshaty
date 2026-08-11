@@ -31,7 +31,7 @@ void main() {
       final range = DateRange.inclusiveBounds(start, end);
       
       expect(range.start, DateTime(2023, 1, 1, 0, 0, 0, 0));
-      expect(range.end, DateTime(2023, 1, 5, 23, 59, 59, 999));
+      expect(range.end, DateTime(2023, 1, 6, 0, 0, 0, 0));
     });
 
     test('inclusiveBounds should throw ArgumentError if start is after end', () {
