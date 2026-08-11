@@ -1,26 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/constants/app_constants.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/services/datetime_service.dart';
-import '../../../legacy/legacy_providers.dart';
-import '../../../core/utils/snackbar_helper.dart';
+import 'cubit/repairs_cubit.dart';
+import 'cubit/repairs_state.dart';
+import '../../../core/di/injection_container.dart';
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../domain/entities/repair_entity.dart';
-import 'providers/repair_providers.dart';
 
-class RepairsScreen extends ConsumerStatefulWidget {
+class RepairsScreen extends StatefulWidget {
   const RepairsScreen({super.key});
 
   @override
-  ConsumerState<RepairsScreen> createState() => _RepairsScreenState();
+  State<RepairsScreen> createState() => _RepairsScreenState();
 }
 
-class _RepairsScreenState extends ConsumerState<RepairsScreen> {
+class _RepairsScreenState extends State<RepairsScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   String _statusFilter = 'all';
@@ -116,8 +115,7 @@ class _RepairsScreenState extends ConsumerState<RepairsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final dateTimeService = ref.watch(dateTimeServiceProvider);
-    final repairsAsync = ref.watch(repairsStreamProvider);
+    final dateTimeService = sl<DateTimeService>();
     final isTablet = Responsive.isTablet(context);
     final padding = Responsive.pagePadding(context);
 
@@ -171,52 +169,58 @@ class _RepairsScreenState extends ConsumerState<RepairsScreen> {
 
               // Work Orders List / Grid
               Expanded(
-                child: repairsAsync.when(
-                  data: (repairs) {
-                    final filtered = repairs.where((item) {
-                      final matchesSearch = item.customer.name.toLowerCase().contains(_searchQuery) ||
-                          item.bikeModel.toLowerCase().contains(_searchQuery) ||
-                          (item.bikePlate != null && item.bikePlate!.toLowerCase().contains(_searchQuery));
-                      final matchesStatus = _statusFilter == 'all' || item.status.toDbString() == _statusFilter;
-                      return matchesSearch && matchesStatus;
-                    }).toList();
+                child: BlocBuilder<RepairsCubit, RepairsState>(
+                  builder: (context, state) {
+                    if (state is RepairsLoading || state is RepairsInitial) {
+                      return const Center(child: CircularProgressIndicator());
+                    } else if (state is RepairsError) {
+                      return Center(child: Text('Error: ${state.message}', style: TextStyle(fontSize: 14.sp)));
+                    } else if (state is RepairsLoaded) {
+                      final repairs = state.repairs;
+                      final filtered = repairs.where((item) {
+                        final matchesSearch = item.customer.name.toLowerCase().contains(_searchQuery) ||
+                            item.bikeModel.toLowerCase().contains(_searchQuery) ||
+                            (item.bikePlate != null && item.bikePlate!.toLowerCase().contains(_searchQuery));
+                        final matchesStatus = _statusFilter == 'all' || item.status.toDbString() == _statusFilter;
+                        return matchesSearch && matchesStatus;
+                      }).toList();
 
-                    // Sort by createdAt descending (newest first)
-                    filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+                      // Sort by createdAt descending (newest first)
+                      filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-                    if (filtered.isEmpty) {
-                      return Center(
-                        child: Text(
-                          l10n.noActiveRepairs,
-                          style: TextStyle(color: Theme.of(context).disabledColor, fontSize: 14.sp),
-                        ),
-                      );
-                    }
+                      if (filtered.isEmpty) {
+                        return Center(
+                          child: Text(
+                            l10n.noActiveRepairs,
+                            style: TextStyle(color: Theme.of(context).disabledColor, fontSize: 14.sp),
+                          ),
+                        );
+                      }
 
-                    if (isTablet) {
-                      return GridView.builder(
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 2.6,
-                          crossAxisSpacing: 12.w,
-                          mainAxisSpacing: 12.h,
-                        ),
+                      if (isTablet) {
+                        return GridView.builder(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            childAspectRatio: 2.6,
+                            crossAxisSpacing: 12.w,
+                            mainAxisSpacing: 12.h,
+                          ),
+                          itemCount: filtered.length,
+                          itemBuilder: (context, index) {
+                            return _buildRepairCard(context, dateTimeService, filtered[index]);
+                          },
+                        );
+                      }
+
+                      return ListView.builder(
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
                           return _buildRepairCard(context, dateTimeService, filtered[index]);
                         },
                       );
                     }
-
-                    return ListView.builder(
-                      itemCount: filtered.length,
-                      itemBuilder: (context, index) {
-                        return _buildRepairCard(context, dateTimeService, filtered[index]);
-                      },
-                    );
+                    return const SizedBox.shrink();
                   },
-                  loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (err, stack) => Center(child: Text('Error: $err', style: TextStyle(fontSize: 14.sp))),
                 ),
               ),
             ],

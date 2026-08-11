@@ -1,12 +1,36 @@
-import '../../../customers/domain/entities/customer_entity.dart';
-import '../../../inventory/domain/entities/inventory_item.dart';
 import 'repair_status.dart';
+
+/// Localized aggregate for Customer info needed in a Repair context.
+class RepairCustomerInfo {
+  final int id;
+  final String name;
+  final String phone;
+
+  const RepairCustomerInfo({
+    required this.id,
+    required this.name,
+    required this.phone,
+  });
+}
+
+/// Localized aggregate for Inventory Part info needed in a Repair context.
+class RepairPartInfo {
+  final int id;
+  final String name;
+  final String? partNumber;
+
+  const RepairPartInfo({
+    required this.id,
+    required this.name,
+    this.partNumber,
+  });
+}
 
 /// Represents a part used in a repair work order.
 class RepairPartEntity {
   final int id;
   final int repairId;
-  final InventoryItemEntity? part; // Nullable if the part was deleted from inventory but history is kept
+  final RepairPartInfo? part; // Nullable if the part was deleted from inventory but history is kept
   final String partName; // Kept in case the part is deleted
   final int quantity;
   final double unitPrice;
@@ -45,7 +69,7 @@ class PaymentEntity {
 /// The main Repair aggregate root entity.
 class RepairEntity {
   final int id;
-  final CustomerEntity customer;
+  final RepairCustomerInfo customer;
   final String bikeModel;
   final String? bikePlate;
   final String problemDescription;
@@ -108,5 +132,18 @@ class RepairParams {
     this.createdAt,
     this.updatedAt,
     this.notes,
+  });
+}
+
+class AddRepairPartParams {
+  final int repairId;
+  final int partId;
+  final int quantity;
+  final double unitPrice;
+  const AddRepairPartParams({
+    required this.repairId, 
+    required this.partId, 
+    required this.quantity, 
+    required this.unitPrice,
   });
 }

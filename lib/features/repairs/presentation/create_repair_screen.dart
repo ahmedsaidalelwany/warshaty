@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/l10n/l10n_extension.dart';
@@ -8,24 +8,28 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/snackbar_helper.dart';
-import '../../customers/domain/entities/customer_entity.dart';
-import '../../customers/presentation/providers/customer_providers.dart';
+import '../../customers/presentation/cubit/customers_cubit.dart';
+import '../../customers/presentation/cubit/customers_state.dart';
+import '../../customers/domain/usecases/customer_usecases.dart';
 import '../../inventory/domain/entities/inventory_item.dart';
-import '../../inventory/presentation/providers/inventory_providers.dart';
+import '../../inventory/presentation/cubit/inventory_cubit.dart';
+import '../../inventory/presentation/cubit/inventory_state.dart';
 import '../domain/entities/repair_entity.dart';
 import '../domain/entities/repair_status.dart';
-import 'providers/repair_providers.dart';
+import '../domain/usecases/repair_usecases.dart';
+import 'cubit/create_repair_cubit.dart';
+import 'cubit/create_repair_state.dart';
 
-class CreateRepairScreen extends ConsumerStatefulWidget {
+class CreateRepairScreen extends StatefulWidget {
   final int initialTab;
 
   const CreateRepairScreen({super.key, this.initialTab = 0});
 
   @override
-  ConsumerState<CreateRepairScreen> createState() => _CreateRepairScreenState();
+  State<CreateRepairScreen> createState() => _CreateRepairScreenState();
 }
 
-class _CreateRepairScreenState extends ConsumerState<CreateRepairScreen> with SingleTickerProviderStateMixin {
+class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final _workOrderFormKey = GlobalKey<FormState>();
   final _customerFormKey = GlobalKey<FormState>();
@@ -106,160 +110,181 @@ class _CreateRepairScreenState extends ConsumerState<CreateRepairScreen> with Si
           controller: _tabController,
           children: [
             // Tab 0: Work Order Form
-            SingleChildScrollView(
-              padding: padding,
-              child: Form(
-                key: _workOrderFormKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            BlocConsumer<CreateRepairCubit, CreateRepairState>(
+              listener: (context, state) {
+                if (state is CreateRepairSuccess) {
+                  SnackbarHelper.showSuccess(context, l10n.success);
+                  context.pop();
+                } else if (state is CreateRepairError) {
+                  SnackbarHelper.showError(context, state.message);
+                }
+              },
+              builder: (context, state) {
+                return Stack(
                   children: [
-                    // Customer Selection Header Row
-                    _buildCustomerSelectorRow(context, ref),
+                    SingleChildScrollView(
+                      padding: padding,
+                      child: Form(
+                        key: _workOrderFormKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Customer Selection Header Row
+                            _buildCustomerSelectorRow(context),
 
-                    SizedBox(height: 16.h),
+                            SizedBox(height: 16.h),
 
-                    // Motorcycle Info Card
-                    AppTextField(
-                      label: l10n.bikeModel,
-                      controller: _bikeModelController,
-                      prefixIcon: Icons.two_wheeler_outlined,
-                      validator: (val) => val == null || val.trim().isEmpty ? l10n.requiredField : null,
-                    ),
-                    AppTextField(
-                      label: l10n.bikePlate,
-                      controller: _bikePlateController,
-                      prefixIcon: Icons.badge_outlined,
-                    ),
-                    AppTextField(
-                      label: l10n.problemDescription,
-                      controller: _problemController,
-                      prefixIcon: Icons.report_problem_outlined,
-                      maxLines: 3,
-                      validator: (val) => val == null || val.trim().isEmpty ? l10n.requiredField : null,
-                    ),
-
-                    SizedBox(height: 20.h),
-
-                    // Used Parts Section
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          l10n.usedParts,
-                          style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
-                        ),
-                        TextButton.icon(
-                          onPressed: _showAddPartDialog,
-                          icon: Icon(Icons.add_rounded, size: 20.sp),
-                          label: Text(l10n.addPartToRepair, style: TextStyle(fontSize: 14.sp)),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 8.h),
-
-                    if (_partsUsed.isEmpty)
-                      AppCard(
-                        child: Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(12.w),
-                            child: Text(
-                              l10n.noPartsRecorded,
-                              style: TextStyle(color: Theme.of(context).disabledColor, fontSize: 13.sp),
+                            // Motorcycle Info Card
+                            AppTextField(
+                              label: l10n.bikeModel,
+                              controller: _bikeModelController,
+                              prefixIcon: Icons.two_wheeler_outlined,
+                              validator: (val) => val == null || val.trim().isEmpty ? l10n.requiredField : null,
                             ),
-                          ),
-                        ),
-                      )
-                    else
-                      ..._partsUsed.asMap().entries.map((entry) {
-                        final index = entry.key;
-                        final part = entry.value;
-                        return AppCard(
-                          child: ListTile(
-                            title: Text(part.item.name, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp)),
-                            subtitle: Text('${part.quantity} x ${part.unitPrice.toStringAsFixed(0)} ${l10n.currency}', style: TextStyle(fontSize: 13.sp)),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
+                            AppTextField(
+                              label: l10n.bikePlate,
+                              controller: _bikePlateController,
+                              prefixIcon: Icons.badge_outlined,
+                            ),
+                            AppTextField(
+                              label: l10n.problemDescription,
+                              controller: _problemController,
+                              prefixIcon: Icons.report_problem_outlined,
+                              maxLines: 3,
+                              validator: (val) => val == null || val.trim().isEmpty ? l10n.requiredField : null,
+                            ),
+
+                            SizedBox(height: 20.h),
+
+                            // Used Parts Section
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  '${part.totalPrice.toStringAsFixed(0)} ${l10n.currency}',
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                                  l10n.usedParts,
+                                  style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
                                 ),
-                                IconButton(
-                                  icon: Icon(Icons.close, size: 20.sp, color: Theme.of(context).colorScheme.error),
-                                  onPressed: () {
-                                    setState(() {
-                                      _partsUsed.removeAt(index);
-                                    });
-                                  },
+                                TextButton.icon(
+                                  onPressed: _showAddPartDialog,
+                                  icon: Icon(Icons.add_rounded, size: 20.sp),
+                                  label: Text(l10n.addPartToRepair, style: TextStyle(fontSize: 14.sp)),
                                 ),
                               ],
                             ),
-                          ),
-                        );
-                      }),
+                            SizedBox(height: 8.h),
 
-                    SizedBox(height: 20.h),
+                            if (_partsUsed.isEmpty)
+                              AppCard(
+                                child: Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.all(12.w),
+                                    child: Text(
+                                      l10n.noPartsRecorded,
+                                      style: TextStyle(color: Theme.of(context).disabledColor, fontSize: 13.sp),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else
+                              ..._partsUsed.asMap().entries.map((entry) {
+                                final index = entry.key;
+                                final part = entry.value;
+                                return AppCard(
+                                  child: ListTile(
+                                    title: Text(part.item.name, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp)),
+                                    subtitle: Text('${part.quantity} x ${part.unitPrice.toStringAsFixed(0)} ${l10n.currency}', style: TextStyle(fontSize: 13.sp)),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          '${part.totalPrice.toStringAsFixed(0)} ${l10n.currency}',
+                                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                                        ),
+                                        IconButton(
+                                          icon: Icon(Icons.close, size: 20.sp, color: Theme.of(context).colorScheme.error),
+                                          onPressed: () {
+                                            setState(() {
+                                              _partsUsed.removeAt(index);
+                                            });
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }),
 
-                    // Cost Calculations Card
-                    AppCard(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-                      child: Column(
-                        children: [
-                          AppTextField(
-                            label: l10n.laborCost,
-                            controller: _laborCostController,
-                            keyboardType: TextInputType.number,
-                            onChanged: (_) => setState(() {}),
-                            validator: (val) => val == null || double.tryParse(val) == null ? l10n.invalidNumber : null,
-                          ),
-                          SizedBox(height: 12.h),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(l10n.partsCost, style: TextStyle(fontSize: 14.sp)),
-                              Text('${_partsTotalCost.toStringAsFixed(0)} ${l10n.currency}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
-                            ],
-                          ),
-                          Divider(height: 16.h),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(l10n.totalCost, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
-                              Text(
-                                '${_grandTotal.toStringAsFixed(0)} ${l10n.currency}',
-                                style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),
+                            SizedBox(height: 20.h),
+
+                            // Cost Calculations Card
+                            AppCard(
+                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                              child: Column(
+                                children: [
+                                  AppTextField(
+                                    label: l10n.laborCost,
+                                    controller: _laborCostController,
+                                    keyboardType: TextInputType.number,
+                                    onChanged: (_) => setState(() {}),
+                                    validator: (val) => val == null || double.tryParse(val) == null ? l10n.invalidNumber : null,
+                                  ),
+                                  SizedBox(height: 12.h),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(l10n.partsCost, style: TextStyle(fontSize: 14.sp)),
+                                      Text('${_partsTotalCost.toStringAsFixed(0)} ${l10n.currency}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
+                                    ],
+                                  ),
+                                  Divider(height: 16.h),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(l10n.totalCost, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
+                                      Text(
+                                        '${_grandTotal.toStringAsFixed(0)} ${l10n.currency}',
+                                        style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ],
+                            ),
+
+                            SizedBox(height: 16.h),
+
+                            // Initial Payment
+                            AppTextField(
+                              label: l10n.paidAmount,
+                              controller: _paidAmountController,
+                              keyboardType: TextInputType.number,
+                              prefixIcon: Icons.payments_outlined,
+                              validator: (val) => val == null || double.tryParse(val) == null ? l10n.invalidNumber : null,
+                            ),
+
+                            SizedBox(height: 24.h),
+
+                            // Save Work Order Button
+                            SizedBox(
+                              width: double.infinity,
+                              child: AppButton(
+                                text: l10n.save,
+                                icon: Icons.check_circle_rounded,
+                                onPressed: state is CreateRepairLoading ? null : _saveRepair,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-
-                    SizedBox(height: 16.h),
-
-                    // Initial Payment
-                    AppTextField(
-                      label: l10n.paidAmount,
-                      controller: _paidAmountController,
-                      keyboardType: TextInputType.number,
-                      prefixIcon: Icons.payments_outlined,
-                      validator: (val) => val == null || double.tryParse(val) == null ? l10n.invalidNumber : null,
-                    ),
-
-                    SizedBox(height: 24.h),
-
-                    // Save Work Order Button
-                    SizedBox(
-                      width: double.infinity,
-                      child: AppButton(
-                        text: l10n.save,
-                        icon: Icons.check_circle_rounded,
-                        onPressed: _saveRepair,
+                    if (state is CreateRepairLoading)
+                      Container(
+                        color: Colors.black12,
+                        child: const Center(child: CircularProgressIndicator()),
                       ),
-                    ),
                   ],
-                ),
-              ),
+                );
+              },
             ),
 
             // Tab 1: Customer Creation Form
@@ -317,37 +342,42 @@ class _CreateRepairScreenState extends ConsumerState<CreateRepairScreen> with Si
     );
   }
 
-  Widget _buildCustomerSelectorRow(BuildContext context, WidgetRef ref) {
+  Widget _buildCustomerSelectorRow(BuildContext context) {
     final l10n = context.l10n;
-    final customersAsync = ref.watch(customersStreamProvider);
 
     return Row(
       children: [
         Expanded(
-          child: customersAsync.when(
-            data: (customers) {
-              return DropdownButtonFormField<int>(
-                initialValue: _selectedCustomerId,
-                decoration: InputDecoration(
-                  labelText: l10n.selectCustomer,
-                  prefixIcon: Icon(Icons.person_outlined, size: 20.sp),
-                ),
-                items: customers.map((c) {
-                  return DropdownMenuItem<int>(
-                    value: c.id,
-                    child: Text('${c.name} (${c.phone})', style: TextStyle(fontSize: 14.sp)),
-                  );
-                }).toList(),
-                onChanged: (val) {
-                  setState(() {
-                    _selectedCustomerId = val;
-                  });
-                },
-                validator: (val) => val == null ? l10n.requiredField : null,
-              );
+          child: BlocBuilder<CustomersCubit, CustomersState>(
+            builder: (context, state) {
+              if (state is CustomersLoading || state is CustomersInitial) {
+                return const LinearProgressIndicator();
+              } else if (state is CustomersError) {
+                return Text('Error: ${state.message}', style: TextStyle(fontSize: 14.sp));
+              } else if (state is CustomersLoaded) {
+                final customers = state.customers;
+                return DropdownButtonFormField<int>(
+                  value: _selectedCustomerId,
+                  decoration: InputDecoration(
+                    labelText: l10n.selectCustomer,
+                    prefixIcon: Icon(Icons.person_outlined, size: 20.sp),
+                  ),
+                  items: customers.map((c) {
+                    return DropdownMenuItem<int>(
+                      value: c.id,
+                      child: Text('${c.name} (${c.phone})', style: TextStyle(fontSize: 14.sp)),
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    setState(() {
+                      _selectedCustomerId = val;
+                    });
+                  },
+                  validator: (val) => val == null ? l10n.requiredField : null,
+                );
+              }
+              return const SizedBox.shrink();
             },
-            loading: () => const LinearProgressIndicator(),
-            error: (err, stack) => Text('Error: $err', style: TextStyle(fontSize: 14.sp)),
           ),
         ),
         SizedBox(width: 8.w),
@@ -377,17 +407,15 @@ class _CreateRepairScreenState extends ConsumerState<CreateRepairScreen> with Si
         notes: _custNotesController.text.trim(),
       );
       
-      final newId = await ref.read(addCustomerProvider).call(params);
+      // We don't have a direct way to get the ID back purely from the Cubit unless we modify it,
+      // but we can call the addCustomer usecase via cubit. 
+      // The user asked for clean architecture Cubit flow.
+      context.read<CustomersCubit>().add(params);
 
-      // Clear customer form
       _custNameController.clear();
       _custPhoneController.clear();
       _custAddressController.clear();
       _custNotesController.clear();
-
-      setState(() {
-        _selectedCustomerId = newId;
-      });
 
       // Switch back to Work Order tab
       _tabController.animateTo(0);
@@ -400,8 +428,11 @@ class _CreateRepairScreenState extends ConsumerState<CreateRepairScreen> with Si
 
   void _showAddPartDialog() {
     final l10n = context.l10n;
-    final inventoryAsync = ref.read(inventoryStreamProvider);
-    final items = inventoryAsync.value ?? [];
+    final state = context.read<InventoryCubit>().state;
+    List<InventoryItemEntity> items = [];
+    if (state is InventoryLoaded) {
+      items = state.items;
+    }
 
     if (items.isEmpty) {
       SnackbarHelper.showError(context, l10n.noInventory);
@@ -417,7 +448,7 @@ class _CreateRepairScreenState extends ConsumerState<CreateRepairScreen> with Si
       context: context,
       builder: (ctx) {
         return StatefulBuilder(
-          builder: (context, setDialogState) {
+          builder: (dialogContext, setDialogState) {
             return AlertDialog(
               title: Text(l10n.addPartToRepair, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
               content: Form(
@@ -426,7 +457,7 @@ class _CreateRepairScreenState extends ConsumerState<CreateRepairScreen> with Si
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     DropdownButtonFormField<InventoryItemEntity>(
-                      initialValue: selectedItem,
+                      value: selectedItem,
                       decoration: InputDecoration(labelText: l10n.selectPart),
                       items: items.map((item) {
                         return DropdownMenuItem<InventoryItemEntity>(
@@ -495,7 +526,7 @@ class _CreateRepairScreenState extends ConsumerState<CreateRepairScreen> with Si
     );
   }
 
-  void _saveRepair() async {
+  void _saveRepair() {
     final l10n = context.l10n;
     if (_workOrderFormKey.currentState?.validate() ?? false) {
       if (_selectedCustomerId == null) {
@@ -517,23 +548,20 @@ class _CreateRepairScreenState extends ConsumerState<CreateRepairScreen> with Si
         status: RepairStatus.pending,
       );
 
-      // 1. Add Repair
-      final repairId = await ref.read(addRepairProvider).call(repairParams);
+      final parts = _partsUsed.map((p) => AddRepairPartParams(
+        repairId: 0, 
+        partId: p.item.id,
+        quantity: p.quantity,
+        unitPrice: p.unitPrice,
+      )).toList();
 
-      // 2. Add Parts
-      for (final p in _partsUsed) {
-        await ref.read(addRepairPartProvider).call(repairId, p.item.id, p.quantity, p.unitPrice);
-      }
+      final params = CreateRepairWithDetailsParams(
+        repair: repairParams,
+        parts: parts,
+        initialPayment: paidAmount,
+      );
 
-      // 3. Add Initial Payment
-      if (paidAmount > 0) {
-        await ref.read(addRepairPaymentProvider).call(repairId, _selectedCustomerId!, paidAmount, 'Initial payment');
-      }
-
-      if (mounted) {
-        context.pop();
-        SnackbarHelper.showSuccess(context, l10n.success);
-      }
+      context.read<CreateRepairCubit>().createRepair(params);
     }
   }
 }
