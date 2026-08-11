@@ -31,6 +31,8 @@ class Inventory extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
+@TableIndex(name: 'idx_repairs_customer', columns: {#customerId})
+@TableIndex(name: 'idx_repairs_status_created', columns: {#status, #createdAt})
 class Repairs extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get customerId => integer().references(Customers, #id, onDelete: KeyAction.cascade)();
@@ -49,6 +51,8 @@ class Repairs extends Table {
   DateTimeColumn get dueDate => dateTime().nullable()();
 }
 
+@TableIndex(name: 'idx_repair_parts_repair', columns: {#repairId})
+@TableIndex(name: 'idx_repair_parts_part', columns: {#partId})
 class RepairParts extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get repairId => integer().references(Repairs, #id, onDelete: KeyAction.cascade)();
@@ -59,6 +63,8 @@ class RepairParts extends Table {
   RealColumn get totalPrice => real().withDefault(const Constant(0))();
 }
 
+@TableIndex(name: 'idx_payments_customer', columns: {#customerId})
+@TableIndex(name: 'idx_payments_date', columns: {#paymentDate})
 class Payments extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get customerId => integer().references(Customers, #id, onDelete: KeyAction.cascade)();
@@ -82,7 +88,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -101,6 +107,14 @@ class AppDatabase extends _$AppDatabase {
         }
         if (from < 3) {
           await m.addColumn(repairs, repairs.dueDate);
+        }
+        if (from < 4) {
+          await m.createIndex(idxRepairsCustomer);
+          await m.createIndex(idxRepairsStatusCreated);
+          await m.createIndex(idxRepairPartsRepair);
+          await m.createIndex(idxRepairPartsPart);
+          await m.createIndex(idxPaymentsCustomer);
+          await m.createIndex(idxPaymentsDate);
         }
       },
       beforeOpen: (details) async {

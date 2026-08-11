@@ -2930,6 +2930,30 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RepairPartsTable repairParts = $RepairPartsTable(this);
   late final $PaymentsTable payments = $PaymentsTable(this);
   late final $SettingsTableTable settingsTable = $SettingsTableTable(this);
+  late final Index idxRepairsCustomer = Index(
+    'idx_repairs_customer',
+    'CREATE INDEX idx_repairs_customer ON repairs (customer_id)',
+  );
+  late final Index idxRepairsStatusCreated = Index(
+    'idx_repairs_status_created',
+    'CREATE INDEX idx_repairs_status_created ON repairs (status, created_at)',
+  );
+  late final Index idxRepairPartsRepair = Index(
+    'idx_repair_parts_repair',
+    'CREATE INDEX idx_repair_parts_repair ON repair_parts (repair_id)',
+  );
+  late final Index idxRepairPartsPart = Index(
+    'idx_repair_parts_part',
+    'CREATE INDEX idx_repair_parts_part ON repair_parts (part_id)',
+  );
+  late final Index idxPaymentsCustomer = Index(
+    'idx_payments_customer',
+    'CREATE INDEX idx_payments_customer ON payments (customer_id)',
+  );
+  late final Index idxPaymentsDate = Index(
+    'idx_payments_date',
+    'CREATE INDEX idx_payments_date ON payments (payment_date)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2941,6 +2965,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     repairParts,
     payments,
     settingsTable,
+    idxRepairsCustomer,
+    idxRepairsStatusCreated,
+    idxRepairPartsRepair,
+    idxRepairPartsPart,
+    idxPaymentsCustomer,
+    idxPaymentsDate,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
