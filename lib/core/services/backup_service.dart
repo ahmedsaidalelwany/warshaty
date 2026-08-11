@@ -8,6 +8,8 @@ import '../database/app_database.dart';
 abstract class BackupService {
   Future<String?> exportBackup();
   Future<bool> importBackup();
+  Future<Map<String, dynamic>> generateBackupData();
+  Future<void> restoreFromData(Map<String, dynamic> data);
 }
 
 class BackupServiceImpl implements BackupService {
@@ -16,7 +18,7 @@ class BackupServiceImpl implements BackupService {
   BackupServiceImpl(this._db);
 
   @override
-  Future<String?> exportBackup() async {
+  Future<Map<String, dynamic>> generateBackupData() async {
     final customers = await _db.select(_db.customers).get();
     final inventory = await _db.select(_db.inventory).get();
     final repairs = await _db.select(_db.repairs).get();
@@ -85,6 +87,13 @@ class BackupServiceImpl implements BackupService {
       }).toList(),
     };
 
+    return data;
+  }
+
+  @override
+  Future<String?> exportBackup() async {
+    final data = await generateBackupData();
+
     final jsonStr = jsonEncode(data);
     final tempDir = await getTemporaryDirectory();
     final timestamp = DateTime.now().millisecondsSinceEpoch;
@@ -115,6 +124,12 @@ class BackupServiceImpl implements BackupService {
       throw Exception('Invalid backup file');
     }
 
+    await restoreFromData(data);
+    return true;
+  }
+
+  @override
+  Future<void> restoreFromData(Map<String, dynamic> data) async {
     await _db.transaction(() async {
       // Clear existing
       await _db.delete(_db.repairParts).go();
@@ -204,7 +219,5 @@ class BackupServiceImpl implements BackupService {
         ));
       }
     });
-
-    return true;
   }
 }

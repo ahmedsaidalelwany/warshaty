@@ -29,6 +29,11 @@ import '../../features/debts/domain/repositories/debt_repository.dart';
 import '../../features/debts/domain/usecases/debt_usecases.dart';
 import '../../features/debts/presentation/cubit/debts_cubit.dart';
 
+import '../../features/dashboard/domain/usecases/dashboard_usecases.dart';
+import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
+
+import '../../features/settings/presentation/cubit/settings_cubit.dart';
+
 final sl = GetIt.instance;
 
 Future<void> init() async {
@@ -58,8 +63,17 @@ Future<void> init() async {
   initInventoryFeature();
   initRepairsFeature();
   initDebtsFeature();
-  // initDashboardFeature();
-  // initSettingsFeature();
+  initDashboardFeature();
+  initSettingsFeature();
+}
+
+void initSettingsFeature() {
+  sl.registerFactory(() => SettingsCubit(sl()));
+}
+
+void initDashboardFeature() {
+  sl.registerFactory(() => DashboardCubit(sl()));
+  sl.registerLazySingleton(() => GetDashboardSummary(sl(), sl(), sl(), sl()));
 }
 
 void initCustomersFeature() {

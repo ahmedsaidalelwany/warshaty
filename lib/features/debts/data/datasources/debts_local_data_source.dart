@@ -116,6 +116,10 @@ class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
 
       double remainingPayment = amount;
 
+      // Note: Writing directly to the repairs table here is a pragmatic exception 
+      // for atomicity within the same transaction, rather than an architectural rule.
+      // Normally, cross-feature orchestration should happen via UseCases, or by injecting 
+      // the target feature's DataSource (as done with Inventory in Repairs).
       for (var r in unpaidRepairs) {
         if (remainingPayment <= 0) break;
 

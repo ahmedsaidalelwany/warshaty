@@ -1,251 +1,278 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/services/datetime_service.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../core/widgets/app_card.dart';
-import '../../../legacy/legacy_providers.dart';
-import 'providers/dashboard_providers.dart';
+import '../../../core/di/injection_container.dart';
+import 'cubit/dashboard_cubit.dart';
+import 'cubit/dashboard_state.dart';
 
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  late final DateTimeService dateTimeService;
+  
+  @override
+  void initState() {
+    super.initState();
+    dateTimeService = sl<DateTimeService>();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final dateTimeService = ref.watch(dateTimeServiceProvider);
-    final summaryAsync = ref.watch(dashboardSummaryProvider);
     final isTablet = Responsive.isTablet(context);
     final padding = Responsive.pagePadding(context);
 
-    return Scaffold(
-      body: SafeArea(
-        child: summaryAsync.when(
-          data: (summary) {
-            return SingleChildScrollView(
-              padding: padding,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Header Workshop Banner & Realtime Clock (Minimalist)
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.all(20.w),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary,
-                      borderRadius: BorderRadius.circular(20.r),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              l10n.appName,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.onPrimary,
-                                fontSize: isTablet ? 26.sp : 22.sp,
-                                fontWeight: FontWeight.bold,
+    return BlocProvider(
+      create: (context) => sl<DashboardCubit>()..loadDashboard(),
+      child: Scaffold(
+        body: SafeArea(
+          child: BlocBuilder<DashboardCubit, DashboardState>(
+          builder: (context, state) {
+            if (state is DashboardLoading || state is DashboardInitial) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            if (state is DashboardError) {
+              return Center(child: Text('Error: ${state.message}', style: TextStyle(fontSize: 14.sp)));
+            }
+
+            if (state is DashboardLoaded) {
+              final summary = state.summary;
+              
+              return SingleChildScrollView(
+                padding: padding,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header Workshop Banner & Realtime Clock (Minimalist)
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.all(20.w),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primary,
+                        borderRadius: BorderRadius.circular(20.r),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                l10n.appName,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.onPrimary,
+                                  fontSize: isTablet ? 26.sp : 22.sp,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                            ),
-                            StreamBuilder<int>(
-                              stream: Stream.periodic(const Duration(seconds: 1), (i) => i),
-                              builder: (context, snapshot) {
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Text(
-                                      dateTimeService.formatShortTime(DateTime.now()),
-                                      style: TextStyle(
-                                        color: Theme.of(context).colorScheme.onPrimary,
-                                        fontSize: 14.sp,
-                                        fontWeight: FontWeight.bold,
+                              StreamBuilder<int>(
+                                stream: Stream.periodic(const Duration(seconds: 1), (i) => i),
+                                builder: (context, snapshot) {
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Text(
+                                        dateTimeService.formatShortTime(DateTime.now()),
+                                        style: TextStyle(
+                                          color: Theme.of(context).colorScheme.onPrimary,
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      dateTimeService.formatDate(DateTime.now()),
-                                      style: TextStyle(
-                                        color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.8),
-                                        fontSize: 10.sp,
+                                      Text(
+                                        dateTimeService.formatDate(DateTime.now()),
+                                        style: TextStyle(
+                                          color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.8),
+                                          fontSize: 10.sp,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
-                          ],
+                                    ],
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    SizedBox(height: 24.h),
+
+                    // Responsive Metric Cards Grid
+                    GridView.count(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisCount: isTablet ? 4 : 2,
+                      childAspectRatio: isTablet ? 1.5 : 1.3,
+                      crossAxisSpacing: 12.w,
+                      mainAxisSpacing: 12.h,
+                      children: [
+                        _buildMetricCard(
+                          context,
+                          title: l10n.activeRepairs,
+                          value: '${summary.activeRepairs.length}',
+                          onTap: () => context.go('/repairs'),
+                        ),
+                        _buildMetricCard(
+                          context,
+                          title: l10n.todaysRevenue,
+                          value: '${summary.todayRevenue.toStringAsFixed(0)} ${l10n.currency}',
+                          onTap: () => context.go('/debts'),
+                        ),
+                        _buildMetricCard(
+                          context,
+                          title: l10n.totalUnpaidDebt,
+                          value: '${summary.totalUnpaidDebt.toStringAsFixed(0)} ${l10n.currency}',
+                          onTap: () => context.go('/debts'),
+                        ),
+                        _buildMetricCard(
+                          context,
+                          title: l10n.lowStockAlerts,
+                          value: '${summary.lowStockAlerts}',
+                          onTap: () => context.go('/inventory'),
                         ),
                       ],
                     ),
-                  ),
 
-                  SizedBox(height: 24.h),
+                    SizedBox(height: 24.h),
 
-                  // Responsive Metric Cards Grid
-                  GridView.count(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: isTablet ? 4 : 2,
-                    childAspectRatio: isTablet ? 1.5 : 1.3,
-                    crossAxisSpacing: 12.w,
-                    mainAxisSpacing: 12.h,
-                    children: [
-                      _buildMetricCard(
-                        context,
-                        title: l10n.activeRepairs,
-                        value: '${summary.activeRepairs.length}',
-                        onTap: () => context.go('/repairs'),
+                    // Quick Actions Bar
+                    Text(
+                      l10n.quickActions,
+                      style: TextStyle(
+                        fontSize: isTablet ? 22.sp : 18.sp,
+                        fontWeight: FontWeight.bold,
                       ),
-                      _buildMetricCard(
-                        context,
-                        title: l10n.todaysRevenue,
-                        value: '${summary.todayRevenue.toStringAsFixed(0)} ${l10n.currency}',
-                        onTap: () => context.go('/debts'),
-                      ),
-                      _buildMetricCard(
-                        context,
-                        title: l10n.totalUnpaidDebt,
-                        value: '${summary.totalUnpaidDebt.toStringAsFixed(0)} ${l10n.currency}',
-                        onTap: () => context.go('/debts'),
-                      ),
-                      _buildMetricCard(
-                        context,
-                        title: l10n.lowStockAlerts,
-                        value: '${summary.lowStockAlerts}',
-                        onTap: () => context.go('/inventory'),
-                      ),
-                    ],
-                  ),
-
-                  SizedBox(height: 24.h),
-
-                  // Quick Actions Bar
-                  Text(
-                    l10n.quickActions,
-                    style: TextStyle(
-                      fontSize: isTablet ? 22.sp : 18.sp,
-                      fontWeight: FontWeight.bold,
                     ),
-                  ),
-                  SizedBox(height: 12.h),
+                    SizedBox(height: 12.h),
 
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _QuickActionButton(
-                          icon: Icons.add,
-                          label: l10n.newWorkOrder,
-                          onTap: () => context.push('/repairs/create?tab=0'),
-                        ),
-                      ),
-                      SizedBox(width: 10.w),
-                      Expanded(
-                        child: _QuickActionButton(
-                          icon: Icons.person_add,
-                          label: l10n.newCustomer,
-                          onTap: () => context.push('/repairs/create?tab=1'),
-                        ),
-                      ),
-                      SizedBox(width: 10.w),
-                      Expanded(
-                        child: _QuickActionButton(
-                          icon: Icons.inventory_2,
-                          label: l10n.addInventory,
-                          onTap: () => context.go('/inventory'),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  SizedBox(height: 24.h),
-
-                  // Active Repairs Section Header
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        l10n.recentRepairs,
-                        style: TextStyle(
-                          fontSize: isTablet ? 22.sp : 18.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => context.go('/repairs'),
-                        child: Text(l10n.all, style: TextStyle(fontSize: 14.sp)),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 8.h),
-
-                  if (summary.activeRepairs.isEmpty)
-                    AppCard(
-                      child: Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(16.w),
-                          child: Text(
-                            l10n.noActiveRepairs,
-                            style: TextStyle(
-                              color: Theme.of(context).disabledColor,
-                              fontSize: 13.sp,
-                            ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _QuickActionButton(
+                            icon: Icons.add,
+                            label: l10n.newWorkOrder,
+                            onTap: () => context.push('/repairs/create?tab=0'),
                           ),
                         ),
-                      ),
-                    )
-                  else
-                    Column(
-                      children: summary.activeRepairs.take(5).map((r) {
-                        return AppCard(
-                          onTap: () => context.push('/repairs/details/${r.id}'),
-                          child: ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(
-                              '${r.customer.name} - ${r.bikeModel}',
+                        SizedBox(width: 10.w),
+                        Expanded(
+                          child: _QuickActionButton(
+                            icon: Icons.person_add,
+                            label: l10n.newCustomer,
+                            onTap: () => context.push('/repairs/create?tab=1'),
+                          ),
+                        ),
+                        SizedBox(width: 10.w),
+                        Expanded(
+                          child: _QuickActionButton(
+                            icon: Icons.inventory_2,
+                            label: l10n.addInventory,
+                            onTap: () => context.go('/inventory'),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    SizedBox(height: 24.h),
+
+                    // Active Repairs Section Header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          l10n.recentRepairs,
+                          style: TextStyle(
+                            fontSize: isTablet ? 22.sp : 18.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => context.go('/repairs'),
+                          child: Text(l10n.all, style: TextStyle(fontSize: 14.sp)),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 8.h),
+
+                    if (summary.activeRepairs.isEmpty)
+                      AppCard(
+                        child: Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(16.w),
+                            child: Text(
+                              l10n.noActiveRepairs,
                               style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15.sp,
+                                color: Theme.of(context).disabledColor,
+                                fontSize: 13.sp,
                               ),
                             ),
-                            subtitle: Text(
-                              r.problemDescription,
-                              style: TextStyle(fontSize: 13.sp),
-                            ),
-                            trailing: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  '${r.remainingAmount.toStringAsFixed(0)} ${l10n.currency}',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14.sp,
-                                  ),
-                                ),
-                                SizedBox(height: 4.h),
-                                Text(
-                                  _getStatusLabel(context, r.status.name),
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    color: Theme.of(context).textTheme.bodySmall?.color,
-                                  ),
-                                ),
-                              ],
-                            ),
                           ),
-                        );
-                      }).toList(),
-                    ),
-                  SizedBox(height: 24.h),
-                ],
-              ),
-            );
+                        ),
+                      )
+                    else
+                      Column(
+                        children: summary.activeRepairs.take(5).map((r) {
+                          return AppCard(
+                            onTap: () => context.push('/repairs/details/${r.id}'),
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                '${r.customer.name} - ${r.bikeModel}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15.sp,
+                                ),
+                              ),
+                              subtitle: Text(
+                                r.problemDescription,
+                                style: TextStyle(fontSize: 13.sp),
+                              ),
+                              trailing: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    '${r.remainingAmount.toStringAsFixed(0)} ${l10n.currency}',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14.sp,
+                                    ),
+                                  ),
+                                  SizedBox(height: 4.h),
+                                  Text(
+                                    _getStatusLabel(context, r.status.name),
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: Theme.of(context).textTheme.bodySmall?.color,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    SizedBox(height: 24.h),
+                  ],
+                ),
+              );
+            }
+            
+            return const SizedBox.shrink();
           },
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, stack) => Center(child: Text('Error: $err', style: TextStyle(fontSize: 14.sp))),
+        ),
         ),
       ),
     );
