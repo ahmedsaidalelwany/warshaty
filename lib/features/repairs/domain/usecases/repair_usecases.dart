@@ -104,3 +104,11 @@ class CreateRepairWithDetails implements UseCase<int, CreateRepairWithDetailsPar
   Future<Either<Failure, int>> call(CreateRepairWithDetailsParams params) => 
       _repository.createRepairWithDetails(params.repair, params.parts, params.initialPayment);
 }
+
+class GetRepairsByCustomer implements UseCase<List<RepairEntity>, int> {
+  GetRepairsByCustomer(this._repository);
+  final RepairRepository _repository;
+  
+  @override
+  Future<Either<Failure, List<RepairEntity>>> call(int customerId) => _repository.getRepairsByCustomer(customerId);
+}

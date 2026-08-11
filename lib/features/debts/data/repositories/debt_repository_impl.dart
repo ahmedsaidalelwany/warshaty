@@ -32,4 +32,14 @@ class DebtRepositoryImpl implements DebtRepository {
       return Left(DatabaseFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, List<PaymentRecord>>> getPaymentsByCustomer(int customerId) async {
+    try {
+      final payments = await _localDataSource.getPaymentsByCustomer(customerId);
+      return Right(payments);
+    } catch (e) {
+      return Left(DatabaseFailure(e.toString()));
+    }
+  }
 }

@@ -12,6 +12,8 @@ import 'package:warshaty/features/customers/presentation/cubit/customer_details_
 import 'package:warshaty/features/customers/presentation/cubit/customer_details_state.dart';
 import 'package:warshaty/features/customers/presentation/cubit/customers_cubit.dart';
 import 'package:warshaty/features/customers/presentation/widgets/add_customer_dialog.dart';
+import 'package:warshaty/features/debts/presentation/cubit/debts_cubit.dart';
+import 'package:warshaty/features/debts/presentation/widgets/record_payment_dialog.dart';
 
 class CustomerDetailsScreen extends StatefulWidget {
   const CustomerDetailsScreen({required this.customerId, super.key});
@@ -37,9 +39,10 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
         } else if (state is CustomerDetailsError) {
           return Scaffold(appBar: AppBar(), body: Center(child: Text('Error: ${state.message}', style: TextStyle(fontSize: 14.sp))));
         } else if (state is CustomerDetailsLoaded) {
-          final customer = state.customer;
-          final customerRepairs = state.repairs;
-          final customerPayments = state.payments;
+          final profile = state.profile;
+          final customer = profile.customer;
+          final customerRepairs = profile.repairs;
+          final customerPayments = profile.payments;
 
           final totalDebtRemaining = customerRepairs.fold<double>(0, (sum, r) => sum + r.remainingAmount);
 
@@ -168,6 +171,61 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
 
                   SizedBox(height: 20.h),
 
+                  // Quick Actions
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            context.push('/repairs/create?customerId=${customer.id}');
+                          },
+                          icon: const Icon(Icons.build),
+                          label: Text(l10n.newWorkOrder),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                            foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+                            padding: EdgeInsets.symmetric(vertical: 12.h),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: totalDebtRemaining <= 0 ? null : () async {
+                            await showDialog<void>(
+                              context: context,
+                              builder: (ctx) => RecordPaymentDialog(
+                                customerName: customer.name,
+                                remainingBalance: totalDebtRemaining,
+                                onSave: (amount, notes) async {
+                                  final debtsCubit = sl<DebtsCubit>();
+                                  await debtsCubit.recordPayment(customer.id, amount, notes);
+                                  debtsCubit.close();
+                                  
+                                  if (ctx.mounted) {
+                                    Navigator.pop(ctx);
+                                    SnackbarHelper.showSuccess(context, l10n.paymentSuccess);
+                                    // Refresh the profile to reflect new payment
+                                    context.read<CustomerDetailsCubit>().loadProfile();
+                                  }
+                                },
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.payment),
+                          label: Text(l10n.recordPayment),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+                            foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
+                            padding: EdgeInsets.symmetric(vertical: 12.h),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  SizedBox(height: 20.h),
+
                   // Debt Summary Card
                   AppCard(
                     child: Row(
@@ -183,13 +241,24 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                               style: TextStyle(
                                 fontSize: 22.sp,
                                 fontWeight: FontWeight.bold,
+                                color: totalDebtRemaining > 0 ? Theme.of(context).colorScheme.error : null,
                               ),
                             ),
                           ],
                         ),
-                        Icon(
-                          totalDebtRemaining > 0 ? Icons.warning_amber_rounded : Icons.check_circle_rounded,
-                          size: 36.sp,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(l10n.totalCost, style: TextStyle(fontSize: 14.sp)),
+                            SizedBox(height: 4.h),
+                            Text(
+                              '${profile.totalSpend.toStringAsFixed(0)} ${l10n.currency}',
+                              style: TextStyle(
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -233,7 +302,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
                               ),
                               Text(
-                                r.status,
+                                r.status.name,
                                 style: TextStyle(
                                   fontSize: 11.sp,
                                   color: Theme.of(context).textTheme.bodySmall?.color,
@@ -273,12 +342,12 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            '${p.amount.toStringAsFixed(0)} ${l10n.currency}',
+                            '${p.payment.amount.toStringAsFixed(0)} ${l10n.currency}',
                             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp),
                           ),
-                          subtitle: Text(p.notes ?? l10n.paymentReceived, style: TextStyle(fontSize: 13.sp)),
+                          subtitle: Text(p.payment.notes ?? l10n.paymentReceived, style: TextStyle(fontSize: 13.sp)),
                           trailing: Text(
-                            dateTimeService.formatDate(p.paymentDate),
+                            dateTimeService.formatDate(p.payment.paymentDate),
                             style: TextStyle(
                               fontSize: 12.sp,
                               color: Theme.of(context).textTheme.bodySmall?.color,

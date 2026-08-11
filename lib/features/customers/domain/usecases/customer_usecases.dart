@@ -82,3 +82,11 @@ class GetCustomerPayments implements UseCase<List<CustomerPaymentInfo>, int> {
   @override
   Future<Either<Failure, List<CustomerPaymentInfo>>> call(int customerId) => _repository.getCustomerPayments(customerId);
 }
+
+class GetCustomerById implements UseCase<CustomerEntity?, int> {
+  GetCustomerById(this._repository);
+  final CustomerRepository _repository;
+
+  @override
+  Future<Either<Failure, CustomerEntity?>> call(int id) => _repository.getById(id);
+}

@@ -88,9 +88,7 @@ void initCustomersFeature() {
   sl.registerFactoryParam<CustomerDetailsCubit, int, void>(
     (customerId, _) => CustomerDetailsCubit(
       customerId: customerId,
-      getCustomerDetails: sl(),
-      getCustomerRepairs: sl(),
-      getCustomerPayments: sl(),
+      getCustomerFullProfile: sl(),
     ),
   );
 
@@ -104,6 +102,8 @@ void initCustomersFeature() {
   sl.registerLazySingleton(() => GetCustomerDebt(sl()));
   sl.registerLazySingleton(() => GetCustomerRepairs(sl()));
   sl.registerLazySingleton(() => GetCustomerPayments(sl()));
+  sl.registerLazySingleton(() => GetCustomerById(sl()));
+  sl.registerLazySingleton(() => GetCustomerFullProfile(sl(), sl(), sl()));
 
   sl.registerLazySingleton<CustomersLocalDataSource>(() => CustomersLocalDataSourceImpl(sl()));
   sl.registerLazySingleton<CustomerRepository>(() => CustomerRepositoryImpl(sl()));
@@ -156,6 +156,7 @@ void initRepairsFeature() {
   sl.registerLazySingleton(() => RemoveRepairPart(sl()));
   sl.registerLazySingleton(() => AddRepairPayment(sl()));
   sl.registerLazySingleton(() => CreateRepairWithDetails(sl()));
+  sl.registerLazySingleton(() => GetRepairsByCustomer(sl()));
 
   sl.registerLazySingleton<RepairsLocalDataSource>(() => RepairsLocalDataSourceImpl(sl(), sl()));
   sl.registerLazySingleton<RepairRepository>(() => RepairRepositoryImpl(sl()));
@@ -173,6 +174,7 @@ void initDebtsFeature() {
   sl.registerLazySingleton(() => GetCustomerDebts(sl()));
   sl.registerLazySingleton(() => GetPaymentsHistory(sl()));
   sl.registerLazySingleton(() => RecordGeneralPayment(sl()));
+  sl.registerLazySingleton(() => GetPaymentsByCustomer(sl()));
 
   // Data
   sl.registerLazySingleton<DebtsLocalDataSource>(() => DebtsLocalDataSourceImpl(sl()));

@@ -74,6 +74,11 @@ class FakeRepairRepository implements RepairRepository {
     if (shouldFail) return const Left(DatabaseFailure('Get by id failed'));
     return const Right(null);
   }
+
+  @override
+  Future<Either<Failure, List<RepairEntity>>> getRepairsByCustomer(int customerId) async {
+    return const Right([]);
+  }
 }
 
 void main() {

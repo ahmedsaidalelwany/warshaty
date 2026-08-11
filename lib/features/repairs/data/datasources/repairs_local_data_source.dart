@@ -20,6 +20,7 @@ abstract class RepairsLocalDataSource {
   Future<void> removePart(int repairPartId);
   Future<void> addPayment(int repairId, int customerId, double amount, String? notes);
   Future<void> deleteItem(int id);
+  Future<List<RepairModel>> getRepairsByCustomer(int customerId);
 }
 
 class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
@@ -294,5 +295,56 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
       await (_db.delete(_db.repairParts)..where((t) => t.repairId.equals(id))).go();
       await (_db.delete(_db.repairs)..where((t) => t.id.equals(id))).go();
     });
+  }
+
+  @override
+  Future<List<RepairModel>> getRepairsByCustomer(int customerId) async {
+    final repairs = await (_db.select(_db.repairs)..where((t) => t.customerId.equals(customerId))).get();
+    if (repairs.isEmpty) return [];
+
+    final c = await (_db.select(_db.customers)..where((t) => t.id.equals(customerId))).getSingle();
+
+    final repairIds = repairs.map((r) => r.id).toList();
+
+    final rawParts = await (_db.select(_db.repairParts)
+      ..where((t) => t.repairId.isIn(repairIds))
+    ).join([
+      leftOuterJoin(_db.inventory, _db.inventory.id.equalsExp(_db.repairParts.partId)),
+    ]).get();
+
+    final payments = await (_db.select(_db.payments)..where((t) => t.repairId.isIn(repairIds))).get();
+
+    final partsMap = <int, List<RepairPartModel>>{};
+    for (final row in rawParts) {
+      final rp = row.readTable(_db.repairParts);
+      final inv = row.readTableOrNull(_db.inventory);
+      final entity = RepairPartModel(
+        id: rp.id,
+        repairId: rp.repairId,
+        part: inv != null ? _mapInventory(inv) : null,
+        partName: rp.partName,
+        quantity: rp.quantity,
+        unitPrice: rp.unitPrice,
+      );
+      partsMap.putIfAbsent(rp.repairId, () => []).add(entity);
+    }
+
+    final paymentsMap = <int, List<PaymentModel>>{};
+    for (final p in payments) {
+      if (p.repairId == null) continue;
+      final entity = PaymentModel(
+        id: p.id,
+        customerId: p.customerId,
+        repairId: p.repairId,
+        amount: p.amount,
+        paymentDate: p.paymentDate,
+        notes: p.notes,
+      );
+      paymentsMap.putIfAbsent(p.repairId!, () => []).add(entity);
+    }
+
+    return repairs.map((r) {
+      return _mapRepair(r, c, partsMap[r.id] ?? [], paymentsMap[r.id] ?? []);
+    }).toList();
   }
 }

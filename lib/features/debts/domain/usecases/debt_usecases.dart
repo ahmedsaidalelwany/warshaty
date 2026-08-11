@@ -45,3 +45,13 @@ class RecordGeneralPayment implements UseCase<void, RecordGeneralPaymentParams> 
     return _repository.recordGeneralPayment(params.customerId, params.amount, params.notes);
   }
 }
+
+class GetPaymentsByCustomer implements UseCase<List<PaymentRecord>, int> {
+  GetPaymentsByCustomer(this._repository);
+  final DebtRepository _repository;
+  
+  @override
+  Future<Either<Failure, List<PaymentRecord>>> call(int customerId) {
+    return _repository.getPaymentsByCustomer(customerId);
+  }
+}

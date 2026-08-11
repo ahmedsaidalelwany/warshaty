@@ -66,6 +66,7 @@ final appRouter = GoRouter(
                 path: RoutePaths.repairCreate,
                 builder: (context, state) {
                   final tab = int.tryParse(state.uri.queryParameters['tab'] ?? '0') ?? 0;
+                  final customerId = int.tryParse(state.uri.queryParameters['customerId'] ?? '');
                   return MultiBlocProvider(
                     providers: [
                       BlocProvider<CreateRepairCubit>(
@@ -78,7 +79,7 @@ final appRouter = GoRouter(
                         create: (context) => sl<InventoryCubit>(),
                       ),
                     ],
-                    child: CreateRepairScreen(initialTab: tab),
+                    child: CreateRepairScreen(initialTab: tab, initialCustomerId: customerId),
                   );
                 },
               ),

@@ -102,4 +102,14 @@ class RepairRepositoryImpl implements RepairRepository {
       return Left(DatabaseFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, List<RepairEntity>>> getRepairsByCustomer(int customerId) async {
+    try {
+      final repairs = await _localDataSource.getRepairsByCustomer(customerId);
+      return Right(repairs);
+    } catch (e) {
+      return Left(DatabaseFailure(e.toString()));
+    }
+  }
 }

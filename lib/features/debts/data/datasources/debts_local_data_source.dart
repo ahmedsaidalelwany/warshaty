@@ -8,6 +8,7 @@ import 'package:warshaty/features/debts/data/models/debt_model.dart';
 abstract class DebtsLocalDataSource {
   Stream<List<CustomerDebtSummaryModel>> watchCustomerDebts();
   Stream<List<PaymentRecordModel>> watchPaymentsHistory();
+  Future<List<PaymentRecordModel>> getPaymentsByCustomer(int customerId);
   Future<void> recordGeneralPayment(int customerId, double amount, String? notes);
 }
 
@@ -136,5 +137,29 @@ class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
         remainingPayment -= amountToApply;
       }
     });
+  }
+
+  @override
+  Future<List<PaymentRecordModel>> getPaymentsByCustomer(int customerId) async {
+    final paymentsQuery = _db.select(_db.payments).join([
+      innerJoin(_db.customers, _db.customers.id.equalsExp(_db.payments.customerId)),
+      leftOuterJoin(_db.repairs, _db.repairs.id.equalsExp(_db.payments.repairId)),
+    ])
+      ..where(_db.payments.customerId.equals(customerId))
+      ..orderBy([OrderingTerm(expression: _db.payments.paymentDate, mode: OrderingMode.desc)]);
+
+    final rows = await paymentsQuery.get();
+
+    return rows.map((row) {
+      final payment = row.readTable(_db.payments);
+      final customer = row.readTable(_db.customers);
+      final repair = row.readTableOrNull(_db.repairs);
+
+      return PaymentRecordModel(
+        payment: _mapPayment(payment),
+        customer: _mapCustomer(customer),
+        repair: repair != null ? _mapRepair(repair) : null,
+      );
+    }).toList();
   }
 }

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:warshaty/features/customers/domain/entities/customer_entity.dart';
+import 'package:warshaty/features/customers/domain/entities/customer_full_profile_entity.dart';
 
 abstract class CustomerDetailsState extends Equatable {
   const CustomerDetailsState();
@@ -15,16 +15,12 @@ class CustomerDetailsLoading extends CustomerDetailsState {}
 class CustomerDetailsLoaded extends CustomerDetailsState {
 
   const CustomerDetailsLoaded({
-    required this.customer,
-    required this.repairs,
-    required this.payments,
+    required this.profile,
   });
-  final CustomerEntity customer;
-  final List<CustomerRepairInfo> repairs;
-  final List<CustomerPaymentInfo> payments;
+  final CustomerFullProfileEntity profile;
 
   @override
-  List<Object?> get props => [customer, repairs, payments];
+  List<Object?> get props => [profile];
 }
 
 class CustomerDetailsError extends CustomerDetailsState {

@@ -22,8 +22,9 @@ import 'package:warshaty/features/repairs/presentation/cubit/create_repair_state
 
 class CreateRepairScreen extends StatefulWidget {
 
-  const CreateRepairScreen({super.key, this.initialTab = 0});
+  const CreateRepairScreen({super.key, this.initialTab = 0, this.initialCustomerId});
   final int initialTab;
+  final int? initialCustomerId;
 
   @override
   State<CreateRepairScreen> createState() => _CreateRepairScreenState();
@@ -52,6 +53,7 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
   @override
   void initState() {
     super.initState();
+    _selectedCustomerId = widget.initialCustomerId;
     _tabController = TabController(
       length: 2,
       vsync: this,

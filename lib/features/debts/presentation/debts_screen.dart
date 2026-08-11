@@ -5,13 +5,12 @@ import 'package:warshaty/core/di/injection_container.dart';
 import 'package:warshaty/core/l10n/l10n_extension.dart';
 import 'package:warshaty/core/services/datetime_service.dart';
 import 'package:warshaty/core/utils/responsive.dart';
-import 'package:warshaty/core/widgets/app_button.dart';
 import 'package:warshaty/core/widgets/app_card.dart';
-import 'package:warshaty/core/widgets/app_text_field.dart';
 import 'package:warshaty/core/widgets/snackbar_helper.dart';
 import 'package:warshaty/features/debts/domain/entities/debt_entity.dart';
 import 'package:warshaty/features/debts/presentation/cubit/debts_cubit.dart';
 import 'package:warshaty/features/debts/presentation/cubit/debts_state.dart';
+import 'package:warshaty/features/debts/presentation/widgets/record_payment_dialog.dart';
 
 class DebtsScreen extends StatefulWidget {
   const DebtsScreen({super.key});
@@ -288,132 +287,20 @@ class _DebtsScreenState extends State<DebtsScreen> {
     );
   }
 
-  void _showRecordPaymentDialog(BuildContext context, CustomerDebtSummary d) {
-    final l10n = context.l10n;
-    var isPaidInFull = false;
-    final amountController = TextEditingController(text: d.remainingBalance.toStringAsFixed(0));
-    final notesController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
-    showDialog(
+  Future<void> _showRecordPaymentDialog(BuildContext context, CustomerDebtSummary d) async {
+    await showDialog<void>(
       context: context,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final remainingAfter = isPaidInFull
-                ? 0.0
-                : (d.remainingBalance - (double.tryParse(amountController.text.trim()) ?? 0.0)).clamp(0.0, 999999.0);
-
-            return AlertDialog(
-              title: Text('${l10n.recordPayment} - ${d.customer.name}', style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
-              content: SingleChildScrollView(
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.paymentStatus,
-                        style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 6.h),
-                      SegmentedButton<bool>(
-                        segments: [
-                          ButtonSegment<bool>(
-                            value: false,
-                            label: Text(l10n.partialPayment, style: TextStyle(fontSize: 13.sp)),
-                          ),
-                          ButtonSegment<bool>(
-                            value: true,
-                            label: Text(l10n.paidInFull, style: TextStyle(fontSize: 13.sp)),
-                          ),
-                        ],
-                        selected: {isPaidInFull},
-                        onSelectionChanged: (Set<bool> selected) {
-                          setDialogState(() {
-                            isPaidInFull = selected.first;
-                            if (isPaidInFull) {
-                              amountController.text = d.remainingBalance.toStringAsFixed(0);
-                            }
-                          });
-                        },
-                      ),
-                      SizedBox(height: 14.h),
-                      AppTextField(
-                        label: l10n.paymentAmount,
-                        controller: amountController,
-                        readOnly: isPaidInFull,
-                        keyboardType: TextInputType.number,
-                        onChanged: (val) {
-                          setDialogState(() {});
-                        },
-                        validator: (val) {
-                          if (val == null || double.tryParse(val) == null) return l10n.invalidNumber;
-                          final amt = double.parse(val);
-                          if (amt <= 0) return l10n.invalidNumber;
-                          return null;
-                        },
-                      ),
-                      SizedBox(height: 8.h),
-                      Container(
-                        padding: EdgeInsets.all(12.w),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(l10n.remainingAmount, style: TextStyle(fontSize: 14.sp)),
-                            Text(
-                              '${remainingAfter.toStringAsFixed(0)} ${l10n.currency}',
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: 12.h),
-                      AppTextField(
-                        label: l10n.notes,
-                        controller: notesController,
-                        hint: isPaidInFull ? l10n.fullSettlement : l10n.partialPaymentNote,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: Text(l10n.cancel, style: TextStyle(fontSize: 14.sp)),
-                ),
-                AppButton(
-                  text: l10n.save,
-                  onPressed: () async {
-                    if (formKey.currentState?.validate() ?? false) {
-                      final amount = isPaidInFull ? d.remainingBalance : double.parse(amountController.text.trim());
-                      final notes = notesController.text.trim().isEmpty
-                          ? (isPaidInFull ? l10n.fullSettlement : l10n.partialPaymentNote)
-                          : notesController.text.trim();
-
-                      await _cubit.recordPayment(d.customer.id, amount, notes);
-                      
-                      if (ctx.mounted) {
-                        Navigator.pop(ctx);
-                        SnackbarHelper.showSuccess(context, l10n.paymentSuccess);
-                      }
-                    }
-                  },
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder: (ctx) => RecordPaymentDialog(
+        customerName: d.customer.name,
+        remainingBalance: d.remainingBalance,
+        onSave: (amount, notes) async {
+          await _cubit.recordPayment(d.customer.id, amount, notes);
+          if (ctx.mounted) {
+            Navigator.pop(ctx);
+            SnackbarHelper.showSuccess(context, context.l10n.paymentSuccess);
+          }
+        },
+      ),
     );
   }
 }

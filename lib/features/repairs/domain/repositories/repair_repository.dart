@@ -32,4 +32,7 @@ abstract class RepairRepository {
 
   /// Deletes a repair and cleans up associated parts/payments (restoring inventory).
   Future<Either<Failure, void>> delete(int id);
+
+  /// Gets all repairs for a given customer.
+  Future<Either<Failure, List<RepairEntity>>> getRepairsByCustomer(int customerId);
 }

@@ -31,6 +31,11 @@ class FakeDebtRepository implements DebtRepository {
     if (shouldFail) return Stream.value(const Left(DatabaseFailure('Watch payments failed')));
     return Stream.value(const Right([]));
   }
+
+  @override
+  Future<Either<Failure, List<PaymentRecord>>> getPaymentsByCustomer(int customerId) async {
+    return const Right([]);
+  }
 }
 
 void main() {
