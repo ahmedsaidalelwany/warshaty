@@ -87,4 +87,55 @@ void main() {
     final repairPartsCount = await db.select(db.repairParts).get();
     expect(repairPartsCount.length, equals(0));
   });
+
+  test('createRepairWithDetails happy path: creates repair, deducts stock, adds parts, and commits', () async {
+    // 1. Seed customer
+    final customerId = await db.into(db.customers).insert(CustomersCompanion(
+      name: const Value('Happy Customer'),
+      phone: const Value('987654321'),
+      createdAt: Value(DateTime.now()),
+    ));
+
+    // 2. Seed inventory parts
+    final part1Id = await db.into(db.inventory).insert(InventoryCompanion(
+      name: const Value('Happy Part 1'),
+      quantity: const Value(10),
+      minQuantity: const Value(2),
+      purchasePrice: const Value(10.0),
+      sellingPrice: const Value(20.0),
+      createdAt: Value(DateTime.now()),
+    ));
+
+    final repairParams = RepairParams(
+      customerId: customerId,
+      bikeModel: 'Honda',
+      problemDescription: 'Oil change',
+      laborCost: 50.0,
+      status: RepairStatus.inProgress,
+    );
+
+    final partsToUse = [
+      AddRepairPartParams(repairId: 0, partId: part1Id, quantity: 2, unitPrice: 20.0), // cost = 40.0
+    ];
+
+    // 3. Execute
+    final repairId = await repairsDataSource.createRepairWithDetails(repairParams, partsToUse, 10.0);
+
+    // 4. Verify
+    final repair = await repairsDataSource.getById(repairId);
+    expect(repair, isNotNull);
+    expect(repair!.totalCost, equals(90.0)); // 50 labor + 40 parts
+    expect(repair.paidAmount, equals(10.0)); // 10 initial payment
+    expect(repair.remainingAmount, equals(80.0)); // 90 - 10
+
+    // Stock deducted
+    final part1After = await (db.select(db.inventory)..where((t) => t.id.equals(part1Id))).getSingle();
+    expect(part1After.quantity, equals(8)); // 10 - 2
+
+    // RepairParts added
+    final repairParts = await (db.select(db.repairParts)..where((t) => t.repairId.equals(repairId))).get();
+    expect(repairParts.length, equals(1));
+    expect(repairParts.first.partId, equals(part1Id));
+    expect(repairParts.first.quantity, equals(2));
+  });
 }
