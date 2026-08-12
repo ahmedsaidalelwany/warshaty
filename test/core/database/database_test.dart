@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:warshaty/core/database/app_database.dart';
+import 'package:warshaty/features/debts/data/datasources/debts_local_data_source.dart';
 
 void main() {
   late AppDatabase database;
@@ -107,6 +108,114 @@ void main() {
       } catch (e) {
         expect(e.toString().contains('FOREIGN KEY constraint failed'), true);
       }
+    },
+  );
+
+  test(
+    'Critical E2E flow: Customer -> Repair -> Schedule -> Confirm -> Delete Payment -> Delete Customer',
+    () async {
+      // 1. Create Customer
+      final customerId = await database
+          .into(database.customers)
+          .insert(
+            CustomersCompanion.insert(name: 'John Doe', phone: '0123456789'),
+          );
+
+      // 2. Create Repair = 1000
+      final repairId = await database
+          .into(database.repairs)
+          .insert(
+            RepairsCompanion.insert(
+              customerId: customerId,
+              bikeModel: 'Model X',
+              bikePlate: const Value('123-ABC'),
+              problemDescription: 'Broken',
+              totalCost: const Value(1000.0),
+              paidAmount: const Value(0.0),
+              remainingAmount: const Value(1000.0),
+            ),
+          );
+
+      // 3. Schedule 500
+      final scheduledPaymentId = await database
+          .into(database.scheduledPayments)
+          .insert(
+            ScheduledPaymentsCompanion.insert(
+              customerId: customerId,
+              repairId: Value(repairId),
+              amount: 500.0,
+              dueDate: DateTime.now().add(const Duration(days: 7)),
+              status: const Value('scheduled'),
+            ),
+          );
+
+      // Verify Scheduled State
+      var repair = await (database.select(
+        database.repairs,
+      )..where((t) => t.id.equals(repairId))).getSingle();
+      var scheduled = await (database.select(
+        database.scheduledPayments,
+      )..where((t) => t.id.equals(scheduledPaymentId))).getSingle();
+
+      expect(repair.remainingAmount, 1000.0);
+      expect(repair.paidAmount, 0.0);
+      expect(scheduled.amount, 500.0);
+      expect(scheduled.status, 'scheduled');
+
+      // 4. Confirm scheduled payment
+      final debtsDataSource = DebtsLocalDataSourceImpl(database);
+      await debtsDataSource.confirmScheduledPayment(scheduledPaymentId);
+
+      // Verify Confirmed State
+      repair = await (database.select(
+        database.repairs,
+      )..where((t) => t.id.equals(repairId))).getSingle();
+      scheduled = await (database.select(
+        database.scheduledPayments,
+      )..where((t) => t.id.equals(scheduledPaymentId))).getSingle();
+      final payments = await (database.select(
+        database.payments,
+      )..where((t) => t.customerId.equals(customerId))).get();
+
+      expect(repair.remainingAmount, 500.0);
+      expect(repair.paidAmount, 500.0);
+      expect(scheduled.status, 'paid');
+      expect(payments.length, 1);
+      expect(payments.first.amount, 500.0);
+
+      // 5. Delete payment
+      await debtsDataSource.deletePayment(payments.first.id);
+
+      // Verify Delete Payment State
+      repair = await (database.select(
+        database.repairs,
+      )..where((t) => t.id.equals(repairId))).getSingle();
+      expect(repair.remainingAmount, 1000.0);
+      expect(repair.paidAmount, 0.0);
+
+      // 6. Delete customer
+      await (database.delete(
+        database.customers,
+      )..where((t) => t.id.equals(customerId))).go();
+
+      // Verify Customer Deletion (Cascades)
+      final customerCheck = await (database.select(
+        database.customers,
+      )..where((t) => t.id.equals(customerId))).getSingleOrNull();
+      final repairCheck = await (database.select(
+        database.repairs,
+      )..where((t) => t.customerId.equals(customerId))).get();
+      final paymentsCheck = await (database.select(
+        database.payments,
+      )..where((t) => t.customerId.equals(customerId))).get();
+      final scheduledCheck = await (database.select(
+        database.scheduledPayments,
+      )..where((t) => t.customerId.equals(customerId))).get();
+
+      expect(customerCheck, null);
+      expect(repairCheck, isEmpty);
+      expect(paymentsCheck, isEmpty);
+      expect(scheduledCheck, isEmpty);
     },
   );
 }

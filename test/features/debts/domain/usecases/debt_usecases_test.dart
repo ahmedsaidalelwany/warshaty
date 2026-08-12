@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:warshaty/core/error/failures.dart';
 import 'package:warshaty/features/debts/domain/entities/debt_entity.dart';
+import 'package:warshaty/features/debts/domain/entities/scheduled_payment_entity.dart';
 import 'package:warshaty/features/debts/domain/repositories/debt_repository.dart';
 import 'package:warshaty/features/debts/domain/usecases/debt_usecases.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
@@ -47,6 +48,41 @@ class FakeDebtRepository implements DebtRepository {
     int customerId,
   ) async {
     return const Right([]);
+  }
+
+  @override
+  Stream<Either<Failure, List<ScheduledPaymentEntity>>>
+  watchScheduledPayments() {
+    return Stream.value(const Right([]));
+  }
+
+  @override
+  Future<Either<Failure, List<ScheduledPaymentEntity>>>
+  getScheduledPaymentsByCustomer(int customerId) async {
+    return const Right([]);
+  }
+
+  @override
+  Future<Either<Failure, void>> schedulePayment(
+    int customerId,
+    int? repairId,
+    double amount,
+    DateTime dueDate,
+    String? notes,
+  ) async {
+    return const Right(null);
+  }
+
+  @override
+  Future<Either<Failure, void>> confirmScheduledPayment(
+    int scheduledPaymentId,
+  ) async {
+    return const Right(null);
+  }
+
+  @override
+  Future<Either<Failure, void>> deletePayment(int paymentId) async {
+    return const Right(null);
   }
 }
 

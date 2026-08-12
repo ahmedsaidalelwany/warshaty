@@ -10,7 +10,6 @@ import 'package:warshaty/core/widgets/app_card.dart';
 import 'package:warshaty/core/widgets/snackbar_helper.dart';
 import 'package:warshaty/features/customers/presentation/cubit/customer_details_cubit.dart';
 import 'package:warshaty/features/customers/presentation/cubit/customer_details_state.dart';
-import 'package:warshaty/features/customers/presentation/cubit/customers_cubit.dart';
 import 'package:warshaty/features/customers/presentation/widgets/add_customer_dialog.dart';
 import 'package:warshaty/features/debts/presentation/cubit/debts_cubit.dart';
 import 'package:warshaty/features/debts/presentation/widgets/record_payment_dialog.dart';
@@ -55,10 +54,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
           final customerRepairs = profile.repairs;
           final customerPayments = profile.payments;
 
-          final totalDebtRemaining = customerRepairs.fold<double>(
-            0,
-            (sum, r) => sum + r.remainingAmount,
-          );
+          final totalDebtRemaining = profile.totalRemainingDebt;
 
           return Scaffold(
             appBar: AppBar(
@@ -68,55 +64,6 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                   icon: Icon(Icons.edit_outlined, size: 22.sp),
                   onPressed: () =>
                       showAddCustomerDialog(context, existing: customer),
-                ),
-                IconButton(
-                  icon: Icon(Icons.delete_outline, size: 22.sp),
-                  onPressed: () {
-                    showDialog<void>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: Text(
-                          l10n.delete,
-                          style: TextStyle(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        content: Text(
-                          l10n.deleteConfirm,
-                          style: TextStyle(fontSize: 14.sp),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            child: Text(
-                              l10n.cancel,
-                              style: TextStyle(fontSize: 14.sp),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () async {
-                              final customersCubit = context
-                                  .read<CustomersCubit>();
-                              await customersCubit.delete(widget.customerId);
-                              if (ctx.mounted) {
-                                Navigator.pop(ctx);
-                                context.pop();
-                                SnackbarHelper.showSuccess(
-                                  context,
-                                  l10n.success,
-                                );
-                              }
-                            },
-                            child: Text(
-                              l10n.delete,
-                              style: TextStyle(fontSize: 14.sp),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
                 ),
               ],
             ),
@@ -342,7 +289,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                               ),
                               SizedBox(height: 4.h),
                               Text(
-                                '${profile.totalSpend.toStringAsFixed(0)} ${l10n.currency}',
+                                '${profile.totalPaid.toStringAsFixed(0)} ${l10n.currency}',
                                 style: TextStyle(
                                   fontSize: 18.sp,
                                   fontWeight: FontWeight.bold,
@@ -477,6 +424,104 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                                 ).textTheme.bodySmall?.color,
                               ),
                             ),
+                          ),
+                        );
+                      }),
+
+                    SizedBox(height: 24.h),
+
+                    // Scheduled Payments History
+                    Text(
+                      l10n.scheduledPaymentsWithCount(
+                        profile.scheduledPayments.length,
+                      ),
+                      style: TextStyle(
+                        fontSize: isTablet ? 20.sp : 16.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+
+                    if (profile.scheduledPayments.isEmpty)
+                      AppCard(
+                        child: Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(16.w),
+                            child: Text(
+                              l10n.noScheduledPayments,
+                              style: TextStyle(
+                                color: Theme.of(context).disabledColor,
+                                fontSize: 13.sp,
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      ...profile.scheduledPayments.map((p) {
+                        final isOverdue =
+                            p.dueDate.isBefore(DateTime.now()) &&
+                            p.status.name != 'paid';
+                        return AppCard(
+                          child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              '${p.amount.toStringAsFixed(0)} ${l10n.currency}',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15.sp,
+                                color: isOverdue
+                                    ? Theme.of(context).colorScheme.error
+                                    : null,
+                              ),
+                            ),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (p.notes != null)
+                                  Text(
+                                    p.notes!,
+                                    style: TextStyle(fontSize: 13.sp),
+                                  ),
+                                Text(
+                                  'Due: ${dateTimeService.formatDate(p.dueDate)}',
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: isOverdue
+                                        ? Theme.of(context).colorScheme.error
+                                        : null,
+                                    fontWeight: isOverdue
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            trailing: p.status.name == 'paid'
+                                ? Icon(
+                                    Icons.check_circle,
+                                    color: Colors.green,
+                                    size: 24.sp,
+                                  )
+                                : ElevatedButton(
+                                    onPressed: () {
+                                      final debtsCubit = sl<DebtsCubit>();
+                                      debtsCubit
+                                          .confirmScheduledPayment(p.id)
+                                          .then((_) {
+                                            if (context.mounted) {
+                                              SnackbarHelper.showSuccess(
+                                                context,
+                                                l10n.paymentConfirmed,
+                                              );
+                                              context
+                                                  .read<CustomerDetailsCubit>()
+                                                  .loadProfile();
+                                            }
+                                          });
+                                    },
+                                    child: Text(l10n.confirm),
+                                  ),
                           ),
                         );
                       }),

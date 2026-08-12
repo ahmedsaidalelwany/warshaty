@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:warshaty/core/error/failures.dart';
 import 'package:warshaty/core/usecases/usecase.dart';
 import 'package:warshaty/features/debts/domain/entities/debt_entity.dart';
+import 'package:warshaty/features/debts/domain/entities/scheduled_payment_entity.dart';
 import 'package:warshaty/features/debts/domain/usecases/debt_usecases.dart';
 import 'package:warshaty/features/debts/presentation/cubit/debts_cubit.dart';
 import 'package:warshaty/features/debts/presentation/cubit/debts_state.dart';
@@ -33,11 +34,53 @@ class FakeRecordGeneralPayment implements RecordGeneralPayment {
   }
 }
 
+class FakeGetScheduledPayments implements GetScheduledPayments {
+  final StreamController<Either<Failure, List<ScheduledPaymentEntity>>>
+  controller = StreamController.broadcast();
+  @override
+  Stream<Either<Failure, List<ScheduledPaymentEntity>>> call(NoParams params) =>
+      controller.stream;
+  @override
+  get repository => throw UnimplementedError();
+}
+
+class FakeDeletePayment implements DeletePayment {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  @override
+  Future<Either<Failure, void>> call(int params) async => const Right(null);
+  @override
+  get repository => throw UnimplementedError();
+}
+
+class FakeSchedulePayment implements SchedulePayment {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  @override
+  Future<Either<Failure, void>> call(SchedulePaymentParams params) async =>
+      const Right(null);
+  @override
+  get repository => throw UnimplementedError();
+}
+
+class FakeConfirmScheduledPayment implements ConfirmScheduledPayment {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  @override
+  Future<Either<Failure, void>> call(int params) async => const Right(null);
+  @override
+  get repository => throw UnimplementedError();
+}
+
 void main() {
   group('DebtsCubit', () {
     late FakeGetCustomerDebts getCustomerDebts;
     late FakeGetPaymentsHistory getPaymentsHistory;
     late FakeRecordGeneralPayment recordGeneralPayment;
+    late FakeGetScheduledPayments getScheduledPayments;
+    late FakeDeletePayment deletePayment;
+    late FakeSchedulePayment schedulePayment;
+    late FakeConfirmScheduledPayment confirmScheduledPayment;
     late DebtsCubit cubit;
 
     setUp(() {
@@ -48,10 +91,19 @@ void main() {
       // Ensure we start streams with empty data immediately to trigger Rx.combineLatest2 initially if needed.
       // But we will manually trigger them in tests.
 
+      getScheduledPayments = FakeGetScheduledPayments();
+      deletePayment = FakeDeletePayment();
+      schedulePayment = FakeSchedulePayment();
+      confirmScheduledPayment = FakeConfirmScheduledPayment();
+
       cubit = DebtsCubit(
         getCustomerDebts: getCustomerDebts,
         getPaymentsHistory: getPaymentsHistory,
         recordGeneralPayment: recordGeneralPayment,
+        getScheduledPayments: getScheduledPayments,
+        deletePayment: deletePayment,
+        schedulePayment: schedulePayment,
+        confirmScheduledPayment: confirmScheduledPayment,
       );
     });
 
@@ -59,6 +111,7 @@ void main() {
       cubit.close();
       getCustomerDebts.controller.close();
       getPaymentsHistory.controller.close();
+      getScheduledPayments.controller.close();
     });
 
     test('initial state is DebtsInitial', () {
@@ -94,6 +147,7 @@ void main() {
 
         getCustomerDebts.controller.add(Right(debts));
         getPaymentsHistory.controller.add(Right(payments));
+        getScheduledPayments.controller.add(const Right([]));
 
         await Future<void>.delayed(const Duration(milliseconds: 50));
 
@@ -103,6 +157,7 @@ void main() {
         final loaded = states.last as DebtsLoaded;
         expect(loaded.customerDebts, debts);
         expect(loaded.paymentHistory, payments);
+        expect(loaded.scheduledPayments, <ScheduledPaymentEntity>[]);
 
         await subscription.cancel();
       },
@@ -116,6 +171,7 @@ void main() {
 
       getCustomerDebts.controller.add(const Left(DatabaseFailure('Error 1')));
       getPaymentsHistory.controller.add(const Right([]));
+      getScheduledPayments.controller.add(const Right([]));
 
       await Future<void>.delayed(const Duration(milliseconds: 50));
 

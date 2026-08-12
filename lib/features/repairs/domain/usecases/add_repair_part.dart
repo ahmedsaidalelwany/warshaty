@@ -55,8 +55,6 @@ class AddRepairPart implements UseCase<void, AddRepairPartParams> {
                 barcode: oldItem!.barcode,
                 notes: oldItem!.notes,
               ),
-              'Low Stock Alert',
-              '${oldItem!.name} is running low on stock ($newQty remaining).',
             );
           } catch (_) {}
         }

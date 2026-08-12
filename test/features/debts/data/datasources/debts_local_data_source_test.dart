@@ -6,7 +6,7 @@ import 'package:warshaty/features/debts/data/datasources/debts_local_data_source
 
 void main() {
   late AppDatabase db;
-  late DebtsLocalDataSourceImpl dataSource;
+  late DebtsLocalDataSource dataSource;
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());

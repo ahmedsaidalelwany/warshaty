@@ -48,8 +48,6 @@ class UpdateInventoryItem implements UseCase<bool, UpdateInventoryItemParams> {
                 barcode: params.params.barcode,
                 notes: params.params.notes,
               ),
-              'Low Stock Alert',
-              '${params.params.name} is running low on stock ($newQuantity remaining).',
             );
           } catch (_) {}
         }

@@ -49,8 +49,6 @@ class CreateRepairWithDetails
           try {
             await _notificationPort.scheduleDebtReminder(
               repair,
-              'Debt Reminder',
-              'Unpaid balance of ${repair.remainingAmount} for ${repair.customer.name}',
               repair.dueDate!,
             );
           } catch (_) {}
@@ -80,8 +78,6 @@ class CreateRepairWithDetails
                     barcode: oldItem.barcode,
                     notes: oldItem.notes,
                   ),
-                  'Low Stock Alert',
-                  '${oldItem.name} is running low on stock ($newQty remaining).',
                 );
               } catch (_) {}
             }

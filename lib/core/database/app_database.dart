@@ -10,6 +10,7 @@ import 'package:warshaty/core/database/tables/inventory.dart';
 import 'package:warshaty/core/database/tables/payments.dart';
 import 'package:warshaty/core/database/tables/repair_parts.dart';
 import 'package:warshaty/core/database/tables/repairs.dart';
+import 'package:warshaty/core/database/tables/scheduled_payments.dart';
 import 'package:warshaty/core/database/tables/settings_table.dart';
 
 part 'app_database.g.dart';
@@ -23,6 +24,7 @@ part 'app_database.g.dart';
     Payments,
     SettingsTable,
     AppNotifications,
+    ScheduledPayments,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -30,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration {
@@ -73,11 +75,26 @@ class AppDatabase extends _$AppDatabase {
             "UPDATE repairs SET operation_type = 'maintenance' WHERE operation_type IS NULL;",
           );
         }
+        if (from < 7) {
+          await m.createTable(scheduledPayments);
+        }
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON');
       },
     );
+  }
+
+  Future<void> deleteAllWorkshopData() {
+    return transaction(() async {
+      await delete(appNotifications).go();
+      await delete(scheduledPayments).go();
+      await delete(payments).go();
+      await delete(repairParts).go();
+      await delete(repairs).go();
+      await delete(inventory).go();
+      await delete(customers).go();
+    });
   }
 }
 

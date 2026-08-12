@@ -6,6 +6,7 @@ import 'package:warshaty/core/l10n/l10n_extension.dart';
 import 'package:warshaty/core/utils/responsive.dart';
 import 'package:warshaty/core/widgets/app_card.dart';
 import 'package:warshaty/core/widgets/app_text_field.dart';
+import 'package:warshaty/core/widgets/snackbar_helper.dart';
 import 'package:warshaty/features/customers/domain/entities/customer_entity.dart';
 import 'package:warshaty/features/customers/presentation/cubit/customers_cubit.dart';
 import 'package:warshaty/features/customers/presentation/cubit/customers_state.dart';
@@ -62,54 +63,71 @@ class _CustomersScreenState extends State<CustomersScreen> {
               ),
               SizedBox(height: 16.h),
               Expanded(
-                child: BlocBuilder<CustomersCubit, CustomersState>(
-                  builder: (context, state) {
-                    if (state is CustomersLoading) {
-                      return const Center(child: CircularProgressIndicator());
-                    } else if (state is CustomersError) {
-                      return Center(
-                        child: Text(
-                          context.l10n.errorMessage(state.message),
-                          style: TextStyle(fontSize: 14.sp),
-                        ),
+                child: BlocListener<CustomersCubit, CustomersState>(
+                  listener: (context, state) {
+                    if (state is CustomerOperationSuccess) {
+                      SnackbarHelper.showSuccess(
+                        context,
+                        context.l10n.customerDeletedSuccess,
                       );
-                    } else if (state is CustomersLoaded) {
-                      final customers = state.customers;
-                      if (customers.isEmpty) {
+                    } else if (state is CustomersError) {
+                      SnackbarHelper.showError(
+                        context,
+                        context.l10n.errorMessage(state.message),
+                      );
+                    }
+                  },
+                  child: BlocBuilder<CustomersCubit, CustomersState>(
+                    buildWhen: (previous, current) =>
+                        current is! CustomerOperationSuccess,
+                    builder: (context, state) {
+                      if (state is CustomersLoading) {
+                        return const Center(child: CircularProgressIndicator());
+                      } else if (state is CustomersError) {
                         return Center(
                           child: Text(
-                            l10n.noCustomers,
-                            style: TextStyle(
-                              color: Theme.of(context).disabledColor,
-                              fontSize: 14.sp,
-                            ),
+                            context.l10n.errorMessage(state.message),
+                            style: TextStyle(fontSize: 14.sp),
                           ),
                         );
-                      }
-
-                      if (isTablet) {
-                        return GridView.builder(
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                childAspectRatio: 2.8,
-                                crossAxisSpacing: 12.w,
-                                mainAxisSpacing: 12.h,
+                      } else if (state is CustomersLoaded) {
+                        final customers = state.customers;
+                        if (customers.isEmpty) {
+                          return Center(
+                            child: Text(
+                              l10n.noCustomers,
+                              style: TextStyle(
+                                color: Theme.of(context).disabledColor,
+                                fontSize: 14.sp,
                               ),
+                            ),
+                          );
+                        }
+
+                        if (isTablet) {
+                          return GridView.builder(
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  childAspectRatio: 2.8,
+                                  crossAxisSpacing: 12.w,
+                                  mainAxisSpacing: 12.h,
+                                ),
+                            itemCount: customers.length,
+                            itemBuilder: (context, index) =>
+                                _buildCustomerItem(context, customers[index]),
+                          );
+                        }
+
+                        return ListView.builder(
                           itemCount: customers.length,
                           itemBuilder: (context, index) =>
                               _buildCustomerItem(context, customers[index]),
                         );
                       }
-
-                      return ListView.builder(
-                        itemCount: customers.length,
-                        itemBuilder: (context, index) =>
-                            _buildCustomerItem(context, customers[index]),
-                      );
-                    }
-                    return const SizedBox.shrink();
-                  },
+                      return const SizedBox.shrink();
+                    },
+                  ),
                 ),
               ),
             ],
@@ -145,11 +163,84 @@ class _CustomersScreenState extends State<CustomersScreen> {
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp),
         ),
         subtitle: Text(customer.phone, style: TextStyle(fontSize: 13.sp)),
-        trailing: Icon(
-          Icons.chevron_right_rounded,
-          color: Theme.of(context).disabledColor,
-          size: 20.sp,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              key: Key('delete_customer_icon_${customer.id}'),
+              icon: Icon(
+                Icons.delete_outline_rounded,
+                color: Theme.of(context).colorScheme.error,
+                size: 22.sp,
+              ),
+              tooltip: l10n.deleteCustomer,
+              onPressed: () => _showDeleteConfirmationDialog(context, customer),
+            ),
+            SizedBox(width: 4.w),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: Theme.of(context).disabledColor,
+              size: 20.sp,
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  void _showDeleteConfirmationDialog(
+    BuildContext context,
+    CustomerEntity customer,
+  ) {
+    final l10n = context.l10n;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          l10n.deleteCustomerTitle,
+          style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.deleteCustomerConfirm(customer.name),
+              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
+            ),
+            SizedBox(height: 12.h),
+            Text(
+              l10n.deleteCustomerWarning,
+              style: TextStyle(
+                fontSize: 13.sp,
+                color: Theme.of(context).colorScheme.error,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.cancel, style: TextStyle(fontSize: 14.sp)),
+          ),
+          ElevatedButton(
+            key: const Key('confirm_delete_customer_button'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: () async {
+              Navigator.pop(dialogContext);
+              final cubit = context.read<CustomersCubit>();
+              await cubit.delete(customer.id);
+            },
+            child: Text(
+              l10n.delete,
+              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -3568,6 +3568,556 @@ class AppNotificationsCompanion extends UpdateCompanion<AppNotification> {
   }
 }
 
+class $ScheduledPaymentsTable extends ScheduledPayments
+    with TableInfo<$ScheduledPaymentsTable, ScheduledPayment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ScheduledPaymentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<int> customerId = GeneratedColumn<int>(
+    'customer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES customers (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _repairIdMeta = const VerificationMeta(
+    'repairId',
+  );
+  @override
+  late final GeneratedColumn<int> repairId = GeneratedColumn<int>(
+    'repair_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES repairs (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dueDateMeta = const VerificationMeta(
+    'dueDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dueDate = GeneratedColumn<DateTime>(
+    'due_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('scheduled'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _paidAtMeta = const VerificationMeta('paidAt');
+  @override
+  late final GeneratedColumn<DateTime> paidAt = GeneratedColumn<DateTime>(
+    'paid_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    customerId,
+    repairId,
+    amount,
+    dueDate,
+    status,
+    createdAt,
+    paidAt,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'scheduled_payments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ScheduledPayment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_customerIdMeta);
+    }
+    if (data.containsKey('repair_id')) {
+      context.handle(
+        _repairIdMeta,
+        repairId.isAcceptableOrUnknown(data['repair_id']!, _repairIdMeta),
+      );
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('due_date')) {
+      context.handle(
+        _dueDateMeta,
+        dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dueDateMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('paid_at')) {
+      context.handle(
+        _paidAtMeta,
+        paidAt.isAcceptableOrUnknown(data['paid_at']!, _paidAtMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ScheduledPayment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScheduledPayment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}customer_id'],
+      )!,
+      repairId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}repair_id'],
+      ),
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      )!,
+      dueDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}due_date'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      paidAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}paid_at'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $ScheduledPaymentsTable createAlias(String alias) {
+    return $ScheduledPaymentsTable(attachedDatabase, alias);
+  }
+}
+
+class ScheduledPayment extends DataClass
+    implements Insertable<ScheduledPayment> {
+  final int id;
+  final int customerId;
+  final int? repairId;
+  final double amount;
+  final DateTime dueDate;
+  final String status;
+  final DateTime createdAt;
+  final DateTime? paidAt;
+  final String? notes;
+  const ScheduledPayment({
+    required this.id,
+    required this.customerId,
+    this.repairId,
+    required this.amount,
+    required this.dueDate,
+    required this.status,
+    required this.createdAt,
+    this.paidAt,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['customer_id'] = Variable<int>(customerId);
+    if (!nullToAbsent || repairId != null) {
+      map['repair_id'] = Variable<int>(repairId);
+    }
+    map['amount'] = Variable<double>(amount);
+    map['due_date'] = Variable<DateTime>(dueDate);
+    map['status'] = Variable<String>(status);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || paidAt != null) {
+      map['paid_at'] = Variable<DateTime>(paidAt);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  ScheduledPaymentsCompanion toCompanion(bool nullToAbsent) {
+    return ScheduledPaymentsCompanion(
+      id: Value(id),
+      customerId: Value(customerId),
+      repairId: repairId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repairId),
+      amount: Value(amount),
+      dueDate: Value(dueDate),
+      status: Value(status),
+      createdAt: Value(createdAt),
+      paidAt: paidAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paidAt),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory ScheduledPayment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScheduledPayment(
+      id: serializer.fromJson<int>(json['id']),
+      customerId: serializer.fromJson<int>(json['customerId']),
+      repairId: serializer.fromJson<int?>(json['repairId']),
+      amount: serializer.fromJson<double>(json['amount']),
+      dueDate: serializer.fromJson<DateTime>(json['dueDate']),
+      status: serializer.fromJson<String>(json['status']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      paidAt: serializer.fromJson<DateTime?>(json['paidAt']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'customerId': serializer.toJson<int>(customerId),
+      'repairId': serializer.toJson<int?>(repairId),
+      'amount': serializer.toJson<double>(amount),
+      'dueDate': serializer.toJson<DateTime>(dueDate),
+      'status': serializer.toJson<String>(status),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'paidAt': serializer.toJson<DateTime?>(paidAt),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  ScheduledPayment copyWith({
+    int? id,
+    int? customerId,
+    Value<int?> repairId = const Value.absent(),
+    double? amount,
+    DateTime? dueDate,
+    String? status,
+    DateTime? createdAt,
+    Value<DateTime?> paidAt = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+  }) => ScheduledPayment(
+    id: id ?? this.id,
+    customerId: customerId ?? this.customerId,
+    repairId: repairId.present ? repairId.value : this.repairId,
+    amount: amount ?? this.amount,
+    dueDate: dueDate ?? this.dueDate,
+    status: status ?? this.status,
+    createdAt: createdAt ?? this.createdAt,
+    paidAt: paidAt.present ? paidAt.value : this.paidAt,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  ScheduledPayment copyWithCompanion(ScheduledPaymentsCompanion data) {
+    return ScheduledPayment(
+      id: data.id.present ? data.id.value : this.id,
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      repairId: data.repairId.present ? data.repairId.value : this.repairId,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      status: data.status.present ? data.status.value : this.status,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      paidAt: data.paidAt.present ? data.paidAt.value : this.paidAt,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduledPayment(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('repairId: $repairId, ')
+          ..write('amount: $amount, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('paidAt: $paidAt, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    customerId,
+    repairId,
+    amount,
+    dueDate,
+    status,
+    createdAt,
+    paidAt,
+    notes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScheduledPayment &&
+          other.id == this.id &&
+          other.customerId == this.customerId &&
+          other.repairId == this.repairId &&
+          other.amount == this.amount &&
+          other.dueDate == this.dueDate &&
+          other.status == this.status &&
+          other.createdAt == this.createdAt &&
+          other.paidAt == this.paidAt &&
+          other.notes == this.notes);
+}
+
+class ScheduledPaymentsCompanion extends UpdateCompanion<ScheduledPayment> {
+  final Value<int> id;
+  final Value<int> customerId;
+  final Value<int?> repairId;
+  final Value<double> amount;
+  final Value<DateTime> dueDate;
+  final Value<String> status;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> paidAt;
+  final Value<String?> notes;
+  const ScheduledPaymentsCompanion({
+    this.id = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.repairId = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.paidAt = const Value.absent(),
+    this.notes = const Value.absent(),
+  });
+  ScheduledPaymentsCompanion.insert({
+    this.id = const Value.absent(),
+    required int customerId,
+    this.repairId = const Value.absent(),
+    required double amount,
+    required DateTime dueDate,
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.paidAt = const Value.absent(),
+    this.notes = const Value.absent(),
+  }) : customerId = Value(customerId),
+       amount = Value(amount),
+       dueDate = Value(dueDate);
+  static Insertable<ScheduledPayment> custom({
+    Expression<int>? id,
+    Expression<int>? customerId,
+    Expression<int>? repairId,
+    Expression<double>? amount,
+    Expression<DateTime>? dueDate,
+    Expression<String>? status,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? paidAt,
+    Expression<String>? notes,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (customerId != null) 'customer_id': customerId,
+      if (repairId != null) 'repair_id': repairId,
+      if (amount != null) 'amount': amount,
+      if (dueDate != null) 'due_date': dueDate,
+      if (status != null) 'status': status,
+      if (createdAt != null) 'created_at': createdAt,
+      if (paidAt != null) 'paid_at': paidAt,
+      if (notes != null) 'notes': notes,
+    });
+  }
+
+  ScheduledPaymentsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? customerId,
+    Value<int?>? repairId,
+    Value<double>? amount,
+    Value<DateTime>? dueDate,
+    Value<String>? status,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? paidAt,
+    Value<String?>? notes,
+  }) {
+    return ScheduledPaymentsCompanion(
+      id: id ?? this.id,
+      customerId: customerId ?? this.customerId,
+      repairId: repairId ?? this.repairId,
+      amount: amount ?? this.amount,
+      dueDate: dueDate ?? this.dueDate,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      paidAt: paidAt ?? this.paidAt,
+      notes: notes ?? this.notes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (customerId.present) {
+      map['customer_id'] = Variable<int>(customerId.value);
+    }
+    if (repairId.present) {
+      map['repair_id'] = Variable<int>(repairId.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (dueDate.present) {
+      map['due_date'] = Variable<DateTime>(dueDate.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (paidAt.present) {
+      map['paid_at'] = Variable<DateTime>(paidAt.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduledPaymentsCompanion(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('repairId: $repairId, ')
+          ..write('amount: $amount, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('paidAt: $paidAt, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3580,6 +4130,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AppNotificationsTable appNotifications = $AppNotificationsTable(
     this,
   );
+  late final $ScheduledPaymentsTable scheduledPayments =
+      $ScheduledPaymentsTable(this);
   late final Index idxRepairsCustomer = Index(
     'idx_repairs_customer',
     'CREATE INDEX idx_repairs_customer ON repairs (customer_id)',
@@ -3604,6 +4156,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_payments_date',
     'CREATE INDEX idx_payments_date ON payments (payment_date)',
   );
+  late final Index idxScheduledPaymentsCustomer = Index(
+    'idx_scheduled_payments_customer',
+    'CREATE INDEX idx_scheduled_payments_customer ON scheduled_payments (customer_id)',
+  );
+  late final Index idxScheduledPaymentsStatus = Index(
+    'idx_scheduled_payments_status',
+    'CREATE INDEX idx_scheduled_payments_status ON scheduled_payments (status)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3616,12 +4176,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     payments,
     settingsTable,
     appNotifications,
+    scheduledPayments,
     idxRepairsCustomer,
     idxRepairsStatusCreated,
     idxRepairPartsRepair,
     idxRepairPartsPart,
     idxPaymentsCustomer,
     idxPaymentsDate,
+    idxScheduledPaymentsCustomer,
+    idxScheduledPaymentsStatus,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -3645,6 +4208,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('payments', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'customers',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('scheduled_payments', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'repairs',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('scheduled_payments', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -3705,6 +4282,27 @@ final class $$CustomersTableReferences
     ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_paymentsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ScheduledPaymentsTable, List<ScheduledPayment>>
+  _scheduledPaymentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.scheduledPayments,
+        aliasName: 'customers__id__scheduled_payments__customer_id',
+      );
+
+  $$ScheduledPaymentsTableProcessedTableManager get scheduledPaymentsRefs {
+    final manager = $$ScheduledPaymentsTableTableManager(
+      $_db,
+      $_db.scheduledPayments,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _scheduledPaymentsRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -3791,6 +4389,31 @@ class $$CustomersTableFilterComposer
           }) => $$PaymentsTableFilterComposer(
             $db: $db,
             $table: $db.payments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> scheduledPaymentsRefs(
+    Expression<bool> Function($$ScheduledPaymentsTableFilterComposer f) f,
+  ) {
+    final $$ScheduledPaymentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.scheduledPayments,
+      getReferencedColumn: (t) => t.customerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScheduledPaymentsTableFilterComposer(
+            $db: $db,
+            $table: $db.scheduledPayments,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3917,6 +4540,32 @@ class $$CustomersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> scheduledPaymentsRefs<T extends Object>(
+    Expression<T> Function($$ScheduledPaymentsTableAnnotationComposer a) f,
+  ) {
+    final $$ScheduledPaymentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.scheduledPayments,
+          getReferencedColumn: (t) => t.customerId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScheduledPaymentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.scheduledPayments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$CustomersTableTableManager
@@ -3932,7 +4581,11 @@ class $$CustomersTableTableManager
           $$CustomersTableUpdateCompanionBuilder,
           (Customer, $$CustomersTableReferences),
           Customer,
-          PrefetchHooks Function({bool repairsRefs, bool paymentsRefs})
+          PrefetchHooks Function({
+            bool repairsRefs,
+            bool paymentsRefs,
+            bool scheduledPaymentsRefs,
+          })
         > {
   $$CustomersTableTableManager(_$AppDatabase db, $CustomersTable table)
     : super(
@@ -3985,54 +4638,89 @@ class $$CustomersTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({repairsRefs = false, paymentsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (repairsRefs) db.repairs,
-                if (paymentsRefs) db.payments,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (repairsRefs)
-                    await $_getPrefetchedData<
-                      Customer,
-                      $CustomersTable,
-                      Repair
-                    >(
-                      currentTable: table,
-                      referencedTable: $$CustomersTableReferences
-                          ._repairsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$CustomersTableReferences(db, table, p0).repairsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.customerId == item.id),
-                      typedResults: items,
-                    ),
-                  if (paymentsRefs)
-                    await $_getPrefetchedData<
-                      Customer,
-                      $CustomersTable,
-                      Payment
-                    >(
-                      currentTable: table,
-                      referencedTable: $$CustomersTableReferences
-                          ._paymentsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$CustomersTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).paymentsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.customerId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                repairsRefs = false,
+                paymentsRefs = false,
+                scheduledPaymentsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (repairsRefs) db.repairs,
+                    if (paymentsRefs) db.payments,
+                    if (scheduledPaymentsRefs) db.scheduledPayments,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (repairsRefs)
+                        await $_getPrefetchedData<
+                          Customer,
+                          $CustomersTable,
+                          Repair
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._repairsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).repairsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.customerId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (paymentsRefs)
+                        await $_getPrefetchedData<
+                          Customer,
+                          $CustomersTable,
+                          Payment
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._paymentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).paymentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.customerId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (scheduledPaymentsRefs)
+                        await $_getPrefetchedData<
+                          Customer,
+                          $CustomersTable,
+                          ScheduledPayment
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._scheduledPaymentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).scheduledPaymentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.customerId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -4049,7 +4737,11 @@ typedef $$CustomersTableProcessedTableManager =
       $$CustomersTableUpdateCompanionBuilder,
       (Customer, $$CustomersTableReferences),
       Customer,
-      PrefetchHooks Function({bool repairsRefs, bool paymentsRefs})
+      PrefetchHooks Function({
+        bool repairsRefs,
+        bool paymentsRefs,
+        bool scheduledPaymentsRefs,
+      })
     >;
 typedef $$InventoryTableCreateCompanionBuilder =
     InventoryCompanion Function({
@@ -4431,6 +5123,27 @@ final class $$RepairsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ScheduledPaymentsTable, List<ScheduledPayment>>
+  _scheduledPaymentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.scheduledPayments,
+        aliasName: 'repairs__id__scheduled_payments__repair_id',
+      );
+
+  $$ScheduledPaymentsTableProcessedTableManager get scheduledPaymentsRefs {
+    final manager = $$ScheduledPaymentsTableTableManager(
+      $_db,
+      $_db.scheduledPayments,
+    ).filter((f) => f.repairId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _scheduledPaymentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$RepairsTableFilterComposer
@@ -4571,6 +5284,31 @@ class $$RepairsTableFilterComposer
           }) => $$RepairPartsTableFilterComposer(
             $db: $db,
             $table: $db.repairParts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> scheduledPaymentsRefs(
+    Expression<bool> Function($$ScheduledPaymentsTableFilterComposer f) f,
+  ) {
+    final $$ScheduledPaymentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.scheduledPayments,
+      getReferencedColumn: (t) => t.repairId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScheduledPaymentsTableFilterComposer(
+            $db: $db,
+            $table: $db.scheduledPayments,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4824,6 +5562,32 @@ class $$RepairsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> scheduledPaymentsRefs<T extends Object>(
+    Expression<T> Function($$ScheduledPaymentsTableAnnotationComposer a) f,
+  ) {
+    final $$ScheduledPaymentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.scheduledPayments,
+          getReferencedColumn: (t) => t.repairId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScheduledPaymentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.scheduledPayments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$RepairsTableTableManager
@@ -4839,7 +5603,11 @@ class $$RepairsTableTableManager
           $$RepairsTableUpdateCompanionBuilder,
           (Repair, $$RepairsTableReferences),
           Repair,
-          PrefetchHooks Function({bool customerId, bool repairPartsRefs})
+          PrefetchHooks Function({
+            bool customerId,
+            bool repairPartsRefs,
+            bool scheduledPaymentsRefs,
+          })
         > {
   $$RepairsTableTableManager(_$AppDatabase db, $RepairsTable table)
     : super(
@@ -4945,11 +5713,16 @@ class $$RepairsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({customerId = false, repairPartsRefs = false}) {
+              ({
+                customerId = false,
+                repairPartsRefs = false,
+                scheduledPaymentsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (repairPartsRefs) db.repairParts,
+                    if (scheduledPaymentsRefs) db.scheduledPayments,
                   ],
                   addJoins:
                       <
@@ -5006,6 +5779,27 @@ class $$RepairsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (scheduledPaymentsRefs)
+                        await $_getPrefetchedData<
+                          Repair,
+                          $RepairsTable,
+                          ScheduledPayment
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RepairsTableReferences
+                              ._scheduledPaymentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RepairsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).scheduledPaymentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.repairId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -5026,7 +5820,11 @@ typedef $$RepairsTableProcessedTableManager =
       $$RepairsTableUpdateCompanionBuilder,
       (Repair, $$RepairsTableReferences),
       Repair,
-      PrefetchHooks Function({bool customerId, bool repairPartsRefs})
+      PrefetchHooks Function({
+        bool customerId,
+        bool repairPartsRefs,
+        bool scheduledPaymentsRefs,
+      })
     >;
 typedef $$RepairPartsTableCreateCompanionBuilder =
     RepairPartsCompanion Function({
@@ -6093,6 +6891,497 @@ typedef $$AppNotificationsTableProcessedTableManager =
       AppNotification,
       PrefetchHooks Function()
     >;
+typedef $$ScheduledPaymentsTableCreateCompanionBuilder =
+    ScheduledPaymentsCompanion Function({
+      Value<int> id,
+      required int customerId,
+      Value<int?> repairId,
+      required double amount,
+      required DateTime dueDate,
+      Value<String> status,
+      Value<DateTime> createdAt,
+      Value<DateTime?> paidAt,
+      Value<String?> notes,
+    });
+typedef $$ScheduledPaymentsTableUpdateCompanionBuilder =
+    ScheduledPaymentsCompanion Function({
+      Value<int> id,
+      Value<int> customerId,
+      Value<int?> repairId,
+      Value<double> amount,
+      Value<DateTime> dueDate,
+      Value<String> status,
+      Value<DateTime> createdAt,
+      Value<DateTime?> paidAt,
+      Value<String?> notes,
+    });
+
+final class $$ScheduledPaymentsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ScheduledPaymentsTable,
+          ScheduledPayment
+        > {
+  $$ScheduledPaymentsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CustomersTable _customerIdTable(_$AppDatabase db) => db.customers
+      .createAlias('scheduled_payments__customer_id__customers__id');
+
+  $$CustomersTableProcessedTableManager get customerId {
+    final $_column = $_itemColumn<int>('customer_id')!;
+
+    final manager = $$CustomersTableTableManager(
+      $_db,
+      $_db.customers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_customerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $RepairsTable _repairIdTable(_$AppDatabase db) =>
+      db.repairs.createAlias('scheduled_payments__repair_id__repairs__id');
+
+  $$RepairsTableProcessedTableManager? get repairId {
+    final $_column = $_itemColumn<int>('repair_id');
+    if ($_column == null) return null;
+    final manager = $$RepairsTableTableManager(
+      $_db,
+      $_db.repairs,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_repairIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ScheduledPaymentsTableFilterComposer
+    extends Composer<_$AppDatabase, $ScheduledPaymentsTable> {
+  $$ScheduledPaymentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get paidAt => $composableBuilder(
+    column: $table.paidAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CustomersTableFilterComposer get customerId {
+    final $$CustomersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableFilterComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RepairsTableFilterComposer get repairId {
+    final $$RepairsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.repairId,
+      referencedTable: $db.repairs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RepairsTableFilterComposer(
+            $db: $db,
+            $table: $db.repairs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScheduledPaymentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ScheduledPaymentsTable> {
+  $$ScheduledPaymentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get paidAt => $composableBuilder(
+    column: $table.paidAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CustomersTableOrderingComposer get customerId {
+    final $$CustomersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableOrderingComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RepairsTableOrderingComposer get repairId {
+    final $$RepairsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.repairId,
+      referencedTable: $db.repairs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RepairsTableOrderingComposer(
+            $db: $db,
+            $table: $db.repairs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScheduledPaymentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ScheduledPaymentsTable> {
+  $$ScheduledPaymentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get paidAt =>
+      $composableBuilder(column: $table.paidAt, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$CustomersTableAnnotationComposer get customerId {
+    final $$CustomersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RepairsTableAnnotationComposer get repairId {
+    final $$RepairsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.repairId,
+      referencedTable: $db.repairs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RepairsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.repairs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScheduledPaymentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ScheduledPaymentsTable,
+          ScheduledPayment,
+          $$ScheduledPaymentsTableFilterComposer,
+          $$ScheduledPaymentsTableOrderingComposer,
+          $$ScheduledPaymentsTableAnnotationComposer,
+          $$ScheduledPaymentsTableCreateCompanionBuilder,
+          $$ScheduledPaymentsTableUpdateCompanionBuilder,
+          (ScheduledPayment, $$ScheduledPaymentsTableReferences),
+          ScheduledPayment,
+          PrefetchHooks Function({bool customerId, bool repairId})
+        > {
+  $$ScheduledPaymentsTableTableManager(
+    _$AppDatabase db,
+    $ScheduledPaymentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ScheduledPaymentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ScheduledPaymentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ScheduledPaymentsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> customerId = const Value.absent(),
+                Value<int?> repairId = const Value.absent(),
+                Value<double> amount = const Value.absent(),
+                Value<DateTime> dueDate = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> paidAt = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => ScheduledPaymentsCompanion(
+                id: id,
+                customerId: customerId,
+                repairId: repairId,
+                amount: amount,
+                dueDate: dueDate,
+                status: status,
+                createdAt: createdAt,
+                paidAt: paidAt,
+                notes: notes,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int customerId,
+                Value<int?> repairId = const Value.absent(),
+                required double amount,
+                required DateTime dueDate,
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> paidAt = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => ScheduledPaymentsCompanion.insert(
+                id: id,
+                customerId: customerId,
+                repairId: repairId,
+                amount: amount,
+                dueDate: dueDate,
+                status: status,
+                createdAt: createdAt,
+                paidAt: paidAt,
+                notes: notes,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ScheduledPaymentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({customerId = false, repairId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (customerId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.customerId,
+                                referencedTable:
+                                    $$ScheduledPaymentsTableReferences
+                                        ._customerIdTable(db),
+                                referencedColumn:
+                                    $$ScheduledPaymentsTableReferences
+                                        ._customerIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (repairId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.repairId,
+                                referencedTable:
+                                    $$ScheduledPaymentsTableReferences
+                                        ._repairIdTable(db),
+                                referencedColumn:
+                                    $$ScheduledPaymentsTableReferences
+                                        ._repairIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ScheduledPaymentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ScheduledPaymentsTable,
+      ScheduledPayment,
+      $$ScheduledPaymentsTableFilterComposer,
+      $$ScheduledPaymentsTableOrderingComposer,
+      $$ScheduledPaymentsTableAnnotationComposer,
+      $$ScheduledPaymentsTableCreateCompanionBuilder,
+      $$ScheduledPaymentsTableUpdateCompanionBuilder,
+      (ScheduledPayment, $$ScheduledPaymentsTableReferences),
+      ScheduledPayment,
+      PrefetchHooks Function({bool customerId, bool repairId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6111,4 +7400,6 @@ class $AppDatabaseManager {
       $$SettingsTableTableTableManager(_db, _db.settingsTable);
   $$AppNotificationsTableTableManager get appNotifications =>
       $$AppNotificationsTableTableManager(_db, _db.appNotifications);
+  $$ScheduledPaymentsTableTableManager get scheduledPayments =>
+      $$ScheduledPaymentsTableTableManager(_db, _db.scheduledPayments);
 }

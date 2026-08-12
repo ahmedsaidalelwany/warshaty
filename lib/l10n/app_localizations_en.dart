@@ -217,6 +217,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customerInitial => 'C';
 
   @override
+  String get deleteCustomer => 'Delete Customer';
+
+  @override
+  String get deleteCustomerTitle => 'Delete Customer?';
+
+  @override
+  String deleteCustomerConfirm(String customerName) {
+    return 'Are you sure you want to delete $customerName?';
+  }
+
+  @override
+  String get deleteCustomerWarning =>
+      'This will permanently delete the customer\'s repairs, payments, scheduled payments, and related data.';
+
+  @override
+  String get customerDeletedSuccess => 'Customer deleted successfully';
+
+  @override
+  String get customerDeletedError => 'Failed to delete customer';
+
+  @override
   String get repairDetails => 'Repair Order Details';
 
   @override
@@ -649,4 +670,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get telegramError => 'Error opening Telegram';
+
+  @override
+  String get dataManagement => 'Data Management';
+
+  @override
+  String get dangerZone => 'Danger Zone';
+
+  @override
+  String get deleteAllWorkshopData => 'Delete All Workshop Data';
+
+  @override
+  String get deleteWorkshopDataWarning =>
+      'Are you sure you want to delete all workshop data? This action cannot be undone.';
+
+  @override
+  String deleteWorkshopDataConfirm(Object word) {
+    return 'Type \'$word\' to confirm';
+  }
+
+  @override
+  String get deleteWord => 'DELETE';
+
+  @override
+  String get deleting => 'Deleting...';
+
+  @override
+  String get deleteSuccess =>
+      'All workshop data has been successfully deleted.';
+
+  @override
+  String get deleteFailure => 'Failed to delete workshop data.';
+
+  @override
+  String get confirmDelete => 'Confirm Delete';
+
+  @override
+  String get scheduled => 'Scheduled';
+
+  @override
+  String get noScheduledPayments => 'No scheduled payments';
+
+  @override
+  String get paymentConfirmed => 'Payment confirmed';
+
+  @override
+  String scheduledPaymentsWithCount(int count) {
+    return 'Scheduled Payments ($count)';
+  }
+
+  @override
+  String get paymentReminderTitle => 'Payment Reminder';
+
+  @override
+  String paymentReminderBody(String amount, String customerName) {
+    return 'A payment of $amount is due tomorrow for $customerName';
+  }
+
+  @override
+  String get paymentDueTodayTitle => 'Payment Due Today';
+
+  @override
+  String paymentDueTodayBody(String amount, String customerName) {
+    return 'A payment of $amount is due today for $customerName';
+  }
+
+  @override
+  String get paymentOverdueTitle => 'Payment Overdue';
+
+  @override
+  String paymentOverdueBody(String amount, String customerName) {
+    return 'A payment of $amount is overdue for $customerName';
+  }
+
+  @override
+  String get lowStockAlertTitle => 'Low Stock Alert';
+
+  @override
+  String lowStockAlertBody(String itemName, String quantity) {
+    return '$itemName is running low on stock ($quantity remaining).';
+  }
 }

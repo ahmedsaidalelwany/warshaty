@@ -4,6 +4,7 @@ import 'package:warshaty/core/error/failures.dart';
 import 'package:warshaty/core/usecases/usecase.dart';
 import 'package:warshaty/features/dashboard/domain/usecases/dashboard_usecases.dart';
 import 'package:warshaty/features/debts/domain/entities/debt_entity.dart';
+import 'package:warshaty/features/debts/domain/entities/scheduled_payment_entity.dart';
 import 'package:warshaty/features/debts/domain/usecases/debt_usecases.dart';
 import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
 import 'package:warshaty/features/inventory/domain/usecases/inventory_usecases.dart';

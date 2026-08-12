@@ -72,6 +72,19 @@
   "noRecentRepairs": "لا يوجد سجل صيانة سابق لهذا العميل",
   "customerNotFound": "لم يتم العثور على ملف العميل",
   "customerInitial": "ع",
+  "deleteCustomer": "حذف العميل",
+  "deleteCustomerTitle": "حذف العميل؟",
+  "deleteCustomerConfirm": "هل أنت تأكد من رغبتك في حذف {customerName}؟",
+  "@deleteCustomerConfirm": {
+    "placeholders": {
+      "customerName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteCustomerWarning": "سيؤدي هذا إلى حذف جميع أوامر الصيانة والدفعات والدفعات المجدولة والبيانات المتعلقة بهذا العميل نهائياً.",
+  "customerDeletedSuccess": "تم حذف العميل بنجاح",
+  "customerDeletedError": "فشل في حذف العميل",
   "@@section_repairs": "وحدة الصيانة وأوامر الشغل",
   "repairDetails": "تفاصيل امر الشغل",
   "createNewRepair": "إنشاء امر شغل جديد",
@@ -243,5 +256,74 @@
   "inventoryNotificationsDesc": "تنبيه عند انخفاض المخزون عن الحد الأدنى",
   "repairNotifications": "إشعارات الصيانة",
   "repairNotificationsDesc": "تنبيه عند اكتمال الصيانة",
-  "telegramError": "خطأ في فتح Telegram"
+  "telegramError": "خطأ في فتح Telegram",
+  "dataManagement": "إدارة البيانات",
+  "dangerZone": "منطقة الخطر",
+  "deleteAllWorkshopData": "حذف جميع بيانات الورشة",
+  "deleteWorkshopDataWarning": "هل أنت متأكد أنك تريد حذف جميع بيانات الورشة؟ لا يمكن التراجع عن هذا الإجراء.",
+  "deleteWorkshopDataConfirm": "اكتب '{word}' للتأكيد",
+  "deleteWord": "حذف",
+  "deleting": "جاري الحذف...",
+  "deleteSuccess": "تم حذف جميع بيانات الورشة بنجاح.",
+  "deleteFailure": "فشل في حذف بيانات الورشة.",
+  "confirmDelete": "تأكيد الحذف",
+  "scheduled": "مجدولة",
+  "noScheduledPayments": "لا توجد دفعات مجدولة",
+  "paymentConfirmed": "تم تأكيد الدفعة",
+  "scheduledPaymentsWithCount": "الدفعات المجدولة ({count})",
+  "@scheduledPaymentsWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentReminderTitle": "تذكير بدفعة مستحقة",
+  "paymentReminderBody": "دفعة بقيمة {amount} مستحقة غداً للسيد {customerName}",
+  "@paymentReminderBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "customerName": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentDueTodayTitle": "دفعة مستحقة اليوم",
+  "paymentDueTodayBody": "دفعة بقيمة {amount} مستحقة اليوم للسيد {customerName}",
+  "@paymentDueTodayBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "customerName": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentOverdueTitle": "دفعة متأخرة",
+  "paymentOverdueBody": "دفعة بقيمة {amount} متأخرة للسيد {customerName}",
+  "@paymentOverdueBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "customerName": {
+        "type": "String"
+      }
+    }
+  },
+  "lowStockAlertTitle": "تنبيه نقص المخزون",
+  "lowStockAlertBody": "الصنف {itemName} يوشك على النفاد (المتبقي {quantity}).",
+  "@lowStockAlertBody": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  }
 }

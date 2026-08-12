@@ -12,11 +12,13 @@ class GetCustomerFullProfile
     this._getCustomerById,
     this._getRepairsByCustomer,
     this._getPaymentsByCustomer,
+    this._getScheduledPaymentsByCustomer,
   );
 
   final GetCustomerById _getCustomerById;
   final GetRepairsByCustomer _getRepairsByCustomer;
   final GetPaymentsByCustomer _getPaymentsByCustomer;
+  final GetScheduledPaymentsByCustomer _getScheduledPaymentsByCustomer;
 
   @override
   Future<Either<Failure, CustomerFullProfileEntity>> call(
@@ -41,17 +43,17 @@ class GetCustomerFullProfile
       return paymentsEither.fold(Left.new, (_) => throw Exception());
     final payments = paymentsEither.getOrElse(() => []);
 
-    final totalSpend = payments.fold<double>(
-      0,
-      (sum, p) => sum + p.payment.amount,
-    );
+    final scheduledEither = await _getScheduledPaymentsByCustomer(customerId);
+    if (scheduledEither.isLeft())
+      return scheduledEither.fold(Left.new, (_) => throw Exception());
+    final scheduledPayments = scheduledEither.getOrElse(() => []);
 
     return Right(
       CustomerFullProfileEntity(
         customer: customer,
         repairs: repairs,
         payments: payments,
-        totalSpend: totalSpend,
+        scheduledPayments: scheduledPayments,
       ),
     );
   }

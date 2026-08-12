@@ -65,7 +65,7 @@ void main() {
       operationType: OperationType.oilChange,
       oilType: '5W-30',
       oilQuantity: 2.0,
-      oilPrice: 30.0,
+      oilPrice: 30,
     );
 
     final id = await repairsDataSource.add(params);
@@ -91,7 +91,7 @@ void main() {
       customerId: customerId,
       bikeModel: 'Yamaha',
       problemDescription: 'Brakes',
-      laborCost: 100.0,
+      laborCost: 100,
       status: RepairStatus.pending,
       operationType: OperationType.maintenance,
     );

@@ -8,6 +8,7 @@ import 'package:warshaty/core/utils/responsive.dart';
 import 'package:warshaty/core/widgets/app_card.dart';
 import 'package:warshaty/core/widgets/snackbar_helper.dart';
 import 'package:warshaty/features/debts/domain/entities/debt_entity.dart';
+import 'package:warshaty/features/debts/domain/entities/scheduled_payment_entity.dart';
 import 'package:warshaty/features/debts/presentation/cubit/debts_cubit.dart';
 import 'package:warshaty/features/debts/presentation/cubit/debts_state.dart';
 import 'package:warshaty/features/debts/presentation/widgets/record_payment_dialog.dart';
@@ -42,13 +43,14 @@ class _DebtsScreenState extends State<DebtsScreen> {
     return BlocProvider.value(
       value: _cubit,
       child: DefaultTabController(
-        length: 2,
+        length: 3,
         child: Scaffold(
           appBar: AppBar(
             title: Text(l10n.debts),
             bottom: TabBar(
               tabs: [
                 Tab(text: l10n.customerDebts),
+                Tab(text: l10n.scheduled),
                 Tab(text: l10n.paymentHistory),
               ],
             ),
@@ -72,13 +74,17 @@ class _DebtsScreenState extends State<DebtsScreen> {
                 if (state is DebtsLoaded) {
                   final debts = state.customerDebts;
                   final payments = state.paymentHistory;
+                  final scheduled = state.scheduledPayments;
 
                   return TabBarView(
                     children: [
                       // Tab 1: Customer Debts (Pending & Paid Sections)
                       _buildDebtsTab(context, debts, padding),
 
-                      // Tab 2: Payments History
+                      // Tab 2: Scheduled Payments
+                      _buildScheduledPaymentsTab(context, scheduled, padding),
+
+                      // Tab 3: Payments History
                       _buildPaymentsTab(context, payments, padding),
                     ],
                   );
@@ -266,6 +272,76 @@ class _DebtsScreenState extends State<DebtsScreen> {
                 color: Theme.of(context).textTheme.bodySmall?.color,
               ),
             ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildScheduledPaymentsTab(
+    BuildContext context,
+    List<ScheduledPaymentEntity> scheduled,
+    EdgeInsets padding,
+  ) {
+    final l10n = context.l10n;
+    final dateTimeService = sl<DateTimeService>();
+
+    if (scheduled.isEmpty) {
+      return Center(
+        child: Text(
+          l10n.noScheduledPayments,
+          style: TextStyle(
+            color: Theme.of(context).disabledColor,
+            fontSize: 14.sp,
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: padding,
+      itemCount: scheduled.length,
+      itemBuilder: (context, index) {
+        final item = scheduled[index];
+        final isOverdue =
+            item.dueDate.isBefore(DateTime.now()) && item.status.name != 'paid';
+
+        return AppCard(
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              'Customer #${item.customerId} - ${item.amount.toStringAsFixed(0)} ${l10n.currency}',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 15.sp,
+                color: isOverdue ? Theme.of(context).colorScheme.error : null,
+              ),
+            ),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (item.notes != null)
+                  Text(item.notes!, style: TextStyle(fontSize: 13.sp)),
+                Text(
+                  'Due: ${dateTimeService.formatDate(item.dueDate)}',
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: isOverdue
+                        ? Theme.of(context).colorScheme.error
+                        : null,
+                    fontWeight: isOverdue ? FontWeight.bold : FontWeight.normal,
+                  ),
+                ),
+              ],
+            ),
+            trailing: item.status.name == 'paid'
+                ? Icon(Icons.check_circle, color: Colors.green, size: 24.sp)
+                : ElevatedButton(
+                    onPressed: () {
+                      _cubit.confirmScheduledPayment(item.id);
+                    },
+                    child: Text(l10n.confirm),
+                  ),
           ),
         );
       },

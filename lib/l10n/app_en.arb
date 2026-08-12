@@ -72,6 +72,19 @@
   "noRecentRepairs": "No repair history for this customer",
   "customerNotFound": "Customer profile not found",
   "customerInitial": "C",
+  "deleteCustomer": "Delete Customer",
+  "deleteCustomerTitle": "Delete Customer?",
+  "deleteCustomerConfirm": "Are you sure you want to delete {customerName}?",
+  "@deleteCustomerConfirm": {
+    "placeholders": {
+      "customerName": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteCustomerWarning": "This will permanently delete the customer's repairs, payments, scheduled payments, and related data.",
+  "customerDeletedSuccess": "Customer deleted successfully",
+  "customerDeletedError": "Failed to delete customer",
   "@@section_repairs": "Repairs Module",
   "repairDetails": "Repair Order Details",
   "createNewRepair": "Create Repair Order",
@@ -243,5 +256,74 @@
   "inventoryNotificationsDesc": "Alert when inventory is low",
   "repairNotifications": "Repair Notifications",
   "repairNotificationsDesc": "Alert when repairs are completed",
-  "telegramError": "Error opening Telegram"
+  "telegramError": "Error opening Telegram",
+  "dataManagement": "Data Management",
+  "dangerZone": "Danger Zone",
+  "deleteAllWorkshopData": "Delete All Workshop Data",
+  "deleteWorkshopDataWarning": "Are you sure you want to delete all workshop data? This action cannot be undone.",
+  "deleteWorkshopDataConfirm": "Type '{word}' to confirm",
+  "deleteWord": "DELETE",
+  "deleting": "Deleting...",
+  "deleteSuccess": "All workshop data has been successfully deleted.",
+  "deleteFailure": "Failed to delete workshop data.",
+  "confirmDelete": "Confirm Delete",
+  "scheduled": "Scheduled",
+  "noScheduledPayments": "No scheduled payments",
+  "paymentConfirmed": "Payment confirmed",
+  "scheduledPaymentsWithCount": "Scheduled Payments ({count})",
+  "@scheduledPaymentsWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentReminderTitle": "Payment Reminder",
+  "paymentReminderBody": "A payment of {amount} is due tomorrow for {customerName}",
+  "@paymentReminderBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "customerName": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentDueTodayTitle": "Payment Due Today",
+  "paymentDueTodayBody": "A payment of {amount} is due today for {customerName}",
+  "@paymentDueTodayBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "customerName": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentOverdueTitle": "Payment Overdue",
+  "paymentOverdueBody": "A payment of {amount} is overdue for {customerName}",
+  "@paymentOverdueBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "customerName": {
+        "type": "String"
+      }
+    }
+  },
+  "lowStockAlertTitle": "Low Stock Alert",
+  "lowStockAlertBody": "{itemName} is running low on stock ({quantity} remaining).",
+  "@lowStockAlertBody": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  }
 }

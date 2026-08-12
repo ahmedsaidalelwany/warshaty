@@ -99,9 +99,11 @@ class CustomersLocalDataSourceImpl implements CustomersLocalDataSource {
   @override
   Future<void> delete(int id) async {
     await _db.transaction(() async {
+      // 1. Stock return for used repair parts
       final repairs = await (_db.select(
         _db.repairs,
       )..where((t) => t.customerId.equals(id))).get();
+
       for (final r in repairs) {
         final parts = await (_db.select(
           _db.repairParts,
@@ -122,7 +124,26 @@ class CustomersLocalDataSourceImpl implements CustomersLocalDataSource {
             }
           }
         }
+        // Explicitly delete repair parts
+        await (_db.delete(
+          _db.repairParts,
+        )..where((t) => t.repairId.equals(r.id))).go();
       }
+
+      // 2. Explicitly delete customer's scheduled payments and payments
+      await (_db.delete(
+        _db.scheduledPayments,
+      )..where((t) => t.customerId.equals(id))).go();
+      await (_db.delete(
+        _db.payments,
+      )..where((t) => t.customerId.equals(id))).go();
+
+      // 3. Delete customer's repairs
+      await (_db.delete(
+        _db.repairs,
+      )..where((t) => t.customerId.equals(id))).go();
+
+      // 4. Delete the customer row itself
       await (_db.delete(_db.customers)..where((t) => t.id.equals(id))).go();
     });
   }

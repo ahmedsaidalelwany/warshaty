@@ -512,6 +512,42 @@ abstract class AppLocalizations {
   /// **'C'**
   String get customerInitial;
 
+  /// No description provided for @deleteCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Customer'**
+  String get deleteCustomer;
+
+  /// No description provided for @deleteCustomerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Customer?'**
+  String get deleteCustomerTitle;
+
+  /// No description provided for @deleteCustomerConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete {customerName}?'**
+  String deleteCustomerConfirm(String customerName);
+
+  /// No description provided for @deleteCustomerWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This will permanently delete the customer\'s repairs, payments, scheduled payments, and related data.'**
+  String get deleteCustomerWarning;
+
+  /// No description provided for @customerDeletedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer deleted successfully'**
+  String get customerDeletedSuccess;
+
+  /// No description provided for @customerDeletedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete customer'**
+  String get customerDeletedError;
+
   /// No description provided for @repairDetails.
   ///
   /// In en, this message translates to:
@@ -1363,6 +1399,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error opening Telegram'**
   String get telegramError;
+
+  /// No description provided for @dataManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Data Management'**
+  String get dataManagement;
+
+  /// No description provided for @dangerZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Danger Zone'**
+  String get dangerZone;
+
+  /// No description provided for @deleteAllWorkshopData.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete All Workshop Data'**
+  String get deleteAllWorkshopData;
+
+  /// No description provided for @deleteWorkshopDataWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete all workshop data? This action cannot be undone.'**
+  String get deleteWorkshopDataWarning;
+
+  /// No description provided for @deleteWorkshopDataConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Type \'{word}\' to confirm'**
+  String deleteWorkshopDataConfirm(Object word);
+
+  /// No description provided for @deleteWord.
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE'**
+  String get deleteWord;
+
+  /// No description provided for @deleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting...'**
+  String get deleting;
+
+  /// No description provided for @deleteSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'All workshop data has been successfully deleted.'**
+  String get deleteSuccess;
+
+  /// No description provided for @deleteFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete workshop data.'**
+  String get deleteFailure;
+
+  /// No description provided for @confirmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Delete'**
+  String get confirmDelete;
+
+  /// No description provided for @scheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get scheduled;
+
+  /// No description provided for @noScheduledPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No scheduled payments'**
+  String get noScheduledPayments;
+
+  /// No description provided for @paymentConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed'**
+  String get paymentConfirmed;
+
+  /// No description provided for @scheduledPaymentsWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled Payments ({count})'**
+  String scheduledPaymentsWithCount(int count);
+
+  /// No description provided for @paymentReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Reminder'**
+  String get paymentReminderTitle;
+
+  /// No description provided for @paymentReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment of {amount} is due tomorrow for {customerName}'**
+  String paymentReminderBody(String amount, String customerName);
+
+  /// No description provided for @paymentDueTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Due Today'**
+  String get paymentDueTodayTitle;
+
+  /// No description provided for @paymentDueTodayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment of {amount} is due today for {customerName}'**
+  String paymentDueTodayBody(String amount, String customerName);
+
+  /// No description provided for @paymentOverdueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Overdue'**
+  String get paymentOverdueTitle;
+
+  /// No description provided for @paymentOverdueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment of {amount} is overdue for {customerName}'**
+  String paymentOverdueBody(String amount, String customerName);
+
+  /// No description provided for @lowStockAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock Alert'**
+  String get lowStockAlertTitle;
+
+  /// No description provided for @lowStockAlertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{itemName} is running low on stock ({quantity} remaining).'**
+  String lowStockAlertBody(String itemName, String quantity);
 }
 
 class _AppLocalizationsDelegate

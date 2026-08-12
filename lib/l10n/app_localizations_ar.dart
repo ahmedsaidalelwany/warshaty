@@ -216,6 +216,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customerInitial => 'ع';
 
   @override
+  String get deleteCustomer => 'حذف العميل';
+
+  @override
+  String get deleteCustomerTitle => 'حذف العميل؟';
+
+  @override
+  String deleteCustomerConfirm(String customerName) {
+    return 'هل أنت تأكد من رغبتك في حذف $customerName؟';
+  }
+
+  @override
+  String get deleteCustomerWarning =>
+      'سيؤدي هذا إلى حذف جميع أوامر الصيانة والدفعات والدفعات المجدولة والبيانات المتعلقة بهذا العميل نهائياً.';
+
+  @override
+  String get customerDeletedSuccess => 'تم حذف العميل بنجاح';
+
+  @override
+  String get customerDeletedError => 'فشل في حذف العميل';
+
+  @override
   String get repairDetails => 'تفاصيل امر الشغل';
 
   @override
@@ -649,4 +670,83 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get telegramError => 'خطأ في فتح Telegram';
+
+  @override
+  String get dataManagement => 'إدارة البيانات';
+
+  @override
+  String get dangerZone => 'منطقة الخطر';
+
+  @override
+  String get deleteAllWorkshopData => 'حذف جميع بيانات الورشة';
+
+  @override
+  String get deleteWorkshopDataWarning =>
+      'هل أنت متأكد أنك تريد حذف جميع بيانات الورشة؟ لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String deleteWorkshopDataConfirm(Object word) {
+    return 'اكتب \'$word\' للتأكيد';
+  }
+
+  @override
+  String get deleteWord => 'حذف';
+
+  @override
+  String get deleting => 'جاري الحذف...';
+
+  @override
+  String get deleteSuccess => 'تم حذف جميع بيانات الورشة بنجاح.';
+
+  @override
+  String get deleteFailure => 'فشل في حذف بيانات الورشة.';
+
+  @override
+  String get confirmDelete => 'تأكيد الحذف';
+
+  @override
+  String get scheduled => 'مجدولة';
+
+  @override
+  String get noScheduledPayments => 'لا توجد دفعات مجدولة';
+
+  @override
+  String get paymentConfirmed => 'تم تأكيد الدفعة';
+
+  @override
+  String scheduledPaymentsWithCount(int count) {
+    return 'الدفعات المجدولة ($count)';
+  }
+
+  @override
+  String get paymentReminderTitle => 'تذكير بدفعة مستحقة';
+
+  @override
+  String paymentReminderBody(String amount, String customerName) {
+    return 'دفعة بقيمة $amount مستحقة غداً للسيد $customerName';
+  }
+
+  @override
+  String get paymentDueTodayTitle => 'دفعة مستحقة اليوم';
+
+  @override
+  String paymentDueTodayBody(String amount, String customerName) {
+    return 'دفعة بقيمة $amount مستحقة اليوم للسيد $customerName';
+  }
+
+  @override
+  String get paymentOverdueTitle => 'دفعة متأخرة';
+
+  @override
+  String paymentOverdueBody(String amount, String customerName) {
+    return 'دفعة بقيمة $amount متأخرة للسيد $customerName';
+  }
+
+  @override
+  String get lowStockAlertTitle => 'تنبيه نقص المخزون';
+
+  @override
+  String lowStockAlertBody(String itemName, String quantity) {
+    return 'الصنف $itemName يوشك على النفاد (المتبقي $quantity).';
+  }
 }

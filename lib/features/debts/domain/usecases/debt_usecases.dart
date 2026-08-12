@@ -2,3 +2,8 @@ export 'get_customer_debts.dart';
 export 'get_payments_by_customer.dart';
 export 'get_payments_history.dart';
 export 'record_general_payment.dart';
+export 'get_scheduled_payments_by_customer.dart';
+export 'schedule_payment.dart';
+export 'confirm_scheduled_payment.dart';
+export 'delete_payment.dart';
+export 'get_scheduled_payments.dart';

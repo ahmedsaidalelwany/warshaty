@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:warshaty/core/services/storage_service.dart';
+import 'package:warshaty/core/usecases/usecase.dart';
+import 'package:warshaty/features/settings/domain/usecases/delete_all_workshop_data.dart';
 import 'package:warshaty/features/settings/domain/usecases/update_debt_notification_setting.dart';
 import 'package:warshaty/features/settings/presentation/cubit/settings_state.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
-  SettingsCubit(this._storageService, this._updateDebtNotificationSetting)
-    : super(
+  SettingsCubit(
+    this._storageService,
+    this._updateDebtNotificationSetting,
+    this._deleteAllWorkshopData,
+  ) : super(
         SettingsState(
           locale: Locale(_storageService.locale),
           themeMode: _storageService.themeMode,
@@ -23,6 +28,12 @@ class SettingsCubit extends Cubit<SettingsState> {
       );
   final StorageService _storageService;
   final UpdateDebtNotificationSetting _updateDebtNotificationSetting;
+  final DeleteAllWorkshopData _deleteAllWorkshopData;
+
+  Future<void> deleteAllWorkshopData() async {
+    final result = await _deleteAllWorkshopData(NoParams());
+    result.fold((failure) => throw Exception(failure.message), (_) => null);
+  }
 
   Future<void> updateLocale(Locale locale) async {
     await _storageService.setLocale(locale.languageCode);

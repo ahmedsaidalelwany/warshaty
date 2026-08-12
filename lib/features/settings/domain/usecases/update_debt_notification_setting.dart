@@ -46,8 +46,6 @@ class UpdateDebtNotificationSetting implements UseCase<void, bool> {
             try {
               await _notificationService.scheduleDebtReminder(
                 repair,
-                'Debt Reminder',
-                'Unpaid balance of ${repair.remainingAmount} for ${repair.customer.name}',
                 repair.dueDate!,
               );
             } catch (_) {}

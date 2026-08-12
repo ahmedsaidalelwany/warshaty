@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:warshaty/features/settings/presentation/widgets/delete_data_dialog.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:warshaty/core/di/injection_container.dart';
@@ -477,6 +478,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
 
                   SizedBox(height: 28.h),
+
+                  // Data Management Group (Danger Zone)
+                  Text(
+                    l10n.dataManagement,
+                    style: TextStyle(
+                      fontSize: isTablet ? 20.sp : 16.sp,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.red,
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+
+                  AppCard(
+                    child: Column(
+                      children: [
+                        ListTile(
+                          leading: Icon(
+                            Icons.warning_amber_rounded,
+                            color: Colors.red,
+                            size: 22.sp,
+                          ),
+                          title: Text(
+                            l10n.dangerZone,
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              color: Colors.red,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          subtitle: Text(
+                            l10n.deleteAllWorkshopData,
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: Colors.red,
+                            ),
+                          ),
+                          onTap: () {
+                            showDialog(
+                              context: context,
+                              builder: (ctx) => const DeleteDataDialog(),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 24.h),
 
                   // Samsung One UI About Section Card
                   Container(

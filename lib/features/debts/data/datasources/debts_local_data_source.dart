@@ -4,16 +4,30 @@ import 'package:drift/drift.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:warshaty/core/database/app_database.dart';
 import 'package:warshaty/features/debts/data/models/debt_model.dart';
+import 'package:warshaty/features/debts/data/models/scheduled_payment_model.dart';
 
 abstract class DebtsLocalDataSource {
   Stream<List<CustomerDebtSummaryModel>> watchCustomerDebts();
   Stream<List<PaymentRecordModel>> watchPaymentsHistory();
+  Stream<List<ScheduledPaymentModel>> watchScheduledPayments();
   Future<List<PaymentRecordModel>> getPaymentsByCustomer(int customerId);
   Future<void> recordGeneralPayment(
     int customerId,
     double amount,
     String? notes,
   );
+  Future<List<ScheduledPaymentModel>> getScheduledPaymentsByCustomer(
+    int customerId,
+  );
+  Future<void> schedulePayment(
+    int customerId,
+    int? repairId,
+    double amount,
+    DateTime dueDate,
+    String? notes,
+  );
+  Future<void> confirmScheduledPayment(int scheduledPaymentId);
+  Future<void> deletePayment(int paymentId);
 }
 
 class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
@@ -115,6 +129,17 @@ class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
   }
 
   @override
+  Stream<List<ScheduledPaymentModel>> watchScheduledPayments() {
+    final query = _db.select(_db.scheduledPayments)
+      ..orderBy([
+        (t) => OrderingTerm(expression: t.dueDate, mode: OrderingMode.asc),
+      ]);
+    return query.watch().map(
+      (rows) => rows.map(ScheduledPaymentModel.fromDb).toList(),
+    );
+  }
+
+  @override
   Future<void> recordGeneralPayment(
     int customerId,
     double amount,
@@ -205,5 +230,142 @@ class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
         repair: repair != null ? _mapRepair(repair) : null,
       );
     }).toList();
+  }
+
+  @override
+  Future<List<ScheduledPaymentModel>> getScheduledPaymentsByCustomer(
+    int customerId,
+  ) async {
+    final rows =
+        await (_db.select(_db.scheduledPayments)
+              ..where((t) => t.customerId.equals(customerId))
+              ..orderBy([
+                (t) =>
+                    OrderingTerm(expression: t.dueDate, mode: OrderingMode.asc),
+              ]))
+            .get();
+
+    return rows.map(ScheduledPaymentModel.fromDb).toList();
+  }
+
+  @override
+  Future<void> schedulePayment(
+    int customerId,
+    int? repairId,
+    double amount,
+    DateTime dueDate,
+    String? notes,
+  ) async {
+    await _db
+        .into(_db.scheduledPayments)
+        .insert(
+          ScheduledPaymentsCompanion(
+            customerId: Value(customerId),
+            repairId: Value(repairId),
+            amount: Value(amount),
+            dueDate: Value(dueDate),
+            notes: Value(notes),
+          ),
+        );
+  }
+
+  @override
+  Future<void> confirmScheduledPayment(int scheduledPaymentId) async {
+    await _db.transaction(() async {
+      final scheduled = await (_db.select(
+        _db.scheduledPayments,
+      )..where((t) => t.id.equals(scheduledPaymentId))).getSingleOrNull();
+
+      if (scheduled == null ||
+          scheduled.status == 'paid' ||
+          scheduled.status == 'cancelled') {
+        return;
+      }
+
+      await _db
+          .update(_db.scheduledPayments)
+          .replace(
+            scheduled.copyWith(status: 'paid', paidAt: Value(DateTime.now())),
+          );
+
+      await recordGeneralPayment(
+        scheduled.customerId,
+        scheduled.amount,
+        'Confirmed Scheduled Payment: ${scheduled.notes ?? ''}',
+      );
+    });
+  }
+
+  @override
+  Future<void> deletePayment(int paymentId) async {
+    await _db.transaction(() async {
+      final payment = await (_db.select(
+        _db.payments,
+      )..where((t) => t.id.equals(paymentId))).getSingleOrNull();
+      if (payment == null) return;
+
+      if (payment.repairId != null) {
+        final repair = await (_db.select(
+          _db.repairs,
+        )..where((t) => t.id.equals(payment.repairId!))).getSingleOrNull();
+        if (repair != null) {
+          final newPaid = (repair.paidAmount - payment.amount).clamp(
+            0.0,
+            999999.0,
+          );
+          final newRemaining = (repair.totalCost - newPaid).clamp(
+            0.0,
+            999999.0,
+          );
+          await _db
+              .update(_db.repairs)
+              .replace(
+                repair.copyWith(
+                  paidAmount: newPaid,
+                  remainingAmount: newRemaining,
+                ),
+              );
+        }
+      } else {
+        // Reverse a general payment
+        final paidRepairs =
+            await (_db.select(_db.repairs)
+                  ..where(
+                    (t) =>
+                        t.customerId.equals(payment.customerId) &
+                        t.paidAmount.isBiggerThan(const Constant(0)),
+                  )
+                  ..orderBy([
+                    (t) => OrderingTerm(
+                      expression: t.createdAt,
+                      mode: OrderingMode.desc,
+                    ),
+                  ]))
+                .get();
+
+        var remainingToReverse = payment.amount;
+        for (final r in paidRepairs) {
+          if (remainingToReverse <= 0) break;
+
+          final amountToReverse = remainingToReverse >= r.paidAmount
+              ? r.paidAmount
+              : remainingToReverse;
+          final newPaid = (r.paidAmount - amountToReverse).clamp(0.0, 999999.0);
+          final newRemaining = (r.totalCost - newPaid).clamp(0.0, 999999.0);
+
+          await _db
+              .update(_db.repairs)
+              .replace(
+                r.copyWith(paidAmount: newPaid, remainingAmount: newRemaining),
+              );
+
+          remainingToReverse -= amountToReverse;
+        }
+      }
+
+      await (_db.delete(
+        _db.payments,
+      )..where((t) => t.id.equals(paymentId))).go();
+    });
   }
 }
