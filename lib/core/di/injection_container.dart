@@ -2,11 +2,14 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warshaty/core/database/app_database.dart';
 import 'package:warshaty/core/ports/notification_port.dart';
+import 'package:warshaty/core/ports/widget_snapshot_port.dart';
 import 'package:warshaty/core/services/backup_service.dart';
 import 'package:warshaty/core/services/datetime_service.dart';
 import 'package:warshaty/core/services/notification_gateway.dart';
 import 'package:warshaty/core/services/notification_service.dart';
 import 'package:warshaty/core/services/storage_service.dart';
+import 'package:warshaty/core/services/widget_snapshot_service.dart';
+import 'package:warshaty/core/services/widget_sync_service.dart';
 import 'package:warshaty/features/analytics/data/datasources/analytics_local_data_source.dart';
 import 'package:warshaty/features/analytics/data/repositories/analytics_repository_impl.dart';
 import 'package:warshaty/features/analytics/domain/repositories/analytics_repository.dart';
@@ -77,6 +80,11 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<NotificationPort>(() => NotificationGateway(sl()));
 
+  sl.registerLazySingleton<WidgetSnapshotPort>(WidgetSnapshotServiceImpl.new);
+  sl.registerLazySingleton<WidgetSyncService>(
+    () => WidgetSyncService(sl(), sl()),
+  );
+
   //! Features
   initCustomersFeature();
   initInventoryFeature();
@@ -131,7 +139,7 @@ void initSettingsFeature() {
   sl.registerLazySingleton(
     () => UpdateDebtNotificationSetting(sl(), sl(), sl()),
   );
-  sl.registerLazySingleton(() => DeleteAllWorkshopData(sl(), sl()));
+  sl.registerLazySingleton(() => DeleteAllWorkshopData(sl(), sl(), sl()));
   sl.registerLazySingleton<SettingsRepository>(
     () => SettingsRepositoryImpl(sl()),
   );
@@ -180,7 +188,7 @@ void initCustomersFeature() {
   );
 
   sl.registerLazySingleton<CustomersLocalDataSource>(
-    () => CustomersLocalDataSourceImpl(sl()),
+    () => CustomersLocalDataSourceImpl(sl(), sl()),
   );
   sl.registerLazySingleton<CustomerRepository>(
     () => CustomerRepositoryImpl(sl()),
@@ -208,7 +216,7 @@ void initInventoryFeature() {
   sl.registerLazySingleton(() => const GenerateBarcodeForItem());
 
   sl.registerLazySingleton<InventoryLocalDataSource>(
-    () => InventoryLocalDataSourceImpl(sl()),
+    () => InventoryLocalDataSourceImpl(sl(), sl()),
   );
   sl.registerLazySingleton<InventoryRepository>(
     () => InventoryRepositoryImpl(sl()),
@@ -246,7 +254,7 @@ void initRepairsFeature() {
   sl.registerLazySingleton(() => UpdateRepairStatus(sl(), sl(), sl()));
 
   sl.registerLazySingleton<RepairsLocalDataSource>(
-    () => RepairsLocalDataSourceImpl(sl(), sl()),
+    () => RepairsLocalDataSourceImpl(sl(), sl(), sl()),
   );
   sl.registerLazySingleton<RepairRepository>(() => RepairRepositoryImpl(sl()));
 }
@@ -278,7 +286,7 @@ void initDebtsFeature() {
 
   // Data
   sl.registerLazySingleton<DebtsLocalDataSource>(
-    () => DebtsLocalDataSourceImpl(sl()),
+    () => DebtsLocalDataSourceImpl(sl(), sl()),
   );
   sl.registerLazySingleton<DebtRepository>(() => DebtRepositoryImpl(sl()));
 }

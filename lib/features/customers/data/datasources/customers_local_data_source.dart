@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:warshaty/core/constants/app_constants.dart';
 import 'package:warshaty/core/database/app_database.dart';
+import 'package:warshaty/core/services/widget_sync_service.dart';
 import 'package:warshaty/features/customers/data/models/customer_model.dart';
 import 'package:warshaty/features/customers/domain/entities/customer_entity.dart'; // For CustomerRepairInfo, CustomerPaymentInfo
 
@@ -20,8 +21,9 @@ abstract class CustomersLocalDataSource {
 }
 
 class CustomersLocalDataSourceImpl implements CustomersLocalDataSource {
-  CustomersLocalDataSourceImpl(this._db);
+  CustomersLocalDataSourceImpl(this._db, [this._widgetSyncService]);
   final AppDatabase _db;
+  final WidgetSyncService? _widgetSyncService;
 
   @override
   Stream<List<CustomerModel>> watchAll() {
@@ -65,7 +67,7 @@ class CustomersLocalDataSourceImpl implements CustomersLocalDataSource {
 
   @override
   Future<int> add(CustomerParams params) async {
-    return _db
+    final id = await _db
         .into(_db.customers)
         .insert(
           CustomersCompanion(
@@ -75,6 +77,8 @@ class CustomersLocalDataSourceImpl implements CustomersLocalDataSource {
             notes: Value(params.notes),
           ),
         );
+    await _widgetSyncService?.syncWidget();
+    return id;
   }
 
   @override
@@ -93,6 +97,9 @@ class CustomersLocalDataSourceImpl implements CustomersLocalDataSource {
             notes: Value(params.notes),
           ),
         );
+    if (updated) {
+      await _widgetSyncService?.syncWidget();
+    }
     return updated;
   }
 
@@ -146,6 +153,7 @@ class CustomersLocalDataSourceImpl implements CustomersLocalDataSource {
       // 4. Delete the customer row itself
       await (_db.delete(_db.customers)..where((t) => t.id.equals(id))).go();
     });
+    await _widgetSyncService?.syncWidget();
   }
 
   @override

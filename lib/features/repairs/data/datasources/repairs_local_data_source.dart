@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:warshaty/core/constants/app_constants.dart';
 import 'package:warshaty/core/database/app_database.dart';
+import 'package:warshaty/core/services/widget_sync_service.dart';
 import 'package:warshaty/features/inventory/data/datasources/inventory_local_data_source.dart';
 import 'package:warshaty/features/repairs/data/models/repair_model.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
@@ -39,9 +40,14 @@ abstract class RepairsLocalDataSource {
 }
 
 class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
-  RepairsLocalDataSourceImpl(this._db, this._inventoryLocalDataSource);
+  RepairsLocalDataSourceImpl(
+    this._db,
+    this._inventoryLocalDataSource, [
+    this._widgetSyncService,
+  ]);
   final AppDatabase _db;
   final InventoryLocalDataSource _inventoryLocalDataSource;
+  final WidgetSyncService? _widgetSyncService;
 
   RepairCustomerInfoModel _mapCustomer(Customer c) {
     return RepairCustomerInfoModel(id: c.id, name: c.name, phone: c.phone);
@@ -165,7 +171,7 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
 
   @override
   Future<int> add(RepairParams params) async {
-    return _db
+    final id = await _db
         .into(_db.repairs)
         .insert(
           RepairsCompanion(
@@ -193,6 +199,8 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
             ),
           ),
         );
+    await _widgetSyncService?.syncWidget();
+    return id;
   }
 
   @override
@@ -201,7 +209,7 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
     List<AddRepairPartParams> parts,
     double initialPayment,
   ) async {
-    return _db.transaction(() async {
+    final repairId = await _db.transaction(() async {
       final repairId = await add(repair);
 
       for (final partParams in parts) {
@@ -255,11 +263,13 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
 
       return repairId;
     });
+    await _widgetSyncService?.syncWidget();
+    return repairId;
   }
 
   @override
   Future<bool> updateItem(int id, RepairParams params) async {
-    return _db.transaction(() async {
+    final res = await _db.transaction(() async {
       final existing = await (_db.select(
         _db.repairs,
       )..where((t) => t.id.equals(id))).getSingleOrNull();
@@ -296,6 +306,10 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
           );
       return true;
     });
+    if (res) {
+      await _widgetSyncService?.syncWidget();
+    }
+    return res;
   }
 
   @override
@@ -341,6 +355,7 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
             ),
           );
     });
+    await _widgetSyncService?.syncWidget();
   }
 
   @override
@@ -385,6 +400,7 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
         _db.repairParts,
       )..where((t) => t.id.equals(repairPartId))).go();
     });
+    await _widgetSyncService?.syncWidget();
   }
 
   @override
@@ -422,6 +438,7 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
             repair.copyWith(paidAmount: newPaid, remainingAmount: newRemaining),
           );
     });
+    await _widgetSyncService?.syncWidget();
   }
 
   @override
@@ -455,6 +472,7 @@ class RepairsLocalDataSourceImpl implements RepairsLocalDataSource {
       )..where((t) => t.repairId.equals(id))).go();
       await (_db.delete(_db.repairs)..where((t) => t.id.equals(id))).go();
     });
+    await _widgetSyncService?.syncWidget();
   }
 
   @override

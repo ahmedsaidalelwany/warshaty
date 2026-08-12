@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:warshaty/core/database/app_database.dart';
+import 'package:warshaty/core/services/widget_sync_service.dart';
 import 'package:warshaty/features/debts/data/models/debt_model.dart';
 import 'package:warshaty/features/debts/data/models/scheduled_payment_model.dart';
 
@@ -31,8 +32,9 @@ abstract class DebtsLocalDataSource {
 }
 
 class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
-  DebtsLocalDataSourceImpl(this._db);
+  DebtsLocalDataSourceImpl(this._db, [this._widgetSyncService]);
   final AppDatabase _db;
+  final WidgetSyncService? _widgetSyncService;
 
   DebtCustomerInfoModel _mapCustomer(Customer c) {
     return DebtCustomerInfoModel(id: c.id, name: c.name, phone: c.phone);
@@ -194,6 +196,7 @@ class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
         remainingPayment -= amountToApply;
       }
     });
+    await _widgetSyncService?.syncWidget();
   }
 
   @override
@@ -267,6 +270,7 @@ class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
             notes: Value(notes),
           ),
         );
+    await _widgetSyncService?.syncWidget();
   }
 
   @override
@@ -294,6 +298,7 @@ class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
         'Confirmed Scheduled Payment: ${scheduled.notes ?? ''}',
       );
     });
+    await _widgetSyncService?.syncWidget();
   }
 
   @override
@@ -367,5 +372,6 @@ class DebtsLocalDataSourceImpl implements DebtsLocalDataSource {
         _db.payments,
       )..where((t) => t.id.equals(paymentId))).go();
     });
+    await _widgetSyncService?.syncWidget();
   }
 }

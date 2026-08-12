@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:warshaty/core/constants/app_constants.dart';
 import 'package:warshaty/core/database/app_database.dart';
+import 'package:warshaty/core/services/widget_sync_service.dart';
 import 'package:warshaty/features/inventory/data/models/inventory_item_model.dart';
 import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
 
@@ -19,8 +20,9 @@ abstract class InventoryLocalDataSource {
 }
 
 class InventoryLocalDataSourceImpl implements InventoryLocalDataSource {
-  InventoryLocalDataSourceImpl(this._db);
+  InventoryLocalDataSourceImpl(this._db, [this._widgetSyncService]);
   final AppDatabase _db;
+  final WidgetSyncService? _widgetSyncService;
 
   @override
   Stream<List<InventoryItemModel>> watchAll() {
@@ -72,7 +74,7 @@ class InventoryLocalDataSourceImpl implements InventoryLocalDataSource {
 
   @override
   Future<int> add(InventoryItemParams params) async {
-    return _db
+    final id = await _db
         .into(_db.inventory)
         .insert(
           InventoryCompanion(
@@ -86,6 +88,8 @@ class InventoryLocalDataSourceImpl implements InventoryLocalDataSource {
             notes: Value(params.notes),
           ),
         );
+    await _widgetSyncService?.syncWidget();
+    return id;
   }
 
   @override
@@ -108,6 +112,9 @@ class InventoryLocalDataSourceImpl implements InventoryLocalDataSource {
             notes: Value(params.notes),
           ),
         );
+    if (updated) {
+      await _widgetSyncService?.syncWidget();
+    }
     return updated;
   }
 
@@ -124,11 +131,15 @@ class InventoryLocalDataSourceImpl implements InventoryLocalDataSource {
     final updated = await _db
         .update(_db.inventory)
         .replace(existing.copyWith(quantity: newQty));
+    if (updated) {
+      await _widgetSyncService?.syncWidget();
+    }
     return updated;
   }
 
   @override
   Future<void> deleteItem(int id) async {
     await (_db.delete(_db.inventory)..where((t) => t.id.equals(id))).go();
+    await _widgetSyncService?.syncWidget();
   }
 }

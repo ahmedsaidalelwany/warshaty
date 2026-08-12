@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <!-- Header -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Warshaty | ورشتي"
+        android:textColor="#CDB4DB"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <!-- Top Row: Financial Highlights -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <!-- Total Debt -->
+        <LinearLayout
+            android:id="@+id/widget_container_debt"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/widget_card_red"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/lbl_total_debt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="إجمالي الديون"
+                android:textColor="#F38BA8"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/txt_total_debt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0.00 ج.م"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Today Revenue -->
+        <LinearLayout
+            android:id="@+id/widget_container_revenue"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/widget_card_green"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/lbl_today_revenue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="إيراد اليوم"
+                android:textColor="#A6E3A1"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/txt_today_revenue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0.00 ج.م"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Middle Row: Operations & Payments -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+        <!-- Active Operations -->
+        <LinearLayout
+            android:id="@+id/widget_container_ops"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/widget_card_bg"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/lbl_active_ops"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="عمليات نشطة"
+                android:textColor="#89B4FA"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/txt_active_ops"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Overdue Payments -->
+        <LinearLayout
+            android:id="@+id/widget_container_overdue"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/widget_card_bg"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/lbl_overdue_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="متأخرات"
+                android:textColor="#FAB387"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/txt_overdue_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Bottom Row: Inventory, Customers & Next Payment -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+        <!-- Next Payment -->
+        <LinearLayout
+            android:id="@+id/widget_container_next_payment"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/widget_card_bg"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/lbl_next_payment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="القسط القادم"
+                android:textColor="#CDB4DB"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/txt_next_payment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0.00 ج.م"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Low Stock -->
+        <LinearLayout
+            android:id="@+id/widget_container_low_stock"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.8"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/widget_card_bg"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/lbl_low_stock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="مخزون منخفض"
+                android:textColor="#F9E2AF"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/txt_low_stock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Customer Count -->
+        <LinearLayout
+            android:id="@+id/widget_container_customers"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.8"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/widget_card_bg"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/lbl_customer_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="العملاء"
+                android:textColor="#94E2D5"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/txt_customer_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>
