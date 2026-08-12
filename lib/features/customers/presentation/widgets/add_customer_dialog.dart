@@ -37,22 +37,23 @@ void showAddCustomerDialog(BuildContext context, {CustomerEntity? existing}) {
                 AppTextField(
                   label: l10n.customerName,
                   controller: nameController,
-                  validator: (val) => val == null || val.trim().isEmpty ? l10n.requiredField : null,
+                  validator: (val) => val == null || val.trim().isEmpty
+                      ? l10n.requiredField
+                      : null,
                 ),
                 AppTextField(
                   label: l10n.phone,
                   controller: phoneController,
                   keyboardType: TextInputType.phone,
-                  validator: (val) => val == null || val.trim().isEmpty ? l10n.requiredField : null,
+                  validator: (val) => val == null || val.trim().isEmpty
+                      ? l10n.requiredField
+                      : null,
                 ),
                 AppTextField(
                   label: l10n.address,
                   controller: addressController,
                 ),
-                AppTextField(
-                  label: l10n.notes,
-                  controller: notesController,
-                ),
+                AppTextField(label: l10n.notes, controller: notesController),
               ],
             ),
           ),
@@ -69,12 +70,16 @@ void showAddCustomerDialog(BuildContext context, {CustomerEntity? existing}) {
                 final params = CustomerParams(
                   name: nameController.text.trim(),
                   phone: phoneController.text.trim(),
-                  address: addressController.text.trim().isEmpty ? null : addressController.text.trim(),
-                  notes: notesController.text.trim().isEmpty ? null : notesController.text.trim(),
+                  address: addressController.text.trim().isEmpty
+                      ? null
+                      : addressController.text.trim(),
+                  notes: notesController.text.trim().isEmpty
+                      ? null
+                      : notesController.text.trim(),
                 );
 
                 final customersCubit = context.read<CustomersCubit>();
-                
+
                 if (isEdit) {
                   await customersCubit.update(existing.id, params);
                 } else {

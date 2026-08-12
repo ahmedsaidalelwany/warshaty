@@ -2,11 +2,15 @@
 ///
 /// Completely independent of Drift or Flutter frameworks.
 class InventoryItemEntity {
-
   const InventoryItemEntity({
     required this.id,
     required this.name,
-    required this.quantity, required this.minQuantity, required this.purchasePrice, required this.sellingPrice, required this.createdAt, this.partNumber,
+    required this.quantity,
+    required this.minQuantity,
+    required this.purchasePrice,
+    required this.sellingPrice,
+    required this.createdAt,
+    this.partNumber,
     this.barcode,
     this.notes,
   });
@@ -27,7 +31,6 @@ class InventoryItemEntity {
 
 /// Parameters required to create or update an inventory item.
 class InventoryItemParams {
-
   const InventoryItemParams({
     required this.name,
     required this.quantity,

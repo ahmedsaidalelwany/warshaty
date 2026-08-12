@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:warshaty/core/di/injection_container.dart';
 import 'package:warshaty/core/l10n/l10n_extension.dart';
 import 'package:warshaty/core/utils/responsive.dart';
 import 'package:warshaty/core/widgets/app_card.dart';
 import 'package:warshaty/core/widgets/app_text_field.dart';
 import 'package:warshaty/core/widgets/snackbar_helper.dart';
 import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
+import 'package:warshaty/features/inventory/domain/usecases/find_inventory_item_by_barcode.dart';
 import 'package:warshaty/features/inventory/presentation/cubit/inventory_cubit.dart';
 import 'package:warshaty/features/inventory/presentation/cubit/inventory_state.dart';
 import 'package:warshaty/features/inventory/presentation/screens/barcode_scanner_screen.dart';
 import 'package:warshaty/features/inventory/presentation/widgets/add_inventory_dialog.dart';
-import 'package:warshaty/features/inventory/domain/usecases/find_inventory_item_by_barcode.dart';
-import 'package:warshaty/core/di/injection_container.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -37,14 +37,17 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final padding = Responsive.pagePadding(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.inventory),
-      ),
+      appBar: AppBar(title: Text(l10n.inventory)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showAddInventoryDialog(context),
         icon: Icon(Icons.add, size: 22.sp),
-        label: Text(l10n.addPartTitle, style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+        label: Text(
+          l10n.addPartTitle,
+          style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.r),
+        ),
       ),
       body: SafeArea(
         child: Padding(
@@ -64,19 +67,27 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   icon: const Icon(Icons.qr_code_scanner),
                   onPressed: () async {
                     final result = await Navigator.of(context).push<String>(
-                          MaterialPageRoute(builder: (_) => const BarcodeScannerScreen()),
-                        );
-                    if (result != null && result is String) {
+                      MaterialPageRoute(
+                        builder: (_) => const BarcodeScannerScreen(),
+                      ),
+                    );
+                    if (result != null) {
                       final findUseCase = sl<FindInventoryItemByBarcode>();
                       final itemResult = await findUseCase(result);
                       if (context.mounted) {
                         itemResult.fold(
-                          (l) => SnackbarHelper.showError(context, 'Barcode not found'),
+                          (l) => SnackbarHelper.showError(
+                            context,
+                            'Barcode not found',
+                          ),
                           (item) {
                             if (item != null) {
                               showAddInventoryDialog(context, existing: item);
                             } else {
-                              SnackbarHelper.showError(context, 'Barcode not found');
+                              SnackbarHelper.showError(
+                                context,
+                                'Barcode not found',
+                              );
                             }
                           },
                         );
@@ -101,7 +112,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     if (state is InventoryLoading) {
                       return const Center(child: CircularProgressIndicator());
                     } else if (state is InventoryError) {
-                      return Center(child: Text('Error: ${state.message}', style: TextStyle(fontSize: 14.sp)));
+                      return Center(
+                        child: Text(
+                          context.l10n.errorMessage(state.message),
+                          style: TextStyle(fontSize: 14.sp),
+                        ),
+                      );
                     } else if (state is InventoryLoaded) {
                       final filtered = state.items;
 
@@ -109,22 +125,29 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         return Center(
                           child: Text(
                             l10n.noInventory,
-                            style: TextStyle(color: Theme.of(context).disabledColor, fontSize: 14.sp),
+                            style: TextStyle(
+                              color: Theme.of(context).disabledColor,
+                              fontSize: 14.sp,
+                            ),
                           ),
                         );
                       }
 
                       if (isTablet) {
                         return GridView.builder(
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            childAspectRatio: 2.8,
-                            crossAxisSpacing: 12.w,
-                            mainAxisSpacing: 12.h,
-                          ),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                childAspectRatio: 2.8,
+                                crossAxisSpacing: 12.w,
+                                mainAxisSpacing: 12.h,
+                              ),
                           itemCount: filtered.length,
                           itemBuilder: (context, index) {
-                            return _buildInventoryCard(context, filtered[index]);
+                            return _buildInventoryCard(
+                              context,
+                              filtered[index],
+                            );
                           },
                         );
                       }
@@ -149,7 +172,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
   Widget _buildInventoryCard(BuildContext context, InventoryItemEntity item) {
     final l10n = context.l10n;
-    
+
     return AppCard(
       onTap: () => showAddInventoryDialog(context, existing: item),
       child: ListTile(
@@ -169,16 +192,26 @@ class _InventoryScreenState extends State<InventoryScreen> {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.error.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Text(
                   l10n.lowStockWarning,
-                  style: TextStyle(fontSize: 10.sp, color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 10.sp,
+                    color: Theme.of(context).colorScheme.error,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             IconButton(
-              icon: Icon(Icons.edit_outlined, size: 20.sp, color: Theme.of(context).colorScheme.primary),
+              icon: Icon(
+                Icons.edit_outlined,
+                size: 20.sp,
+                color: Theme.of(context).colorScheme.primary,
+              ),
               onPressed: () => showAddInventoryDialog(context, existing: item),
             ),
           ],

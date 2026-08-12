@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppCard extends StatelessWidget {
-
   const AppCard({
-    required this.child, super.key,
+    required this.child,
+    super.key,
     this.padding,
     this.onTap,
     this.color,
@@ -23,10 +23,12 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? Theme.of(context).cardTheme.color,
         borderRadius: BorderRadius.circular(16.r),
-        border: border ?? Border.all(
-          color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-          width: 1.r,
-        ),
+        border:
+            border ??
+            Border.all(
+              color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+              width: 1.r,
+            ),
       ),
       child: Material(
         color: Colors.transparent,

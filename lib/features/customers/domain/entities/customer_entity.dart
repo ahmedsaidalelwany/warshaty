@@ -3,12 +3,12 @@
 /// This is the domain representation — completely independent of Drift,
 /// Flutter, or any framework. Used across domain and presentation layers.
 class CustomerEntity {
-
   const CustomerEntity({
     required this.id,
     required this.name,
     required this.phone,
-    required this.createdAt, this.address,
+    required this.createdAt,
+    this.address,
     this.notes,
   });
   final int id;
@@ -23,7 +23,6 @@ class CustomerEntity {
 ///
 /// Separates the "input" shape from the "stored" shape ([CustomerEntity]).
 class CustomerParams {
-
   const CustomerParams({
     required this.name,
     required this.phone,
@@ -38,7 +37,6 @@ class CustomerParams {
 
 /// Localized aggregate for a repair belonging to a customer.
 class CustomerRepairInfo {
-
   const CustomerRepairInfo({
     required this.id,
     required this.bikeModel,
@@ -57,11 +55,11 @@ class CustomerRepairInfo {
 
 /// Localized aggregate for a payment belonging to a customer.
 class CustomerPaymentInfo {
-
   const CustomerPaymentInfo({
     required this.id,
     required this.amount,
-    required this.paymentDate, this.notes,
+    required this.paymentDate,
+    this.notes,
   });
   final int id;
   final double amount;

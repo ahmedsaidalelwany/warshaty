@@ -12,11 +12,11 @@ import 'package:warshaty/core/widgets/app_text_field.dart';
 import 'package:warshaty/core/widgets/snackbar_helper.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_status.dart';
+import 'package:warshaty/features/repairs/domain/entities/operation_type.dart';
 import 'package:warshaty/features/repairs/presentation/cubit/repair_details_cubit.dart';
 import 'package:warshaty/features/repairs/presentation/cubit/repair_details_state.dart';
 
 class RepairDetailsScreen extends StatelessWidget {
-
   const RepairDetailsScreen({required this.repairId, super.key});
   final int repairId;
 
@@ -37,9 +37,20 @@ class RepairDetailsScreen extends StatelessWidget {
       },
       builder: (context, state) {
         if (state is RepairDetailsLoading || state is RepairDetailsInitial) {
-          return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+          return Scaffold(
+            appBar: AppBar(),
+            body: const Center(child: CircularProgressIndicator()),
+          );
         } else if (state is RepairDetailsError) {
-          return Scaffold(appBar: AppBar(), body: Center(child: Text('Error: ${state.message}', style: TextStyle(fontSize: 14.sp))));
+          return Scaffold(
+            appBar: AppBar(),
+            body: Center(
+              child: Text(
+                context.l10n.errorMessage(state.message),
+                style: TextStyle(fontSize: 14.sp),
+              ),
+            ),
+          );
         } else if (state is RepairDetailsLoaded) {
           final repair = state.repair;
           final customer = repair.customer;
@@ -56,12 +67,24 @@ class RepairDetailsScreen extends StatelessWidget {
                     showDialog(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: Text(l10n.delete, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
-                        content: Text(l10n.deleteConfirm, style: TextStyle(fontSize: 14.sp)),
+                        title: Text(
+                          l10n.delete,
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        content: Text(
+                          l10n.deleteConfirm,
+                          style: TextStyle(fontSize: 14.sp),
+                        ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx),
-                            child: Text(l10n.cancel, style: TextStyle(fontSize: 14.sp)),
+                            child: Text(
+                              l10n.cancel,
+                              style: TextStyle(fontSize: 14.sp),
+                            ),
                           ),
                           TextButton(
                             onPressed: () async {
@@ -69,7 +92,10 @@ class RepairDetailsScreen extends StatelessWidget {
                               context.read<RepairDetailsCubit>().delete();
                               context.pop();
                             },
-                            child: Text(l10n.delete, style: TextStyle(fontSize: 14.sp)),
+                            child: Text(
+                              l10n.delete,
+                              style: TextStyle(fontSize: 14.sp),
+                            ),
                           ),
                         ],
                       ),
@@ -99,36 +125,53 @@ class RepairDetailsScreen extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                repair.bikeModel,
+                                repair.operationType ==
+                                        OperationType.maintenance
+                                    ? repair.bikeModel
+                                    : (repair.operationType ==
+                                              OperationType.sparePartSale
+                                          ? l10n.operationSparePartSale
+                                          : l10n.operationOilChange),
                                 style: TextStyle(
                                   fontSize: isTablet ? 24.sp : 20.sp,
                                   fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).colorScheme.onPrimary,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimary,
                                 ),
                               ),
                               Text(
                                 dateTimeService.formatDate(repair.createdAt),
                                 style: TextStyle(
                                   fontSize: 12.sp,
-                                  color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.8),
+                                  color: Theme.of(context).colorScheme.onPrimary
+                                      .withValues(alpha: 0.8),
                                 ),
                               ),
                             ],
                           ),
-                          if (repair.bikePlate != null && repair.bikePlate!.isNotEmpty) ...[
+                          if (repair.operationType ==
+                                  OperationType.maintenance &&
+                              repair.bikePlate != null &&
+                              repair.bikePlate!.isNotEmpty) ...[
                             SizedBox(height: 4.h),
                             Text(
                               '${l10n.bikePlate}: ${repair.bikePlate}',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.8),
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onPrimary.withValues(alpha: 0.8),
                                 fontSize: 13.sp,
                               ),
                             ),
                           ],
                           SizedBox(height: 16.h),
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16.w,
+                              vertical: 4.h,
+                            ),
                             decoration: BoxDecoration(
                               color: Theme.of(context).colorScheme.onPrimary,
                               borderRadius: BorderRadius.circular(12.r),
@@ -137,21 +180,38 @@ class RepairDetailsScreen extends StatelessWidget {
                               child: DropdownButton<RepairStatus>(
                                 value: repair.status,
                                 isExpanded: true,
-                                icon: Icon(Icons.keyboard_arrow_down, color: Theme.of(context).colorScheme.primary),
+                                icon: Icon(
+                                  Icons.keyboard_arrow_down,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.primary,
                                   fontSize: 14.sp,
                                   fontWeight: FontWeight.bold,
                                 ),
                                 items: [
-                                  DropdownMenuItem(value: RepairStatus.pending, child: Text(l10n.statusPending)),
-                                  DropdownMenuItem(value: RepairStatus.inProgress, child: Text(l10n.statusInProgress)),
-                                  DropdownMenuItem(value: RepairStatus.completed, child: Text(l10n.statusCompleted)),
-                                  DropdownMenuItem(value: RepairStatus.delivered, child: Text(l10n.statusDelivered)),
+                                  DropdownMenuItem(
+                                    value: RepairStatus.pending,
+                                    child: Text(l10n.statusPending),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: RepairStatus.inProgress,
+                                    child: Text(l10n.statusInProgress),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: RepairStatus.completed,
+                                    child: Text(l10n.statusCompleted),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: RepairStatus.delivered,
+                                    child: Text(l10n.statusDelivered),
+                                  ),
                                 ],
                                 onChanged: (newStatus) {
                                   if (newStatus != null) {
-                                    context.read<RepairDetailsCubit>().updateStatus(newStatus);
+                                    context
+                                        .read<RepairDetailsCubit>()
+                                        .updateStatus(newStatus);
                                   }
                                 },
                               ),
@@ -168,91 +228,207 @@ class RepairDetailsScreen extends StatelessWidget {
                       child: ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: Icon(Icons.person_rounded, size: 28.sp),
-                        title: Text(customer.name, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp)),
-                        subtitle: Text(customer.phone, style: TextStyle(fontSize: 13.sp)),
-                        trailing: Icon(Icons.chevron_right_rounded, size: 20.sp),
+                        title: Text(
+                          customer.name,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15.sp,
+                          ),
+                        ),
+                        subtitle: Text(
+                          customer.phone,
+                          style: TextStyle(fontSize: 13.sp),
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          size: 20.sp,
+                        ),
                       ),
                     ),
 
                     SizedBox(height: 16.h),
 
                     // Problem Description Card
-                    AppCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l10n.problemDescription, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
-                          SizedBox(height: 6.h),
-                          Text(repair.problemDescription, style: TextStyle(fontSize: 15.sp)),
-                        ],
+                    if (repair.operationType == OperationType.maintenance) ...[
+                      AppCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.problemDescription,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14.sp,
+                              ),
+                            ),
+                            SizedBox(height: 6.h),
+                            Text(
+                              repair.problemDescription,
+                              style: TextStyle(fontSize: 15.sp),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-
-                    SizedBox(height: 20.h),
+                      SizedBox(height: 20.h),
+                    ],
 
                     // Used Parts List
-                    Text(
-                      '${l10n.usedParts} (${parts.length})',
-                      style: TextStyle(fontSize: isTablet ? 20.sp : 16.sp, fontWeight: FontWeight.bold),
-                    ),
-                    SizedBox(height: 8.h),
-
-                    if (parts.isEmpty)
-                      AppCard(
-                        child: Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(12.w),
-                            child: Text(l10n.noPartsRecorded, style: TextStyle(color: Theme.of(context).disabledColor, fontSize: 13.sp)),
-                          ),
+                    if (repair.operationType == OperationType.maintenance ||
+                        repair.operationType ==
+                            OperationType.sparePartSale) ...[
+                      Text(
+                        '${repair.operationType == OperationType.sparePartSale ? l10n.selectedParts : l10n.usedParts} (${parts.length})',
+                        style: TextStyle(
+                          fontSize: isTablet ? 20.sp : 16.sp,
+                          fontWeight: FontWeight.bold,
                         ),
-                      )
-                    else
-                      ...parts.map((p) {
-                        return AppCard(
-                          child: ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(p.partName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp)),
-                            subtitle: Text('${p.quantity} x ${p.unitPrice.toStringAsFixed(0)} ${l10n.currency}', style: TextStyle(fontSize: 13.sp)),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  '${p.totalPrice.toStringAsFixed(0)} ${l10n.currency}',
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                      ),
+                      SizedBox(height: 8.h),
+
+                      if (parts.isEmpty)
+                        AppCard(
+                          child: Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(12.w),
+                              child: Text(
+                                l10n.noPartsRecorded,
+                                style: TextStyle(
+                                  color: Theme.of(context).disabledColor,
+                                  fontSize: 13.sp,
                                 ),
-                                IconButton(
-                                  icon: Icon(Icons.close, size: 20.sp, color: Theme.of(context).colorScheme.error),
-                                  onPressed: () {
-                                    context.read<RepairDetailsCubit>().removePart(p.id);
-                                  },
-                                ),
-                              ],
+                              ),
                             ),
                           ),
-                        );
-                      }),
+                        )
+                      else
+                        ...parts.map((p) {
+                          return AppCard(
+                            child: ListTile(
+                              title: Text(
+                                p.partName,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15.sp,
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${p.quantity} x ${p.unitPrice.toStringAsFixed(0)} ${l10n.currency}',
+                                style: TextStyle(fontSize: 13.sp),
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '${p.totalPrice.toStringAsFixed(0)} ${l10n.currency}',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14.sp,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: Icon(
+                                      Icons.close,
+                                      size: 20.sp,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.error,
+                                    ),
+                                    onPressed: () {
+                                      context
+                                          .read<RepairDetailsCubit>()
+                                          .removePart(p.id);
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
+                      SizedBox(height: 20.h),
+                    ],
 
-                    SizedBox(height: 20.h),
+                    if (repair.operationType == OperationType.oilChange) ...[
+                      Text(
+                        l10n.oilDetails,
+                        style: TextStyle(
+                          fontSize: isTablet ? 20.sp : 16.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(height: 8.h),
+                      AppCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildSummaryRow(
+                              l10n.oilType,
+                              repair.oilType ?? '-',
+                            ),
+                            SizedBox(height: 8.h),
+                            _buildSummaryRow(
+                              l10n.quantity,
+                              '${repair.oilQuantity?.toStringAsFixed(0) ?? "0"}',
+                            ),
+                            SizedBox(height: 8.h),
+                            _buildSummaryRow(
+                              l10n.unitPrice,
+                              '${repair.oilPrice?.toStringAsFixed(0) ?? "0"} ${l10n.currency}',
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 20.h),
+                    ],
 
                     // Cost & Financial Summary Card
                     AppCard(
                       color: Theme.of(context).colorScheme.surfaceContainerHigh,
                       child: Column(
                         children: [
-                          _buildSummaryRow(l10n.laborCost, '${repair.laborCost.toStringAsFixed(0)} ${l10n.currency}'),
-                          SizedBox(height: 8.h),
-                          _buildSummaryRow(l10n.partsCost, '${repair.partsCost.toStringAsFixed(0)} ${l10n.currency}'),
+                          if (repair.operationType ==
+                                  OperationType.maintenance ||
+                              repair.operationType ==
+                                  OperationType.oilChange) ...[
+                            _buildSummaryRow(
+                              l10n.laborCost,
+                              '${repair.laborCost.toStringAsFixed(0)} ${l10n.currency}',
+                            ),
+                            SizedBox(height: 8.h),
+                          ],
+                          if (repair.operationType !=
+                              OperationType.oilChange) ...[
+                            _buildSummaryRow(
+                              l10n.partsCost,
+                              '${repair.partsCost.toStringAsFixed(0)} ${l10n.currency}',
+                            ),
+                          ],
+                          if (repair.operationType ==
+                              OperationType.oilChange) ...[
+                            _buildSummaryRow(
+                              l10n.oilCost,
+                              '${((repair.oilQuantity ?? 0) * (repair.oilPrice ?? 0)).toStringAsFixed(0)} ${l10n.currency}',
+                            ),
+                          ],
                           Divider(height: 20.h),
-                          _buildSummaryRow(l10n.totalCost, '${repair.totalCost.toStringAsFixed(0)} ${l10n.currency}', isBold: true),
+                          _buildSummaryRow(
+                            l10n.totalCost,
+                            '${repair.totalCost.toStringAsFixed(0)} ${l10n.currency}',
+                            isBold: true,
+                          ),
                           SizedBox(height: 8.h),
-                          _buildSummaryRow(l10n.paidAmount, '${repair.paidAmount.toStringAsFixed(0)} ${l10n.currency}'),
+                          _buildSummaryRow(
+                            l10n.paidAmount,
+                            '${repair.paidAmount.toStringAsFixed(0)} ${l10n.currency}',
+                          ),
                           SizedBox(height: 8.h),
-                          _buildSummaryRow(l10n.remainingAmount, '${repair.remainingAmount.toStringAsFixed(0)} ${l10n.currency}', isBold: true),
+                          _buildSummaryRow(
+                            l10n.remainingAmount,
+                            '${repair.remainingAmount.toStringAsFixed(0)} ${l10n.currency}',
+                            isBold: true,
+                          ),
                         ],
                       ),
                     ),
-
-                    SizedBox(height: 20.h),
 
                     // Record Payment Button
                     if (repair.remainingAmount > 0)
@@ -261,7 +437,8 @@ class RepairDetailsScreen extends StatelessWidget {
                         child: AppButton(
                           text: l10n.recordPayment,
                           icon: Icons.payments_rounded,
-                          onPressed: () => _showRecordPaymentDialog(context, repair),
+                          onPressed: () =>
+                              _showRecordPaymentDialog(context, repair),
                         ),
                       ),
 
@@ -270,7 +447,10 @@ class RepairDetailsScreen extends StatelessWidget {
                     // Repair Payment History Log
                     Text(
                       '${l10n.paymentHistory} (${payments.length})',
-                      style: TextStyle(fontSize: isTablet ? 20.sp : 16.sp, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: isTablet ? 20.sp : 16.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     SizedBox(height: 8.h),
 
@@ -279,7 +459,13 @@ class RepairDetailsScreen extends StatelessWidget {
                         child: Center(
                           child: Padding(
                             padding: EdgeInsets.all(12.w),
-                            child: Text(l10n.noPaymentHistory, style: TextStyle(color: Theme.of(context).disabledColor, fontSize: 13.sp)),
+                            child: Text(
+                              l10n.noPaymentHistory,
+                              style: TextStyle(
+                                color: Theme.of(context).disabledColor,
+                                fontSize: 13.sp,
+                              ),
+                            ),
                           ),
                         ),
                       )
@@ -290,12 +476,23 @@ class RepairDetailsScreen extends StatelessWidget {
                             contentPadding: EdgeInsets.zero,
                             title: Text(
                               '${pm.amount.toStringAsFixed(0)} ${l10n.currency}',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15.sp,
+                              ),
                             ),
-                            subtitle: Text(pm.notes ?? l10n.paymentReceived, style: TextStyle(fontSize: 13.sp)),
+                            subtitle: Text(
+                              pm.notes ?? l10n.paymentReceived,
+                              style: TextStyle(fontSize: 13.sp),
+                            ),
                             trailing: Text(
                               dateTimeService.formatDate(pm.paymentDate),
-                              style: TextStyle(fontSize: 12.sp, color: Theme.of(context).textTheme.bodySmall?.color),
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: Theme.of(
+                                  context,
+                                ).textTheme.bodySmall?.color,
+                              ),
                             ),
                           ),
                         );
@@ -317,7 +514,13 @@ class RepairDetailsScreen extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal, fontSize: isBold ? 15.sp : 14.sp)),
+        Text(
+          label,
+          style: TextStyle(
+            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            fontSize: isBold ? 15.sp : 14.sp,
+          ),
+        ),
         Text(
           value,
           style: TextStyle(
@@ -332,7 +535,9 @@ class RepairDetailsScreen extends StatelessWidget {
   void _showRecordPaymentDialog(BuildContext context, RepairEntity repair) {
     final l10n = context.l10n;
     var isPaidInFull = false;
-    final amountController = TextEditingController(text: repair.remainingAmount.toStringAsFixed(0));
+    final amountController = TextEditingController(
+      text: repair.remainingAmount.toStringAsFixed(0),
+    );
     final notesController = TextEditingController();
     final formKey = GlobalKey<FormState>();
 
@@ -343,10 +548,16 @@ class RepairDetailsScreen extends StatelessWidget {
           builder: (dialogContext, setDialogState) {
             final remainingAfter = isPaidInFull
                 ? 0.0
-                : (repair.remainingAmount - (double.tryParse(amountController.text.trim()) ?? 0.0)).clamp(0.0, 999999.0);
+                : (repair.remainingAmount -
+                          (double.tryParse(amountController.text.trim()) ??
+                              0.0))
+                      .clamp(0.0, 999999.0);
 
             return AlertDialog(
-              title: Text(l10n.recordPayment, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
+              title: Text(
+                l10n.recordPayment,
+                style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+              ),
               content: SingleChildScrollView(
                 child: Form(
                   key: formKey,
@@ -357,11 +568,17 @@ class RepairDetailsScreen extends StatelessWidget {
                         segments: [
                           ButtonSegment<bool>(
                             value: false,
-                            label: Text(l10n.partialPayment, style: TextStyle(fontSize: 13.sp)),
+                            label: Text(
+                              l10n.partialPayment,
+                              style: TextStyle(fontSize: 13.sp),
+                            ),
                           ),
                           ButtonSegment<bool>(
                             value: true,
-                            label: Text(l10n.paidInFull, style: TextStyle(fontSize: 13.sp)),
+                            label: Text(
+                              l10n.paidInFull,
+                              style: TextStyle(fontSize: 13.sp),
+                            ),
                           ),
                         ],
                         selected: {isPaidInFull},
@@ -369,7 +586,8 @@ class RepairDetailsScreen extends StatelessWidget {
                           setDialogState(() {
                             isPaidInFull = selected.first;
                             if (isPaidInFull) {
-                              amountController.text = repair.remainingAmount.toStringAsFixed(0);
+                              amountController.text = repair.remainingAmount
+                                  .toStringAsFixed(0);
                             }
                           });
                         },
@@ -382,7 +600,8 @@ class RepairDetailsScreen extends StatelessWidget {
                         keyboardType: TextInputType.number,
                         onChanged: (_) => setDialogState(() {}),
                         validator: (val) {
-                          if (val == null || double.tryParse(val) == null) return l10n.invalidNumber;
+                          if (val == null || double.tryParse(val) == null)
+                            return l10n.invalidNumber;
                           final amt = double.parse(val);
                           if (amt <= 0) return l10n.invalidNumber;
                           return null;
@@ -392,19 +611,28 @@ class RepairDetailsScreen extends StatelessWidget {
                       Container(
                         padding: EdgeInsets.all(12.w),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(l10n.remainingAmount, style: TextStyle(fontSize: 14.sp)),
+                            Text(
+                              l10n.remainingAmount,
+                              style: TextStyle(fontSize: 14.sp),
+                            ),
                             Text(
                               '${remainingAfter.toStringAsFixed(0)} ${l10n.currency}',
                               style: TextStyle(
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.bold,
-                                color: remainingAfter > 0 ? Theme.of(context).colorScheme.error : Theme.of(context).textTheme.bodyLarge?.color,
+                                color: remainingAfter > 0
+                                    ? Theme.of(context).colorScheme.error
+                                    : Theme.of(
+                                        context,
+                                      ).textTheme.bodyLarge?.color,
                               ),
                             ),
                           ],
@@ -414,7 +642,9 @@ class RepairDetailsScreen extends StatelessWidget {
                       AppTextField(
                         label: l10n.notes,
                         controller: notesController,
-                        hint: isPaidInFull ? l10n.fullSettlement : l10n.partialPaymentNote,
+                        hint: isPaidInFull
+                            ? l10n.fullSettlement
+                            : l10n.partialPaymentNote,
                       ),
                     ],
                   ),
@@ -429,12 +659,19 @@ class RepairDetailsScreen extends StatelessWidget {
                   text: l10n.save,
                   onPressed: () {
                     if (formKey.currentState?.validate() ?? false) {
-                      final amount = isPaidInFull ? repair.remainingAmount : double.parse(amountController.text.trim());
+                      final amount = isPaidInFull
+                          ? repair.remainingAmount
+                          : double.parse(amountController.text.trim());
                       final notes = notesController.text.trim().isEmpty
-                          ? (isPaidInFull ? l10n.fullSettlement : l10n.partialPaymentNote)
+                          ? (isPaidInFull
+                                ? l10n.fullSettlement
+                                : l10n.partialPaymentNote)
                           : notesController.text.trim();
 
-                      context.read<RepairDetailsCubit>().addPayment(amount, notes);
+                      context.read<RepairDetailsCubit>().addPayment(
+                        amount,
+                        notes,
+                      );
                       Navigator.pop(ctx);
                     }
                   },

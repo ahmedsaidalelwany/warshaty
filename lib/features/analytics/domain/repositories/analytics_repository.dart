@@ -5,6 +5,7 @@ import 'package:warshaty/features/analytics/domain/entities/reports.dart';
 
 abstract class AnalyticsRepository {
   Future<Either<Failure, RevenueReport>> getRevenueReport(DateRange range);
-  Future<Either<Failure, InventoryPerformanceReport>> getInventoryPerformanceReport();
+  Future<Either<Failure, InventoryPerformanceReport>>
+  getInventoryPerformanceReport();
   Future<Either<Failure, CustomerActivityReport>> getCustomerActivityReport();
 }

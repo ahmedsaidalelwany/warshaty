@@ -10,8 +10,14 @@ abstract class DebtRepository {
   Stream<Either<Failure, List<PaymentRecord>>> watchPaymentsHistory();
 
   /// Records a general payment towards a customer's total debt.
-  Future<Either<Failure, void>> recordGeneralPayment(int customerId, double amount, String? notes);
+  Future<Either<Failure, void>> recordGeneralPayment(
+    int customerId,
+    double amount,
+    String? notes,
+  );
 
   /// Gets all payments made by a specific customer.
-  Future<Either<Failure, List<PaymentRecord>>> getPaymentsByCustomer(int customerId);
+  Future<Either<Failure, List<PaymentRecord>>> getPaymentsByCustomer(
+    int customerId,
+  );
 }

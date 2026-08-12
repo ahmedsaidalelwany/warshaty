@@ -5,7 +5,6 @@ import 'package:warshaty/features/dashboard/domain/usecases/dashboard_usecases.d
 import 'package:warshaty/features/dashboard/presentation/cubit/dashboard_state.dart';
 
 class DashboardCubit extends Cubit<DashboardState> {
-
   DashboardCubit(this._getDashboardSummary) : super(DashboardInitial());
   final GetDashboardSummary _getDashboardSummary;
   StreamSubscription<dynamic>? _subscription;

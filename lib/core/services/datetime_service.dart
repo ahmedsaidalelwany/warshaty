@@ -2,7 +2,6 @@ import 'package:intl/intl.dart';
 import 'package:warshaty/l10n/app_localizations.dart';
 
 class IanaTimeZone {
-
   const IanaTimeZone({
     required this.id,
     required this.displayName,
@@ -60,7 +59,6 @@ abstract class DateTimeService {
 }
 
 class DateTimeServiceImpl implements DateTimeService {
-
   DateTimeServiceImpl({
     required this.timeZone,
     required this.isDstEnabled,
@@ -75,7 +73,7 @@ class DateTimeServiceImpl implements DateTimeService {
   @override
   IanaTimeZone get activeTimeZone {
     return supportedTimeZones.firstWhere(
-          (tz) => tz.id == timeZone,
+      (tz) => tz.id == timeZone,
       orElse: () => supportedTimeZones.first, // Africa/Cairo default
     );
   }
@@ -111,7 +109,7 @@ class DateTimeServiceImpl implements DateTimeService {
   @override
   String formatDate(DateTime dt) {
     final adjusted = adjust(dt);
-    return DateFormat('dd/MM/yyyy', 'en').format(adjusted);
+    return DateFormat('dd/MM/yyyy', locale).format(adjusted);
   }
 
   @override
@@ -122,9 +120,7 @@ class DateTimeServiceImpl implements DateTimeService {
     final todayDate = DateTime(nowDt.year, nowDt.month, nowDt.day);
     final targetDate = DateTime(target.year, target.month, target.day);
 
-    final diffDays = targetDate
-        .difference(todayDate)
-        .inDays;
+    final diffDays = targetDate.difference(todayDate).inDays;
 
     if (diffDays == 0) {
       return l10n.today;
@@ -149,49 +145,52 @@ class DateTimeServiceImpl implements DateTimeService {
       // Apply hijri adjustment (offset in days)
       final adjustedDate = adjusted.add(Duration(days: hijriAdjustment));
       final hijri = _gregorianToHijri(
-          adjustedDate.year, adjustedDate.month, adjustedDate.day);
+        adjustedDate.year,
+        adjustedDate.month,
+        adjustedDate.day,
+      );
 
       final hijriMonths = locale == 'ar'
           ? [
-        'محرم',
-        'صفر',
-        'ربيع الأول',
-        'ربيع الثاني',
-        'جمادى الأولى',
-        'جمادى الثانية',
-        'رجب',
-        'شعبان',
-        'رمضان',
-        'شوال',
-        'ذو القعدة',
-        'ذو الحجة'
-      ]
+              'محرم',
+              'صفر',
+              'ربيع الأول',
+              'ربيع الثاني',
+              'جمادى الأولى',
+              'جمادى الثانية',
+              'رجب',
+              'شعبان',
+              'رمضان',
+              'شوال',
+              'ذو القعدة',
+              'ذو الحجة',
+            ]
           : [
-        'Muharram',
-        'Safar',
-        "Rabi' al-awwal",
-        "Rabi' al-thani",
-        'Jumada al-ula',
-        'Jumada al-thaniya',
-        'Rajab',
-        "Sha'ban",
-        'Ramadan',
-        'Shawwal',
-        "Dhu al-Qi'dah",
-        'Dhu al-Hijjah'
-      ];
+              'Muharram',
+              'Safar',
+              "Rabi' al-awwal",
+              "Rabi' al-thani",
+              'Jumada al-ula',
+              'Jumada al-thaniya',
+              'Rajab',
+              "Sha'ban",
+              'Ramadan',
+              'Shawwal',
+              "Dhu al-Qi'dah",
+              'Dhu al-Hijjah',
+            ];
 
       final month = hijri['month'] ?? 1;
       final day = hijri['day'] ?? 1;
       final year = hijri['year'] ?? 1;
-      
+
       // Ensure month is within valid range
       var safeMonth = month;
       if (safeMonth < 1) safeMonth = 1;
       if (safeMonth > 12) safeMonth = 12;
-      
+
       final monthName = hijriMonths[safeMonth - 1];
-      
+
       return '$day $monthName $year';
     } catch (e) {
       return 'N/A';
@@ -203,34 +202,30 @@ class DateTimeServiceImpl implements DateTimeService {
   Map<String, int> _gregorianToHijri(int gy, int gm, int gd) {
     // Convert Gregorian to Julian Day Number
     var jd = _toJulianDay(gy, gm, gd);
-    
+
     // Convert Julian Day to Hijri
     jd = jd + 1; // Adjustment
-    
+
     final n = jd - 1948440 + 1;
     final q = (n / 10631).floor();
     final r = n % 10631;
-    
+
     var a = (r / 354.36667).floor();
     if (a > 30) a = 30;
-    
+
     final w = r - (354 * a) - ((a * 30.5).floor() - 30);
-    
+
     var m = ((11 * w + 330) / 325).floor();
     if (m > 12) m = 12;
     if (m < 1) m = 1;
-    
+
     var d = w - ((325 * m - 320) ~/ 11) + 1;
     if (d < 1) d = 1;
     if (d > 30) d = 30;
-    
+
     final y = 30 * q + a + 1;
-    
-    return {
-      'year': y,
-      'month': m,
-      'day': d,
-    };
+
+    return {'year': y, 'month': m, 'day': d};
   }
 
   /// Convert Gregorian date to Julian Day Number
@@ -238,8 +233,13 @@ class DateTimeServiceImpl implements DateTimeService {
     final a = ((14 - month) / 12).floor();
     final y = year + 4800 - a;
     final m = month + 12 * a - 3;
-    
-    return day + (153 * m + 2) ~/ 5 + 365 * y + (y / 4).floor() - 
-           (y / 100).floor() + (y / 400).floor() - 32045;
+
+    return day +
+        (153 * m + 2) ~/ 5 +
+        365 * y +
+        (y / 4).floor() -
+        (y / 100).floor() +
+        (y / 400).floor() -
+        32045;
   }
 }

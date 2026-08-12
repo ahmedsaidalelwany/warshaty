@@ -9,7 +9,6 @@ import 'package:warshaty/features/customers/domain/usecases/customer_usecases.da
 import 'package:warshaty/features/customers/presentation/cubit/customers_state.dart';
 
 class CustomersCubit extends Cubit<CustomersState> {
-
   CustomersCubit({
     required this.getCustomers,
     required this.getCustomerDetails,
@@ -29,19 +28,20 @@ class CustomersCubit extends Cubit<CustomersState> {
   final DeleteCustomer deleteCustomer;
   final GetCustomerDebt getCustomerDebt;
 
-  StreamSubscription<Either<Failure, List<CustomerEntity>>>? _customersSubscription;
+  StreamSubscription<Either<Failure, List<CustomerEntity>>>?
+  _customersSubscription;
 
   void loadCustomers() {
     emit(CustomersLoading());
     unawaited(_customersSubscription?.cancel());
-    _customersSubscription = getCustomers(NoParams()).listen(
-      (failureOrCustomers) {
-        failureOrCustomers.fold(
-          (failure) => emit(CustomersError(failure.message)),
-          (customers) => emit(CustomersLoaded(customers)),
-        );
-      },
-    );
+    _customersSubscription = getCustomers(NoParams()).listen((
+      failureOrCustomers,
+    ) {
+      failureOrCustomers.fold(
+        (failure) => emit(CustomersError(failure.message)),
+        (customers) => emit(CustomersLoaded(customers)),
+      );
+    });
   }
 
   Future<void> search(String query) async {
@@ -49,10 +49,10 @@ class CustomersCubit extends Cubit<CustomersState> {
       loadCustomers();
       return;
     }
-    
+
     emit(CustomersLoading());
     unawaited(_customersSubscription?.cancel());
-    
+
     final result = await searchCustomers(query);
     result.fold(
       (failure) => emit(CustomersError(failure.message)),
@@ -62,35 +62,28 @@ class CustomersCubit extends Cubit<CustomersState> {
 
   Future<void> add(CustomerParams params) async {
     final result = await addCustomer(params);
-    result.fold(
-      (failure) => emit(CustomersError(failure.message)),
-      (_) {
-        emit(const CustomerOperationSuccess('Customer added successfully'));
-        loadCustomers();
-      },
-    );
+    result.fold((failure) => emit(CustomersError(failure.message)), (_) {
+      emit(const CustomerOperationSuccess('Customer added successfully'));
+      loadCustomers();
+    });
   }
 
   Future<void> update(int id, CustomerParams params) async {
-    final result = await updateCustomer(UpdateCustomerParams(id: id, params: params));
-    result.fold(
-      (failure) => emit(CustomersError(failure.message)),
-      (_) {
-        emit(const CustomerOperationSuccess('Customer updated successfully'));
-        loadCustomers();
-      },
+    final result = await updateCustomer(
+      UpdateCustomerParams(id: id, params: params),
     );
+    result.fold((failure) => emit(CustomersError(failure.message)), (_) {
+      emit(const CustomerOperationSuccess('Customer updated successfully'));
+      loadCustomers();
+    });
   }
 
   Future<void> delete(int id) async {
     final result = await deleteCustomer(id);
-    result.fold(
-      (failure) => emit(CustomersError(failure.message)),
-      (_) {
-        emit(const CustomerOperationSuccess('Customer deleted successfully'));
-        loadCustomers();
-      },
-    );
+    result.fold((failure) => emit(CustomersError(failure.message)), (_) {
+      emit(const CustomerOperationSuccess('Customer deleted successfully'));
+      loadCustomers();
+    });
   }
 
   @override

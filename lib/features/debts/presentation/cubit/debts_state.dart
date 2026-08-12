@@ -13,7 +13,6 @@ class DebtsInitial extends DebtsState {}
 class DebtsLoading extends DebtsState {}
 
 class DebtsLoaded extends DebtsState {
-
   const DebtsLoaded({
     required this.customerDebts,
     required this.paymentHistory,
@@ -26,7 +25,6 @@ class DebtsLoaded extends DebtsState {
 }
 
 class DebtsError extends DebtsState {
-
   const DebtsError(this.message);
   final String message;
 

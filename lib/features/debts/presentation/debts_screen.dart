@@ -62,7 +62,10 @@ class _DebtsScreenState extends State<DebtsScreen> {
 
                 if (state is DebtsError) {
                   return Center(
-                    child: Text('Error: ${state.message}', style: TextStyle(fontSize: 14.sp)),
+                    child: Text(
+                      context.l10n.errorMessage(state.message),
+                      style: TextStyle(fontSize: 14.sp),
+                    ),
                   );
                 }
 
@@ -90,11 +93,18 @@ class _DebtsScreenState extends State<DebtsScreen> {
     );
   }
 
-  Widget _buildDebtsTab(BuildContext context, List<CustomerDebtSummary> debts, EdgeInsets padding) {
+  Widget _buildDebtsTab(
+    BuildContext context,
+    List<CustomerDebtSummary> debts,
+    EdgeInsets padding,
+  ) {
     final l10n = context.l10n;
     final pendingDebts = debts.where((d) => d.remainingBalance > 0).toList();
     final paidDebts = debts.where((d) => d.remainingBalance == 0).toList();
-    final totalDebtSum = pendingDebts.fold<double>(0, (sum, d) => sum + d.remainingBalance);
+    final totalDebtSum = pendingDebts.fold<double>(
+      0,
+      (sum, d) => sum + d.remainingBalance,
+    );
 
     return SingleChildScrollView(
       padding: padding,
@@ -137,7 +147,9 @@ class _DebtsScreenState extends State<DebtsScreen> {
                 Icon(
                   Icons.account_balance_wallet,
                   size: 40.sp,
-                  color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.8),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onPrimary.withValues(alpha: 0.8),
                 ),
               ],
             ),
@@ -159,13 +171,18 @@ class _DebtsScreenState extends State<DebtsScreen> {
                   padding: EdgeInsets.all(16.w),
                   child: Text(
                     l10n.noPendingDebts,
-                    style: TextStyle(color: Theme.of(context).disabledColor, fontSize: 13.sp),
+                    style: TextStyle(
+                      color: Theme.of(context).disabledColor,
+                      fontSize: 13.sp,
+                    ),
                   ),
                 ),
               ),
             )
           else
-            ...pendingDebts.map((d) => _buildCustomerDebtCard(context, d, isPending: true)),
+            ...pendingDebts.map(
+              (d) => _buildCustomerDebtCard(context, d, isPending: true),
+            ),
 
           SizedBox(height: 28.h),
 
@@ -183,13 +200,18 @@ class _DebtsScreenState extends State<DebtsScreen> {
                   padding: EdgeInsets.all(16.w),
                   child: Text(
                     l10n.noSettledAccounts,
-                    style: TextStyle(color: Theme.of(context).disabledColor, fontSize: 13.sp),
+                    style: TextStyle(
+                      color: Theme.of(context).disabledColor,
+                      fontSize: 13.sp,
+                    ),
                   ),
                 ),
               ),
             )
           else
-            ...paidDebts.map((d) => _buildCustomerDebtCard(context, d, isPending: false)),
+            ...paidDebts.map(
+              (d) => _buildCustomerDebtCard(context, d, isPending: false),
+            ),
 
           SizedBox(height: 16.h),
         ],
@@ -197,7 +219,11 @@ class _DebtsScreenState extends State<DebtsScreen> {
     );
   }
 
-  Widget _buildPaymentsTab(BuildContext context, List<PaymentRecord> payments, EdgeInsets padding) {
+  Widget _buildPaymentsTab(
+    BuildContext context,
+    List<PaymentRecord> payments,
+    EdgeInsets padding,
+  ) {
     final l10n = context.l10n;
     final dateTimeService = sl<DateTimeService>();
 
@@ -205,7 +231,10 @@ class _DebtsScreenState extends State<DebtsScreen> {
       return Center(
         child: Text(
           l10n.noPaymentHistory,
-          style: TextStyle(color: Theme.of(context).disabledColor, fontSize: 14.sp),
+          style: TextStyle(
+            color: Theme.of(context).disabledColor,
+            fontSize: 14.sp,
+          ),
         ),
       );
     }
@@ -215,7 +244,9 @@ class _DebtsScreenState extends State<DebtsScreen> {
       itemCount: payments.length,
       itemBuilder: (context, index) {
         final item = payments[index];
-        final dateStr = dateTimeService.formatDateTime(item.payment.paymentDate);
+        final dateStr = dateTimeService.formatDateTime(
+          item.payment.paymentDate,
+        );
 
         return AppCard(
           child: ListTile(
@@ -224,10 +255,16 @@ class _DebtsScreenState extends State<DebtsScreen> {
               '${item.customer.name} - ${item.payment.amount.toStringAsFixed(0)} ${l10n.currency}',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp),
             ),
-            subtitle: Text(item.payment.notes ?? l10n.paymentReceived, style: TextStyle(fontSize: 13.sp)),
+            subtitle: Text(
+              item.payment.notes ?? l10n.paymentReceived,
+              style: TextStyle(fontSize: 13.sp),
+            ),
             trailing: Text(
               dateStr,
-              style: TextStyle(fontSize: 12.sp, color: Theme.of(context).textTheme.bodySmall?.color),
+              style: TextStyle(
+                fontSize: 12.sp,
+                color: Theme.of(context).textTheme.bodySmall?.color,
+              ),
             ),
           ),
         );
@@ -235,7 +272,11 @@ class _DebtsScreenState extends State<DebtsScreen> {
     );
   }
 
-  Widget _buildCustomerDebtCard(BuildContext context, CustomerDebtSummary d, {required bool isPending}) {
+  Widget _buildCustomerDebtCard(
+    BuildContext context,
+    CustomerDebtSummary d, {
+    required bool isPending,
+  }) {
     final l10n = context.l10n;
 
     return AppCard(
@@ -266,7 +307,9 @@ class _DebtsScreenState extends State<DebtsScreen> {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  isPending ? 'Paid: ${d.totalPaid.toStringAsFixed(0)}' : l10n.settled,
+                  isPending
+                      ? 'Paid: ${d.totalPaid.toStringAsFixed(0)}'
+                      : l10n.settled,
                   style: TextStyle(
                     fontSize: 11.sp,
                     color: Theme.of(context).textTheme.bodySmall?.color,
@@ -277,7 +320,11 @@ class _DebtsScreenState extends State<DebtsScreen> {
             if (isPending) ...[
               SizedBox(width: 12.w),
               IconButton(
-                icon: Icon(Icons.payment, size: 22.sp, color: Theme.of(context).colorScheme.primary),
+                icon: Icon(
+                  Icons.payment,
+                  size: 22.sp,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 onPressed: () => _showRecordPaymentDialog(context, d),
               ),
             ],
@@ -287,7 +334,10 @@ class _DebtsScreenState extends State<DebtsScreen> {
     );
   }
 
-  Future<void> _showRecordPaymentDialog(BuildContext context, CustomerDebtSummary d) async {
+  Future<void> _showRecordPaymentDialog(
+    BuildContext context,
+    CustomerDebtSummary d,
+  ) async {
     await showDialog<void>(
       context: context,
       builder: (ctx) => RecordPaymentDialog(

@@ -5,22 +5,30 @@ import 'package:warshaty/features/customers/domain/entities/customer_entity.dart
 import 'package:warshaty/features/customers/domain/repositories/customer_repository.dart';
 
 class CustomerRepositoryImpl implements CustomerRepository {
-
   CustomerRepositoryImpl(this._localDataSource);
   final CustomersLocalDataSource _localDataSource;
 
   @override
   Stream<Either<Failure, List<CustomerEntity>>> watchAll() {
-    return _localDataSource.watchAll()
+    return _localDataSource
+        .watchAll()
         .map(Right<Failure, List<CustomerEntity>>.new)
-        .handleError((error) => Left<Failure, List<CustomerEntity>>(DatabaseFailure(error.toString())));
+        .handleError(
+          (error) => Left<Failure, List<CustomerEntity>>(
+            DatabaseFailure(error.toString()),
+          ),
+        );
   }
 
   @override
   Stream<Either<Failure, CustomerEntity?>> watchById(int id) {
-    return _localDataSource.watchById(id)
+    return _localDataSource
+        .watchById(id)
         .map(Right<Failure, CustomerEntity?>.new)
-        .handleError((error) => Left<Failure, CustomerEntity?>(DatabaseFailure(error.toString())));
+        .handleError(
+          (error) =>
+              Left<Failure, CustomerEntity?>(DatabaseFailure(error.toString())),
+        );
   }
 
   @override
@@ -84,7 +92,9 @@ class CustomerRepositoryImpl implements CustomerRepository {
   }
 
   @override
-  Future<Either<Failure, List<CustomerRepairInfo>>> getCustomerRepairs(int customerId) async {
+  Future<Either<Failure, List<CustomerRepairInfo>>> getCustomerRepairs(
+    int customerId,
+  ) async {
     try {
       final repairs = await _localDataSource.getCustomerRepairs(customerId);
       return Right(repairs);
@@ -94,7 +104,9 @@ class CustomerRepositoryImpl implements CustomerRepository {
   }
 
   @override
-  Future<Either<Failure, List<CustomerPaymentInfo>>> getCustomerPayments(int customerId) async {
+  Future<Either<Failure, List<CustomerPaymentInfo>>> getCustomerPayments(
+    int customerId,
+  ) async {
     try {
       final payments = await _localDataSource.getCustomerPayments(customerId);
       return Right(payments);

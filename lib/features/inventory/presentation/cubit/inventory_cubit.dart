@@ -29,14 +29,12 @@ class InventoryCubit extends Cubit<InventoryState> {
   void loadInventory() {
     emit(InventoryLoading());
     unawaited(_subscription?.cancel());
-    _subscription = getInventoryItems(NoParams()).listen(
-      (failureOrItems) {
-        failureOrItems.fold(
-          (failure) => emit(InventoryError(failure.message)),
-          (items) => emit(InventoryLoaded(items)),
-        );
-      },
-    );
+    _subscription = getInventoryItems(NoParams()).listen((failureOrItems) {
+      failureOrItems.fold(
+        (failure) => emit(InventoryError(failure.message)),
+        (items) => emit(InventoryLoaded(items)),
+      );
+    });
   }
 
   Future<void> search(String query) async {
@@ -44,10 +42,10 @@ class InventoryCubit extends Cubit<InventoryState> {
       loadInventory();
       return;
     }
-    
+
     emit(InventoryLoading());
     unawaited(_subscription?.cancel());
-    
+
     final result = await searchInventory(query);
     result.fold(
       (failure) => emit(InventoryError(failure.message)),
@@ -57,35 +55,28 @@ class InventoryCubit extends Cubit<InventoryState> {
 
   Future<void> add(InventoryItemParams params) async {
     final result = await addInventoryItem(params);
-    result.fold(
-      (failure) => emit(InventoryError(failure.message)),
-      (_) {
-        emit(const InventoryOperationSuccess('Item added successfully'));
-        loadInventory();
-      },
-    );
+    result.fold((failure) => emit(InventoryError(failure.message)), (_) {
+      emit(const InventoryOperationSuccess('Item added successfully'));
+      loadInventory();
+    });
   }
 
   Future<void> updateItem(int id, InventoryItemParams params) async {
-    final result = await updateInventoryItem(UpdateInventoryItemParams(id: id, params: params));
-    result.fold(
-      (failure) => emit(InventoryError(failure.message)),
-      (_) {
-        emit(const InventoryOperationSuccess('Item updated successfully'));
-        loadInventory();
-      },
+    final result = await updateInventoryItem(
+      UpdateInventoryItemParams(id: id, params: params),
     );
+    result.fold((failure) => emit(InventoryError(failure.message)), (_) {
+      emit(const InventoryOperationSuccess('Item updated successfully'));
+      loadInventory();
+    });
   }
 
   Future<void> delete(int id) async {
     final result = await deleteInventoryItem(id);
-    result.fold(
-      (failure) => emit(InventoryError(failure.message)),
-      (_) {
-        emit(const InventoryOperationSuccess('Item deleted successfully'));
-        loadInventory();
-      },
-    );
+    result.fold((failure) => emit(InventoryError(failure.message)), (_) {
+      emit(const InventoryOperationSuccess('Item deleted successfully'));
+      loadInventory();
+    });
   }
 
   @override

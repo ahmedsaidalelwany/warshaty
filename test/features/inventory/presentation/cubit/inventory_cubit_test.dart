@@ -9,7 +9,8 @@ import 'package:warshaty/features/inventory/presentation/cubit/inventory_cubit.d
 import 'package:warshaty/features/inventory/presentation/cubit/inventory_state.dart';
 
 class FakeGetInventoryItems implements GetInventoryItems {
-  final StreamController<Either<Failure, List<InventoryItemEntity>>> controller = StreamController.broadcast();
+  final StreamController<Either<Failure, List<InventoryItemEntity>>>
+  controller = StreamController.broadcast();
 
   @override
   Stream<Either<Failure, List<InventoryItemEntity>>> call(NoParams params) {
@@ -101,7 +102,7 @@ void main() {
           purchasePrice: 15,
           sellingPrice: 20,
           createdAt: DateTime.now(),
-        )
+        ),
       ];
 
       final states = <InventoryState>[];
@@ -128,7 +129,7 @@ void main() {
           purchasePrice: 15,
           sellingPrice: 20,
           createdAt: DateTime.now(),
-        )
+        ),
       ];
       searchInventory.items = items;
 
@@ -152,18 +153,23 @@ void main() {
       final states = <InventoryState>[];
       final subscription = cubit.stream.listen(states.add);
 
-      await cubit.add(const InventoryItemParams(
-        name: 'New Item',
-        quantity: 10,
-        minQuantity: 5,
-        purchasePrice: 10,
-        sellingPrice: 15,
-      ));
-      
+      await cubit.add(
+        const InventoryItemParams(
+          name: 'New Item',
+          quantity: 10,
+          minQuantity: 5,
+          purchasePrice: 10,
+          sellingPrice: 15,
+        ),
+      );
+
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
       expect(states.any((s) => s is InventoryOperationSuccess), true);
-      expect(states.last, isA<InventoryLoading>()); // Because loadInventory is called after success
+      expect(
+        states.last,
+        isA<InventoryLoading>(),
+      ); // Because loadInventory is called after success
 
       await subscription.cancel();
     });

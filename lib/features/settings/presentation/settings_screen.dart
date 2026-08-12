@@ -52,9 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final padding = Responsive.pagePadding(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settings),
-      ),
+      appBar: AppBar(title: Text(l10n.settings)),
       body: SafeArea(
         child: BlocBuilder<SettingsCubit, SettingsState>(
           builder: (context, state) {
@@ -66,7 +64,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   // Workshop Information Group
                   Text(
                     l10n.workshopInfo,
-                    style: TextStyle(fontSize: isTablet ? 20.sp : 16.sp, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: isTablet ? 20.sp : 16.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   SizedBox(height: 12.h),
 
@@ -101,7 +102,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 _workshopAddressController.text.trim(),
                               );
                               if (context.mounted) {
-                                SnackbarHelper.showSuccess(context, l10n.success);
+                                SnackbarHelper.showSuccess(
+                                  context,
+                                  l10n.success,
+                                );
                               }
                             },
                           ),
@@ -115,7 +119,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   // Application Preferences Group
                   Text(
                     l10n.appPreferences,
-                    style: TextStyle(fontSize: isTablet ? 20.sp : 16.sp, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: isTablet ? 20.sp : 16.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   SizedBox(height: 12.h),
 
@@ -125,17 +132,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         // Language Switcher
                         ListTile(
                           leading: Icon(Icons.language_outlined, size: 22.sp),
-                          title: Text(l10n.language, style: TextStyle(fontSize: 15.sp)),
+                          title: Text(
+                            l10n.language,
+                            style: TextStyle(fontSize: 15.sp),
+                          ),
                           trailing: DropdownButton<String>(
                             value: state.locale.languageCode,
                             underline: const SizedBox(),
                             items: [
-                              DropdownMenuItem(value: 'ar', child: Text(l10n.arabic, style: TextStyle(fontSize: 14.sp))),
-                              DropdownMenuItem(value: 'en', child: Text(l10n.english, style: TextStyle(fontSize: 14.sp))),
+                              DropdownMenuItem(
+                                value: 'ar',
+                                child: Text(
+                                  l10n.arabic,
+                                  style: TextStyle(fontSize: 14.sp),
+                                ),
+                              ),
+                              DropdownMenuItem(
+                                value: 'en',
+                                child: Text(
+                                  l10n.english,
+                                  style: TextStyle(fontSize: 14.sp),
+                                ),
+                              ),
                             ],
                             onChanged: (val) {
                               if (val != null) {
-                                context.read<SettingsCubit>().updateLocale(Locale(val));
+                                context.read<SettingsCubit>().updateLocale(
+                                  Locale(val),
+                                );
                               }
                             },
                           ),
@@ -144,27 +168,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         // Theme Switcher
                         ListTile(
                           leading: Icon(Icons.palette_outlined, size: 22.sp),
-                          title: Text(l10n.theme, style: TextStyle(fontSize: 15.sp)),
+                          title: Text(
+                            l10n.theme,
+                            style: TextStyle(fontSize: 15.sp),
+                          ),
                           trailing: DropdownButton<String>(
                             value: state.themeMode == ThemeMode.light
                                 ? 'light'
                                 : state.themeMode == ThemeMode.dark
-                                    ? 'dark'
-                                    : 'system',
+                                ? 'dark'
+                                : 'system',
                             underline: const SizedBox(),
                             items: [
-                              DropdownMenuItem(value: 'system', child: Text(l10n.themeSystem, style: TextStyle(fontSize: 14.sp))),
-                              DropdownMenuItem(value: 'light', child: Text(l10n.themeLight, style: TextStyle(fontSize: 14.sp))),
-                              DropdownMenuItem(value: 'dark', child: Text(l10n.themeDark, style: TextStyle(fontSize: 14.sp))),
+                              DropdownMenuItem(
+                                value: 'system',
+                                child: Text(
+                                  l10n.themeSystem,
+                                  style: TextStyle(fontSize: 14.sp),
+                                ),
+                              ),
+                              DropdownMenuItem(
+                                value: 'light',
+                                child: Text(
+                                  l10n.themeLight,
+                                  style: TextStyle(fontSize: 14.sp),
+                                ),
+                              ),
+                              DropdownMenuItem(
+                                value: 'dark',
+                                child: Text(
+                                  l10n.themeDark,
+                                  style: TextStyle(fontSize: 14.sp),
+                                ),
+                              ),
                             ],
                             onChanged: (val) {
                               if (val != null) {
                                 final mode = val == 'light'
                                     ? ThemeMode.light
                                     : val == 'dark'
-                                        ? ThemeMode.dark
-                                        : ThemeMode.system;
-                                context.read<SettingsCubit>().updateThemeMode(mode);
+                                    ? ThemeMode.dark
+                                    : ThemeMode.system;
+                                context.read<SettingsCubit>().updateThemeMode(
+                                  mode,
+                                );
                               }
                             },
                           ),
@@ -173,12 +220,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         // Timezone Selector
                         ListTile(
                           leading: Icon(Icons.public_outlined, size: 22.sp),
-                          title: Text(l10n.timezone, style: TextStyle(fontSize: 15.sp)),
-                          subtitle: Text(l10n.timezoneDescription, style: TextStyle(fontSize: 12.sp)),
+                          title: Text(
+                            l10n.timezone,
+                            style: TextStyle(fontSize: 15.sp),
+                          ),
+                          subtitle: Text(
+                            l10n.timezoneDescription,
+                            style: TextStyle(fontSize: 12.sp),
+                          ),
                           trailing: SizedBox(
                             width: 150,
                             child: DropdownButton<String>(
-                              value: supportedTimeZones.any((t) => t.id == state.timeZone)
+                              value:
+                                  supportedTimeZones.any(
+                                    (t) => t.id == state.timeZone,
+                                  )
                                   ? state.timeZone
                                   : supportedTimeZones.first.id,
                               underline: const SizedBox(),
@@ -186,12 +242,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               items: supportedTimeZones.map((tz) {
                                 return DropdownMenuItem<String>(
                                   value: tz.id,
-                                  child: Text(tz.displayName, style: TextStyle(fontSize: 14.sp)),
+                                  child: Text(
+                                    tz.displayName,
+                                    style: TextStyle(fontSize: 14.sp),
+                                  ),
                                 );
                               }).toList(),
                               onChanged: (val) {
                                 if (val != null) {
-                                  context.read<SettingsCubit>().updateTimeZone(val);
+                                  context.read<SettingsCubit>().updateTimeZone(
+                                    val,
+                                  );
                                 }
                               },
                             ),
@@ -200,13 +261,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Divider(height: 1.r),
                         // Daylight Saving Time (DST) Toggle
                         SwitchListTile(
-                          activeThumbColor: Theme.of(context).colorScheme.primary,
+                          activeThumbColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
                           secondary: Icon(Icons.wb_sunny_outlined, size: 22.sp),
-                          title: Text(l10n.daylightSaving, style: TextStyle(fontSize: 15.sp)),
-                          subtitle: Text(l10n.dstDescription, style: TextStyle(fontSize: 12.sp)),
+                          title: Text(
+                            l10n.daylightSaving,
+                            style: TextStyle(fontSize: 15.sp),
+                          ),
+                          subtitle: Text(
+                            l10n.dstDescription,
+                            style: TextStyle(fontSize: 12.sp),
+                          ),
                           value: state.isDstEnabled,
                           onChanged: (val) {
-                            context.read<SettingsCubit>().updateDstEnabled(isEnabled: val);
+                            context.read<SettingsCubit>().updateDstEnabled(
+                              isEnabled: val,
+                            );
                           },
                         ),
                         Divider(height: 1.r),
@@ -218,43 +289,85 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                   // Notifications Group
                   Text(
-                    'الإشعارات', // I'll use Arabic since we don't have l10n keys for these yet. But wait, I can use hardcoded string or just use some English/Arabic mix.
-                    style: TextStyle(fontSize: isTablet ? 20.sp : 16.sp, fontWeight: FontWeight.bold),
+                    l10n.notificationsSettings,
+                    style: TextStyle(
+                      fontSize: isTablet ? 20.sp : 16.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   SizedBox(height: 12.h),
                   AppCard(
                     child: Column(
                       children: [
                         SwitchListTile(
-                          activeThumbColor: Theme.of(context).colorScheme.primary,
-                          secondary: Icon(Icons.money_off_outlined, size: 22.sp),
-                          title: Text('إشعارات الديون', style: TextStyle(fontSize: 15.sp)),
-                          subtitle: Text('تنبيه عند حلول موعد سداد الديون', style: TextStyle(fontSize: 12.sp)),
+                          activeThumbColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
+                          secondary: Icon(
+                            Icons.money_off_outlined,
+                            size: 22.sp,
+                          ),
+                          title: Text(
+                            l10n.debtNotifications,
+                            style: TextStyle(fontSize: 15.sp),
+                          ),
+                          subtitle: Text(
+                            l10n.debtNotificationsDesc,
+                            style: TextStyle(fontSize: 12.sp),
+                          ),
                           value: state.debtDueNotificationsEnabled,
                           onChanged: (val) {
-                            context.read<SettingsCubit>().updateDebtDueNotifications(val);
+                            context
+                                .read<SettingsCubit>()
+                                .updateDebtDueNotifications(val);
                           },
                         ),
                         Divider(height: 1.r),
                         SwitchListTile(
-                          activeThumbColor: Theme.of(context).colorScheme.primary,
-                          secondary: Icon(Icons.inventory_2_outlined, size: 22.sp),
-                          title: Text('إشعارات المخزون', style: TextStyle(fontSize: 15.sp)),
-                          subtitle: Text('تنبيه عند انخفاض المخزون عن الحد الأدنى', style: TextStyle(fontSize: 12.sp)),
+                          activeThumbColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
+                          secondary: Icon(
+                            Icons.inventory_2_outlined,
+                            size: 22.sp,
+                          ),
+                          title: Text(
+                            l10n.inventoryNotifications,
+                            style: TextStyle(fontSize: 15.sp),
+                          ),
+                          subtitle: Text(
+                            l10n.inventoryNotificationsDesc,
+                            style: TextStyle(fontSize: 12.sp),
+                          ),
                           value: state.lowStockNotificationsEnabled,
                           onChanged: (val) {
-                            context.read<SettingsCubit>().updateLowStockNotifications(val);
+                            context
+                                .read<SettingsCubit>()
+                                .updateLowStockNotifications(val);
                           },
                         ),
                         Divider(height: 1.r),
                         SwitchListTile(
-                          activeThumbColor: Theme.of(context).colorScheme.primary,
-                          secondary: Icon(Icons.build_circle_outlined, size: 22.sp),
-                          title: Text('إشعارات الصيانة', style: TextStyle(fontSize: 15.sp)),
-                          subtitle: Text('تنبيه عند اكتمال الصيانة', style: TextStyle(fontSize: 12.sp)),
+                          activeThumbColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
+                          secondary: Icon(
+                            Icons.build_circle_outlined,
+                            size: 22.sp,
+                          ),
+                          title: Text(
+                            l10n.repairNotifications,
+                            style: TextStyle(fontSize: 15.sp),
+                          ),
+                          subtitle: Text(
+                            l10n.repairNotificationsDesc,
+                            style: TextStyle(fontSize: 12.sp),
+                          ),
                           value: state.repairStatusNotificationsEnabled,
                           onChanged: (val) {
-                            context.read<SettingsCubit>().updateRepairStatusNotifications(val);
+                            context
+                                .read<SettingsCubit>()
+                                .updateRepairStatusNotifications(val);
                           },
                         ),
                       ],
@@ -266,7 +379,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   // Backup & Restore Section
                   Text(
                     l10n.backupRestore,
-                    style: TextStyle(fontSize: isTablet ? 20.sp : 16.sp, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: isTablet ? 20.sp : 16.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   SizedBox(height: 12.h),
 
@@ -274,41 +390,80 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Column(
                       children: [
                         ListTile(
-                          leading: Icon(Icons.upload_file_outlined, color: Theme.of(context).colorScheme.primary, size: 22.sp),
-                          title: Text(l10n.exportBackup, style: TextStyle(fontSize: 15.sp)),
-                          subtitle: Text('Save JSON database backup file', style: TextStyle(fontSize: 12.sp)),
+                          leading: Icon(
+                            Icons.upload_file_outlined,
+                            color: Theme.of(context).colorScheme.primary,
+                            size: 22.sp,
+                          ),
+                          title: Text(
+                            l10n.exportBackup,
+                            style: TextStyle(fontSize: 15.sp),
+                          ),
+                          subtitle: Text(
+                            l10n.saveJsonBackup,
+                            style: TextStyle(fontSize: 12.sp),
+                          ),
                           onTap: () async {
                             final backup = sl<BackupService>();
                             final path = await backup.exportBackup();
                             if (path != null && context.mounted) {
-                              SnackbarHelper.showSuccess(context, '${l10n.backupSuccess}: $path');
+                              SnackbarHelper.showSuccess(
+                                context,
+                                '${l10n.backupSuccess}: $path',
+                              );
                             }
                           },
                         ),
                         Divider(height: 1.r),
                         ListTile(
-                          leading: Icon(Icons.download_for_offline_outlined, color: Theme.of(context).colorScheme.tertiary, size: 22.sp),
-                          title: Text(l10n.importBackup, style: TextStyle(fontSize: 15.sp)),
-                          subtitle: Text('Restore database from JSON file', style: TextStyle(fontSize: 12.sp)),
+                          leading: Icon(
+                            Icons.download_for_offline_outlined,
+                            color: Theme.of(context).colorScheme.tertiary,
+                            size: 22.sp,
+                          ),
+                          title: Text(
+                            l10n.importBackup,
+                            style: TextStyle(fontSize: 15.sp),
+                          ),
+                          subtitle: Text(
+                            l10n.restoreFromJson,
+                            style: TextStyle(fontSize: 12.sp),
+                          ),
                           onTap: () async {
                             showDialog(
                               context: context,
                               builder: (ctx) => AlertDialog(
-                                title: Text(l10n.restoreData, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
-                                content: Text(l10n.restoreWarning, style: TextStyle(fontSize: 14.sp)),
+                                title: Text(
+                                  l10n.restoreData,
+                                  style: TextStyle(
+                                    fontSize: 18.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                content: Text(
+                                  l10n.restoreWarning,
+                                  style: TextStyle(fontSize: 14.sp),
+                                ),
                                 actions: [
                                   TextButton(
                                     onPressed: () => Navigator.pop(ctx),
-                                    child: Text(l10n.cancel, style: TextStyle(fontSize: 14.sp)),
+                                    child: Text(
+                                      l10n.cancel,
+                                      style: TextStyle(fontSize: 14.sp),
+                                    ),
                                   ),
                                   AppButton(
                                     text: l10n.confirm,
                                     onPressed: () async {
                                       Navigator.pop(ctx);
                                       final backup = sl<BackupService>();
-                                      final success = await backup.importBackup();
+                                      final success = await backup
+                                          .importBackup();
                                       if (success && context.mounted) {
-                                        SnackbarHelper.showSuccess(context, l10n.restoreSuccess);
+                                        SnackbarHelper.showSuccess(
+                                          context,
+                                          l10n.restoreSuccess,
+                                        );
                                       }
                                     },
                                   ),
@@ -328,10 +483,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     width: double.infinity,
                     padding: EdgeInsets.all(20.w),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(24.r),
                       border: Border.all(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.2),
                         width: 1.r,
                       ),
                     ),
@@ -339,18 +498,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: [
                         CircleAvatar(
                           radius: 32.r,
-                          backgroundColor: Theme.of(context).colorScheme.primary,
-                          child: Image.asset('assets/logo/logo.png', width: 40.w, height: 40.h),
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
+                          child: Image.asset(
+                            'assets/logo/logo.png',
+                            width: 40.w,
+                            height: 40.h,
+                          ),
                         ),
                         SizedBox(height: 12.h),
                         Text(
                           l10n.appName,
-                          style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 22.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         SizedBox(height: 4.h),
                         Text(
                           l10n.appVersion,
-                          style: TextStyle(fontSize: 13.sp, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         SizedBox(height: 12.h),
                         Text(
@@ -361,12 +533,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Divider(height: 24.h),
                         Text(
                           l10n.developerInfo,
-                          style: TextStyle(fontSize: 12.sp, color: Theme.of(context).disabledColor, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: Theme.of(context).disabledColor,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         SizedBox(height: 4.h),
                         Text(
                           l10n.copyright,
-                          style: TextStyle(fontSize: 11.sp, color: Theme.of(context).disabledColor),
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            color: Theme.of(context).disabledColor,
+                          ),
                         ),
                       ],
                     ),
@@ -379,26 +558,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     width: double.infinity,
                     padding: EdgeInsets.all(16.w),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.5),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.primaryContainer.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(20.r),
                       border: Border.all(
-                        color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primaryContainer.withValues(alpha: 0.3),
                         width: 1.r,
                       ),
                     ),
                     child: GestureDetector(
                       onTap: () async {
                         try {
-                          final telegramUrl = Uri.parse('tg://user?id=ahmedsaid_3');
+                          final telegramUrl = Uri.parse(
+                            'tg://user?id=ahmedsaid_3',
+                          );
                           if (await canLaunchUrl(telegramUrl)) {
                             await launchUrl(telegramUrl);
                           } else {
-                            final webUrl = Uri.parse('https://t.me/ahmedsaid_3');
-                            await launchUrl(webUrl, mode: LaunchMode.externalApplication);
+                            final webUrl = Uri.parse(
+                              'https://t.me/ahmedsaid_3',
+                            );
+                            await launchUrl(
+                              webUrl,
+                              mode: LaunchMode.externalApplication,
+                            );
                           }
                         } catch (e) {
                           if (context.mounted) {
-                            SnackbarHelper.showError(context, 'خطأ في فتح Telegram');
+                            SnackbarHelper.showError(
+                              context,
+                              l10n.telegramError,
+                            );
                           }
                         }
                       },

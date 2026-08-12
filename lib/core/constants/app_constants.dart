@@ -30,5 +30,6 @@ class AppConstants {
   static const String defaultTimeZone = 'Africa/Cairo';
   static const String defaultWorkshopName = 'ورشتي لصيانة الدراجات';
   static const String defaultRepairStatus = 'pending';
-  static const String initialPaymentNote = 'دفعة أولية عند التسليم / Initial payment';
+  static const String initialPaymentNote =
+      'دفعة أولية عند التسليم / Initial payment';
 }

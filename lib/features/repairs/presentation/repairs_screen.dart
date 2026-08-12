@@ -73,16 +73,34 @@ class _RepairsScreenState extends State<RepairsScreen> {
                 SizedBox(height: 16.h),
                 Text(
                   l10n.add,
-                  style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 SizedBox(height: 16.h),
                 ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                    child: Icon(Icons.build_rounded, color: Theme.of(context).colorScheme.primary, size: 22.sp),
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.1),
+                    child: Icon(
+                      Icons.build_rounded,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 22.sp,
+                    ),
                   ),
-                  title: Text(l10n.newWorkOrder, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp)),
-                  subtitle: Text(l10n.createNewRepair, style: TextStyle(fontSize: 13.sp)),
+                  title: Text(
+                    l10n.newWorkOrder,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15.sp,
+                    ),
+                  ),
+                  subtitle: Text(
+                    l10n.createNewRepair,
+                    style: TextStyle(fontSize: 13.sp),
+                  ),
                   trailing: Icon(Icons.chevron_right_rounded, size: 20.sp),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -92,11 +110,26 @@ class _RepairsScreenState extends State<RepairsScreen> {
                 Divider(height: 1.r),
                 ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                    child: Icon(Icons.person_add_rounded, color: Theme.of(context).colorScheme.primary, size: 22.sp),
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.1),
+                    child: Icon(
+                      Icons.person_add_rounded,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 22.sp,
+                    ),
                   ),
-                  title: Text(l10n.newCustomer, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp)),
-                  subtitle: Text(l10n.addCustomerTitle, style: TextStyle(fontSize: 13.sp)),
+                  title: Text(
+                    l10n.newCustomer,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15.sp,
+                    ),
+                  ),
+                  subtitle: Text(
+                    l10n.addCustomerTitle,
+                    style: TextStyle(fontSize: 13.sp),
+                  ),
                   trailing: Icon(Icons.chevron_right_rounded, size: 20.sp),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -120,14 +153,17 @@ class _RepairsScreenState extends State<RepairsScreen> {
     final padding = Responsive.pagePadding(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.workOrders),
-      ),
+      appBar: AppBar(title: Text(l10n.workOrders)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddBottomSheet(context),
         icon: Icon(Icons.add, size: 22.sp),
-        label: Text(l10n.add, style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+        label: Text(
+          l10n.add,
+          style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+        ),
       ),
       body: SafeArea(
         child: Padding(
@@ -174,40 +210,65 @@ class _RepairsScreenState extends State<RepairsScreen> {
                     if (state is RepairsLoading || state is RepairsInitial) {
                       return const Center(child: CircularProgressIndicator());
                     } else if (state is RepairsError) {
-                      return Center(child: Text('Error: ${state.message}', style: TextStyle(fontSize: 14.sp)));
+                      return Center(
+                        child: Text(
+                          context.l10n.errorMessage(state.message),
+                          style: TextStyle(fontSize: 14.sp),
+                        ),
+                      );
                     } else if (state is RepairsLoaded) {
                       final repairs = state.repairs;
                       final filtered = repairs.where((item) {
-                        final matchesSearch = item.customer.name.toLowerCase().contains(_searchQuery) ||
-                            item.bikeModel.toLowerCase().contains(_searchQuery) ||
-                            (item.bikePlate != null && item.bikePlate!.toLowerCase().contains(_searchQuery));
-                        final matchesStatus = _statusFilter == 'all' || item.status.toDbString() == _statusFilter;
+                        final matchesSearch =
+                            item.customer.name.toLowerCase().contains(
+                              _searchQuery,
+                            ) ||
+                            item.bikeModel.toLowerCase().contains(
+                              _searchQuery,
+                            ) ||
+                            (item.bikePlate != null &&
+                                item.bikePlate!.toLowerCase().contains(
+                                  _searchQuery,
+                                ));
+                        final matchesStatus =
+                            _statusFilter == 'all' ||
+                            item.status.toDbString() == _statusFilter;
                         return matchesSearch && matchesStatus;
                       }).toList();
 
                       // Sort by createdAt descending (newest first)
-                      filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+                      filtered.sort(
+                        (a, b) => b.createdAt.compareTo(a.createdAt),
+                      );
 
                       if (filtered.isEmpty) {
                         return Center(
                           child: Text(
                             l10n.noActiveRepairs,
-                            style: TextStyle(color: Theme.of(context).disabledColor, fontSize: 14.sp),
+                            style: TextStyle(
+                              color: Theme.of(context).disabledColor,
+                              fontSize: 14.sp,
+                            ),
                           ),
                         );
                       }
 
                       if (isTablet) {
                         return GridView.builder(
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            childAspectRatio: 2.6,
-                            crossAxisSpacing: 12.w,
-                            mainAxisSpacing: 12.h,
-                          ),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                childAspectRatio: 2.6,
+                                crossAxisSpacing: 12.w,
+                                mainAxisSpacing: 12.h,
+                              ),
                           itemCount: filtered.length,
                           itemBuilder: (context, index) {
-                            return _buildRepairCard(context, dateTimeService, filtered[index]);
+                            return _buildRepairCard(
+                              context,
+                              dateTimeService,
+                              filtered[index],
+                            );
                           },
                         );
                       }
@@ -215,7 +276,11 @@ class _RepairsScreenState extends State<RepairsScreen> {
                       return ListView.builder(
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
-                          return _buildRepairCard(context, dateTimeService, filtered[index]);
+                          return _buildRepairCard(
+                            context,
+                            dateTimeService,
+                            filtered[index],
+                          );
                         },
                       );
                     }
@@ -244,7 +309,11 @@ class _RepairsScreenState extends State<RepairsScreen> {
     );
   }
 
-  Widget _buildRepairCard(BuildContext context, DateTimeService dateTimeService, RepairEntity item) {
+  Widget _buildRepairCard(
+    BuildContext context,
+    DateTimeService dateTimeService,
+    RepairEntity item,
+  ) {
     final l10n = context.l10n;
     final statusText = _getStatusLabel(context, item.status.toDbString());
     final isDone = item.status.isTerminal;
@@ -272,7 +341,9 @@ class _RepairsScreenState extends State<RepairsScreen> {
                 style: TextStyle(
                   fontSize: 11.sp,
                   fontWeight: FontWeight.bold,
-                  color: isDone ? Theme.of(context).textTheme.bodySmall?.color : Theme.of(context).colorScheme.primary,
+                  color: isDone
+                      ? Theme.of(context).textTheme.bodySmall?.color
+                      : Theme.of(context).colorScheme.primary,
                 ),
               ),
             ),
@@ -282,7 +353,12 @@ class _RepairsScreenState extends State<RepairsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: 4.h),
-            Text(item.problemDescription, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.sp)),
+            Text(
+              item.problemDescription,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13.sp),
+            ),
             Text(
               '${dateTimeService.formatDate(item.createdAt)}${item.bikePlate != null && item.bikePlate!.isNotEmpty ? ' • ${l10n.bikePlate}: ${item.bikePlate}' : ''}',
               style: TextStyle(fontSize: 12.sp),
@@ -300,7 +376,10 @@ class _RepairsScreenState extends State<RepairsScreen> {
             if (item.remainingAmount > 0)
               Text(
                 '${l10n.remainingAmount}: ${item.remainingAmount.toStringAsFixed(0)}',
-                style: TextStyle(fontSize: 11.sp, color: Theme.of(context).colorScheme.error),
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: Theme.of(context).colorScheme.error,
+                ),
               ),
           ],
         ),

@@ -4,7 +4,6 @@ import 'package:warshaty/core/error/failures.dart';
 import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
 import 'package:warshaty/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:warshaty/features/inventory/domain/usecases/inventory_usecases.dart';
-import 'package:warshaty/features/inventory/domain/usecases/find_inventory_item_by_barcode.dart';
 
 class FakeInventoryRepository implements InventoryRepository {
   bool shouldFail = false;
@@ -24,20 +23,26 @@ class FakeInventoryRepository implements InventoryRepository {
   }
 
   @override
-  Future<Either<Failure, List<InventoryItemEntity>>> search(String query) async {
+  Future<Either<Failure, List<InventoryItemEntity>>> search(
+    String query,
+  ) async {
     if (shouldFail) return const Left(DatabaseFailure('Search failed'));
     return const Right([]);
   }
 
   @override
-  Future<Either<Failure, bool>> update(int id, InventoryItemParams params) async {
+  Future<Either<Failure, bool>> update(
+    int id,
+    InventoryItemParams params,
+  ) async {
     if (shouldFail) return const Left(DatabaseFailure('Update failed'));
     return const Right(true);
   }
 
   @override
   Stream<Either<Failure, List<InventoryItemEntity>>> watchAll() {
-    if (shouldFail) return Stream.value(const Left(DatabaseFailure('Watch all failed')));
+    if (shouldFail)
+      return Stream.value(const Left(DatabaseFailure('Watch all failed')));
     return Stream.value(const Right([]));
   }
 
@@ -54,14 +59,17 @@ class FakeInventoryRepository implements InventoryRepository {
   }
 
   @override
-  Future<Either<Failure, InventoryItemEntity?>> getByBarcode(String barcode) async {
+  Future<Either<Failure, InventoryItemEntity?>> getByBarcode(
+    String barcode,
+  ) async {
     if (shouldFail) return const Left(DatabaseFailure('Get by barcode failed'));
     return const Right(null);
   }
 
   @override
   Stream<Either<Failure, InventoryItemEntity?>> watchById(int id) {
-    if (shouldFail) return Stream.value(const Left(DatabaseFailure('Watch by id failed')));
+    if (shouldFail)
+      return Stream.value(const Left(DatabaseFailure('Watch by id failed')));
     return Stream.value(const Right(null));
   }
 }
@@ -107,24 +115,24 @@ void main() {
       final result = await usecase('Oil');
 
       expect(result.isRight(), true);
-      result.fold(
-        (l) => fail('Should be right'),
-        (r) => expect(r, isEmpty),
-      );
+      result.fold((l) => fail('Should be right'), (r) => expect(r, isEmpty));
     });
 
-    test('FindInventoryItemByBarcode handles success and empty barcode', () async {
-      final usecase = FindInventoryItemByBarcode(repository);
-      
-      final emptyResult = await usecase('   ');
-      expect(emptyResult.isLeft(), true);
-      emptyResult.fold(
-        (l) => expect(l, isA<ValidationFailure>()),
-        (r) => fail('Should be left'),
-      );
+    test(
+      'FindInventoryItemByBarcode handles success and empty barcode',
+      () async {
+        final usecase = FindInventoryItemByBarcode(repository);
 
-      final validResult = await usecase('123456');
-      expect(validResult.isRight(), true);
-    });
+        final emptyResult = await usecase('   ');
+        expect(emptyResult.isLeft(), true);
+        emptyResult.fold(
+          (l) => expect(l, isA<ValidationFailure>()),
+          (r) => fail('Should be left'),
+        );
+
+        final validResult = await usecase('123456');
+        expect(validResult.isRight(), true);
+      },
+    );
   });
 }

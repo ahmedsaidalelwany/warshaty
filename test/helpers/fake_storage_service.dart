@@ -89,7 +89,11 @@ class FakeStorageService implements StorageService {
   }
 
   @override
-  Future<void> setWorkshopInfo(String name, String phone, String address) async {
+  Future<void> setWorkshopInfo(
+    String name,
+    String phone,
+    String address,
+  ) async {
     workshopName = name;
     workshopPhone = phone;
     workshopAddress = address;

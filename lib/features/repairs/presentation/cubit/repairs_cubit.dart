@@ -8,10 +8,8 @@ import 'package:warshaty/features/repairs/domain/usecases/repair_usecases.dart';
 import 'package:warshaty/features/repairs/presentation/cubit/repairs_state.dart';
 
 class RepairsCubit extends Cubit<RepairsState> {
-  RepairsCubit({
-    required this.getRepairs,
-    required this.deleteRepair,
-  }) : super(RepairsInitial()) {
+  RepairsCubit({required this.getRepairs, required this.deleteRepair})
+    : super(RepairsInitial()) {
     loadRepairs();
   }
 
@@ -24,17 +22,14 @@ class RepairsCubit extends Cubit<RepairsState> {
   void loadRepairs() {
     emit(RepairsLoading());
     unawaited(_subscription?.cancel());
-    _subscription = getRepairs(NoParams()).listen(
-      (failureOrRepairs) {
-        failureOrRepairs.fold(
-          (failure) => emit(RepairsError(failure.message)),
-          (repairs) {
-            _allRepairs = repairs;
-            emit(RepairsLoaded(repairs));
-          },
-        );
-      },
-    );
+    _subscription = getRepairs(NoParams()).listen((failureOrRepairs) {
+      failureOrRepairs.fold((failure) => emit(RepairsError(failure.message)), (
+        repairs,
+      ) {
+        _allRepairs = repairs;
+        emit(RepairsLoaded(repairs));
+      });
+    });
   }
 
   void search(String query) {
@@ -42,22 +37,26 @@ class RepairsCubit extends Cubit<RepairsState> {
       emit(RepairsLoaded(_allRepairs));
       return;
     }
-    
+
     final q = query.toLowerCase();
-    final filtered = _allRepairs.where((r) => 
-      r.customer.name.toLowerCase().contains(q) ||
-      r.customer.phone.contains(q) ||
-      r.bikeModel.toLowerCase().contains(q) ||
-      (r.bikePlate?.toLowerCase().contains(q) ?? false)
-    ).toList();
-    
+    final filtered = _allRepairs
+        .where(
+          (r) =>
+              r.customer.name.toLowerCase().contains(q) ||
+              r.customer.phone.contains(q) ||
+              r.bikeModel.toLowerCase().contains(q) ||
+              (r.bikePlate?.toLowerCase().contains(q) ?? false),
+        )
+        .toList();
+
     emit(RepairsLoaded(filtered, isSearchActive: true));
   }
 
   Future<void> delete(int id) async {
     final result = await deleteRepair(id);
     result.fold(
-      (failure) => emit(RepairsError(failure.message)), // Ideally use BlocListener in UI
+      (failure) =>
+          emit(RepairsError(failure.message)), // Ideally use BlocListener in UI
       (_) {}, // The stream will auto-update the list
     );
   }

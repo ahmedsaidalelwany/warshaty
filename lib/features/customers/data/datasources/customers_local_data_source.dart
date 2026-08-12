@@ -20,7 +20,6 @@ abstract class CustomersLocalDataSource {
 }
 
 class CustomersLocalDataSourceImpl implements CustomersLocalDataSource {
-
   CustomersLocalDataSourceImpl(this._db);
   final AppDatabase _db;
 
@@ -42,58 +41,84 @@ class CustomersLocalDataSourceImpl implements CustomersLocalDataSource {
   @override
   Future<List<CustomerModel>> search(String query) async {
     if (query.trim().isEmpty) {
-      final rows = await (_db.select(_db.customers)..limit(AppConstants.searchQueryLimit)).get();
+      final rows = await (_db.select(
+        _db.customers,
+      )..limit(AppConstants.searchQueryLimit)).get();
       return rows.map(CustomerModel.fromDb).toList();
     }
     final q = '%${query.trim()}%';
-    final rows = await (_db.select(_db.customers)
-          ..where((t) => t.name.like(q) | t.phone.like(q))
-          ..limit(AppConstants.searchQueryLimit))
-        .get();
+    final rows =
+        await (_db.select(_db.customers)
+              ..where((t) => t.name.like(q) | t.phone.like(q))
+              ..limit(AppConstants.searchQueryLimit))
+            .get();
     return rows.map(CustomerModel.fromDb).toList();
   }
 
   @override
   Future<CustomerModel?> getById(int id) async {
-    final row = await (_db.select(_db.customers)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final row = await (_db.select(
+      _db.customers,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     return row == null ? null : CustomerModel.fromDb(row);
   }
 
   @override
   Future<int> add(CustomerParams params) async {
-    return _db.into(_db.customers).insert(CustomersCompanion(
-      name: Value(params.name),
-      phone: Value(params.phone),
-      address: Value(params.address),
-      notes: Value(params.notes),
-    ));
+    return _db
+        .into(_db.customers)
+        .insert(
+          CustomersCompanion(
+            name: Value(params.name),
+            phone: Value(params.phone),
+            address: Value(params.address),
+            notes: Value(params.notes),
+          ),
+        );
   }
 
   @override
   Future<bool> update(int id, CustomerParams params) async {
-    final existing = await (_db.select(_db.customers)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final existing = await (_db.select(
+      _db.customers,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (existing == null) return false;
-    final updated = await _db.update(_db.customers).replace(existing.copyWith(
-      name: params.name,
-      phone: params.phone,
-      address: Value(params.address),
-      notes: Value(params.notes),
-    ));
+    final updated = await _db
+        .update(_db.customers)
+        .replace(
+          existing.copyWith(
+            name: params.name,
+            phone: params.phone,
+            address: Value(params.address),
+            notes: Value(params.notes),
+          ),
+        );
     return updated;
   }
 
   @override
   Future<void> delete(int id) async {
     await _db.transaction(() async {
-      final repairs = await (_db.select(_db.repairs)..where((t) => t.customerId.equals(id))).get();
+      final repairs = await (_db.select(
+        _db.repairs,
+      )..where((t) => t.customerId.equals(id))).get();
       for (final r in repairs) {
-        final parts = await (_db.select(_db.repairParts)..where((t) => t.repairId.equals(r.id))).get();
+        final parts = await (_db.select(
+          _db.repairParts,
+        )..where((t) => t.repairId.equals(r.id))).get();
         for (final p in parts) {
           if (p.partId != null) {
-            final item = await (_db.select(_db.inventory)..where((t) => t.id.equals(p.partId!))).getSingleOrNull();
+            final item = await (_db.select(
+              _db.inventory,
+            )..where((t) => t.id.equals(p.partId!))).getSingleOrNull();
             if (item != null) {
-              final newQty = (item.quantity + p.quantity).clamp(0, AppConstants.maxStockQuantity);
-              await _db.update(_db.inventory).replace(item.copyWith(quantity: newQty));
+              final newQty = (item.quantity + p.quantity).clamp(
+                0,
+                AppConstants.maxStockQuantity,
+              );
+              await _db
+                  .update(_db.inventory)
+                  .replace(item.copyWith(quantity: newQty));
             }
           }
         }
@@ -104,31 +129,45 @@ class CustomersLocalDataSourceImpl implements CustomersLocalDataSource {
 
   @override
   Future<double> getDebt(int customerId) async {
-    final repairs = await (_db.select(_db.repairs)..where((t) => t.customerId.equals(customerId))).get();
+    final repairs = await (_db.select(
+      _db.repairs,
+    )..where((t) => t.customerId.equals(customerId))).get();
     return repairs.fold<double>(0, (sum, r) => sum + r.remainingAmount);
   }
 
   @override
   Future<List<CustomerRepairInfo>> getCustomerRepairs(int customerId) async {
-    final rows = await (_db.select(_db.repairs)..where((t) => t.customerId.equals(customerId))).get();
-    return rows.map((r) => CustomerRepairInfo(
-      id: r.id,
-      bikeModel: r.bikeModel,
-      problemDescription: r.problemDescription,
-      totalCost: r.totalCost,
-      remainingAmount: r.remainingAmount,
-      status: r.status,
-    )).toList();
+    final rows = await (_db.select(
+      _db.repairs,
+    )..where((t) => t.customerId.equals(customerId))).get();
+    return rows
+        .map(
+          (r) => CustomerRepairInfo(
+            id: r.id,
+            bikeModel: r.bikeModel,
+            problemDescription: r.problemDescription,
+            totalCost: r.totalCost,
+            remainingAmount: r.remainingAmount,
+            status: r.status,
+          ),
+        )
+        .toList();
   }
 
   @override
   Future<List<CustomerPaymentInfo>> getCustomerPayments(int customerId) async {
-    final rows = await (_db.select(_db.payments)..where((t) => t.customerId.equals(customerId))).get();
-    return rows.map((p) => CustomerPaymentInfo(
-      id: p.id,
-      amount: p.amount,
-      notes: p.notes,
-      paymentDate: p.paymentDate,
-    )).toList();
+    final rows = await (_db.select(
+      _db.payments,
+    )..where((t) => t.customerId.equals(customerId))).get();
+    return rows
+        .map(
+          (p) => CustomerPaymentInfo(
+            id: p.id,
+            amount: p.amount,
+            notes: p.notes,
+            paymentDate: p.paymentDate,
+          ),
+        )
+        .toList();
   }
 }

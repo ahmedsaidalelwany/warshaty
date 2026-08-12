@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:warshaty/core/error/failures.dart';
 import 'package:warshaty/core/usecases/usecase.dart';
+import 'package:warshaty/features/analytics/domain/entities/date_range.dart';
 import 'package:warshaty/features/analytics/domain/entities/reports.dart';
 import 'package:warshaty/features/analytics/domain/usecases/analytics_usecases.dart';
 import 'package:warshaty/features/analytics/presentation/cubit/analytics_cubit.dart';
@@ -10,15 +11,18 @@ import 'package:warshaty/features/analytics/presentation/cubit/analytics_state.d
 class FakeGetRevenueReport implements GetRevenueReport {
   bool shouldThrow = false;
   @override
-  Future<Either<Failure, RevenueReport>> call(params) async {
+  Future<Either<Failure, RevenueReport>> call(DateRange params) async {
     if (shouldThrow) return const Left(DatabaseFailure('Error'));
-    return const Right(RevenueReport(points: [], totalRevenue: 0.0));
+    return const Right(RevenueReport(points: [], totalRevenue: 0));
   }
 }
 
-class FakeGetInventoryPerformanceReport implements GetInventoryPerformanceReport {
+class FakeGetInventoryPerformanceReport
+    implements GetInventoryPerformanceReport {
   @override
-  Future<Either<Failure, InventoryPerformanceReport>> call(NoParams params) async {
+  Future<Either<Failure, InventoryPerformanceReport>> call(
+    NoParams params,
+  ) async {
     return const Right(InventoryPerformanceReport(items: []));
   }
 }
@@ -40,7 +44,7 @@ void main() {
     fakeGetRevenueReport = FakeGetRevenueReport();
     fakeGetInventoryPerformanceReport = FakeGetInventoryPerformanceReport();
     fakeGetCustomerActivityReport = FakeGetCustomerActivityReport();
-    
+
     cubit = AnalyticsCubit(
       fakeGetRevenueReport,
       fakeGetInventoryPerformanceReport,
@@ -63,10 +67,10 @@ void main() {
 
       await cubit.loadAnalytics();
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      
+
       expect(states.any((s) => s is AnalyticsLoading), true);
       expect(states.last, isA<AnalyticsLoaded>());
-      
+
       final loaded = states.last as AnalyticsLoaded;
       expect(loaded.revenueReport.totalRevenue, 0.0);
 

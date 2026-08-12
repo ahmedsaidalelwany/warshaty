@@ -13,7 +13,6 @@ class RepairDetailsInitial extends RepairDetailsState {}
 class RepairDetailsLoading extends RepairDetailsState {}
 
 class RepairDetailsLoaded extends RepairDetailsState {
-
   const RepairDetailsLoaded(this.repair);
   final RepairEntity repair;
 
@@ -22,7 +21,6 @@ class RepairDetailsLoaded extends RepairDetailsState {
 }
 
 class RepairDetailsError extends RepairDetailsState {
-
   const RepairDetailsError(this.message);
   final String message;
 
@@ -31,7 +29,6 @@ class RepairDetailsError extends RepairDetailsState {
 }
 
 class RepairDetailsOperationSuccess extends RepairDetailsState {
-
   const RepairDetailsOperationSuccess(this.message);
   final String message;
 

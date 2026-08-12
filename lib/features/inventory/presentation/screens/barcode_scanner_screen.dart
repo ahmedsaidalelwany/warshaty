@@ -1,3 +1,4 @@
+import 'package:warshaty/core/l10n/l10n_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -17,7 +18,6 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
     super.initState();
     cameraController = MobileScannerController(
       formats: const [BarcodeFormat.all],
-      detectionSpeed: DetectionSpeed.normal,
     );
   }
 
@@ -30,16 +30,14 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Scan Barcode'),
-      ),
+      appBar: AppBar(title: Text(context.l10n.scanBarcode)),
       body: Stack(
         children: [
           MobileScanner(
             controller: cameraController,
             onDetect: (capture) {
               if (_isScanned) return;
-              final List<Barcode> barcodes = capture.barcodes;
+              final barcodes = capture.barcodes;
               for (final barcode in barcodes) {
                 if (barcode.rawValue != null) {
                   _isScanned = true;
@@ -57,21 +55,22 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
               width: 250,
               height: 150,
               decoration: BoxDecoration(
-                border: Border.all(color: Colors.green, width: 3.0),
+                border: Border.all(color: Colors.green, width: 3),
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
           ),
-          const Positioned(
+          Positioned.directional(
+            textDirection: Directionality.of(context),
             bottom: 40,
-            left: 0,
-            right: 0,
+            start: 0,
+            end: 0,
             child: Text(
-              'Align barcode within the frame',
+              context.l10n.alignBarcode,
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white, fontSize: 16),
             ),
-          )
+          ),
         ],
       ),
     );

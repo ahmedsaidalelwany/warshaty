@@ -10,7 +10,9 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
   final AnalyticsLocalDataSource _localDataSource;
 
   @override
-  Future<Either<Failure, RevenueReport>> getRevenueReport(DateRange range) async {
+  Future<Either<Failure, RevenueReport>> getRevenueReport(
+    DateRange range,
+  ) async {
     try {
       final report = await _localDataSource.getRevenueReport(range);
       return Right(report);
@@ -20,7 +22,8 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
   }
 
   @override
-  Future<Either<Failure, InventoryPerformanceReport>> getInventoryPerformanceReport() async {
+  Future<Either<Failure, InventoryPerformanceReport>>
+  getInventoryPerformanceReport() async {
     try {
       final report = await _localDataSource.getInventoryPerformanceReport();
       return Right(report);
@@ -30,7 +33,8 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
   }
 
   @override
-  Future<Either<Failure, CustomerActivityReport>> getCustomerActivityReport() async {
+  Future<Either<Failure, CustomerActivityReport>>
+  getCustomerActivityReport() async {
     try {
       final report = await _localDataSource.getCustomerActivityReport();
       return Right(report);

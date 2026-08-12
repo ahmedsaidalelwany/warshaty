@@ -19,7 +19,6 @@ abstract class InventoryLocalDataSource {
 }
 
 class InventoryLocalDataSourceImpl implements InventoryLocalDataSource {
-
   InventoryLocalDataSourceImpl(this._db);
   final AppDatabase _db;
 
@@ -41,68 +40,90 @@ class InventoryLocalDataSourceImpl implements InventoryLocalDataSource {
   @override
   Future<List<InventoryItemModel>> search(String query) async {
     if (query.trim().isEmpty) {
-      final rows = await (_db.select(_db.inventory)..limit(AppConstants.searchQueryLimit)).get();
+      final rows = await (_db.select(
+        _db.inventory,
+      )..limit(AppConstants.searchQueryLimit)).get();
       return rows.map(InventoryItemModel.fromDb).toList();
     }
     final q = '%${query.trim()}%';
-    final rows = await (_db.select(_db.inventory)
-          ..where((t) => t.name.like(q) | t.partNumber.like(q))
-          ..limit(AppConstants.searchQueryLimit))
-        .get();
+    final rows =
+        await (_db.select(_db.inventory)
+              ..where((t) => t.name.like(q) | t.partNumber.like(q))
+              ..limit(AppConstants.searchQueryLimit))
+            .get();
     return rows.map(InventoryItemModel.fromDb).toList();
   }
 
   @override
   Future<InventoryItemModel?> getById(int id) async {
-    final row = await (_db.select(_db.inventory)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final row = await (_db.select(
+      _db.inventory,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     return row == null ? null : InventoryItemModel.fromDb(row);
   }
 
   @override
   Future<InventoryItemModel?> getByBarcode(String barcode) async {
-    final row = await (_db.select(_db.inventory)..where((t) => t.barcode.equals(barcode))).getSingleOrNull();
+    final row = await (_db.select(
+      _db.inventory,
+    )..where((t) => t.barcode.equals(barcode))).getSingleOrNull();
     return row == null ? null : InventoryItemModel.fromDb(row);
   }
 
   @override
   Future<int> add(InventoryItemParams params) async {
-    return _db.into(_db.inventory).insert(InventoryCompanion(
-      name: Value(params.name),
-      partNumber: Value(params.partNumber),
-      barcode: Value(params.barcode),
-      quantity: Value(params.quantity),
-      minQuantity: Value(params.minQuantity),
-      purchasePrice: Value(params.purchasePrice),
-      sellingPrice: Value(params.sellingPrice),
-      notes: Value(params.notes),
-    ));
+    return _db
+        .into(_db.inventory)
+        .insert(
+          InventoryCompanion(
+            name: Value(params.name),
+            partNumber: Value(params.partNumber),
+            barcode: Value(params.barcode),
+            quantity: Value(params.quantity),
+            minQuantity: Value(params.minQuantity),
+            purchasePrice: Value(params.purchasePrice),
+            sellingPrice: Value(params.sellingPrice),
+            notes: Value(params.notes),
+          ),
+        );
   }
 
   @override
   Future<bool> updateItem(int id, InventoryItemParams params) async {
-    final existing = await (_db.select(_db.inventory)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final existing = await (_db.select(
+      _db.inventory,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (existing == null) return false;
-    final updated = await _db.update(_db.inventory).replace(existing.copyWith(
-      name: params.name,
-      partNumber: Value(params.partNumber),
-      barcode: Value(params.barcode),
-      quantity: params.quantity,
-      minQuantity: params.minQuantity,
-      purchasePrice: params.purchasePrice,
-      sellingPrice: params.sellingPrice,
-      notes: Value(params.notes),
-    ));
+    final updated = await _db
+        .update(_db.inventory)
+        .replace(
+          existing.copyWith(
+            name: params.name,
+            partNumber: Value(params.partNumber),
+            barcode: Value(params.barcode),
+            quantity: params.quantity,
+            minQuantity: params.minQuantity,
+            purchasePrice: params.purchasePrice,
+            sellingPrice: params.sellingPrice,
+            notes: Value(params.notes),
+          ),
+        );
     return updated;
   }
 
   @override
   Future<bool> deductStock(int id, int amount) async {
-    final existing = await (_db.select(_db.inventory)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final existing = await (_db.select(
+      _db.inventory,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (existing == null) return false;
-    final newQty = (existing.quantity - amount).clamp(0, AppConstants.maxStockQuantity);
-    final updated = await _db.update(_db.inventory).replace(existing.copyWith(
-      quantity: newQty,
-    ));
+    final newQty = (existing.quantity - amount).clamp(
+      0,
+      AppConstants.maxStockQuantity,
+    );
+    final updated = await _db
+        .update(_db.inventory)
+        .replace(existing.copyWith(quantity: newQty));
     return updated;
   }
 

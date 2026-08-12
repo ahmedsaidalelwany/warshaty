@@ -18,7 +18,7 @@ class AnalyticsLocalDataSourceImpl implements AnalyticsLocalDataSource {
     // Generate all months in the date range to ensure zero-revenue months are included.
     final start = DateTime(range.start.year, range.start.month);
     final end = DateTime(range.end.year, range.end.month);
-    
+
     final allMonths = <DateTime>[];
     var current = start;
     while (current.compareTo(end) <= 0) {
@@ -38,13 +38,17 @@ class AnalyticsLocalDataSourceImpl implements AnalyticsLocalDataSource {
 
     // Use customSelect to aggregate payments by year and month
     // paymentDate is stored as unix timestamp since we are using DateTimeColumn with drift default serialization (which stores it as unix timestamp if not configured otherwise, wait - drift stores datetime as unix epoch in seconds? Let's check drift docs. Drift stores it as integer unix epoch in seconds).
-    
+
     // To be safe, we can just fetch all payments in the range and aggregate in Dart.
     // Given the expected scale (local workshop app), aggregating in Dart for a date range is extremely fast and completely avoids SQL dialect date function complexities.
-    
-    final payments = await (_db.select(_db.payments)
-          ..where((tbl) => tbl.paymentDate.isBiggerOrEqualValue(range.start) & tbl.paymentDate.isSmallerThanValue(range.end)))
-        .get();
+
+    final payments =
+        await (_db.select(_db.payments)..where(
+              (tbl) =>
+                  tbl.paymentDate.isBiggerOrEqualValue(range.start) &
+                  tbl.paymentDate.isSmallerThanValue(range.end),
+            ))
+            .get();
 
     // Group by month
     final map = <DateTime, double>{};
@@ -63,7 +67,9 @@ class AnalyticsLocalDataSourceImpl implements AnalyticsLocalDataSource {
       totalRevenue += p.amount;
     }
 
-    final points = allMonths.map((m) => RevenuePoint(period: m, revenue: map[m]!)).toList();
+    final points = allMonths
+        .map((m) => RevenuePoint(period: m, revenue: map[m]!))
+        .toList();
     // Sort chronological
     points.sort((a, b) => a.period.compareTo(b.period));
 
@@ -73,7 +79,7 @@ class AnalyticsLocalDataSourceImpl implements AnalyticsLocalDataSource {
   @override
   Future<InventoryPerformanceReport> getInventoryPerformanceReport() async {
     // Aggregate in SQL to avoid N+1 and row multiplication
-    final query = '''
+    const query = '''
       SELECT 
         i.id AS itemId,
         i.name AS itemName,
@@ -102,7 +108,7 @@ class AnalyticsLocalDataSourceImpl implements AnalyticsLocalDataSource {
   @override
   Future<CustomerActivityReport> getCustomerActivityReport() async {
     // Aggregate total spent (from payments) and repair info (from repairs) without multiplication
-    final query = '''
+    const query = '''
       SELECT 
         c.id AS customerId,
         c.name AS customerName,
@@ -129,7 +135,7 @@ class AnalyticsLocalDataSourceImpl implements AnalyticsLocalDataSource {
     final customers = result.map((row) {
       final totalCost = row.read<double>('totalCost');
       final totalPaid = row.read<double>('totalPaid');
-      
+
       // Calculate outstanding debt using exact same clamping logic as CustomerDebtSummary
       var outstandingDebt = totalCost - totalPaid;
       if (outstandingDebt < 0) {

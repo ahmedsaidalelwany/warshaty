@@ -12,7 +12,8 @@ class DebtRepairInfoModel extends DebtRepairInfo {
   const DebtRepairInfoModel({
     required super.id,
     required super.bikeModel,
-    required super.totalCost, super.bikePlate,
+    required super.totalCost,
+    super.bikePlate,
   });
 }
 
@@ -20,7 +21,9 @@ class DebtPaymentInfoModel extends DebtPaymentInfo {
   const DebtPaymentInfoModel({
     required super.id,
     required super.customerId,
-    required super.amount, required super.paymentDate, super.repairId,
+    required super.amount,
+    required super.paymentDate,
+    super.repairId,
     super.notes,
   });
 }

@@ -8,16 +8,20 @@ import 'package:warshaty/core/l10n/l10n_extension.dart';
 ///
 /// Extracted from router.dart to separate routing config from UI rendering.
 class AppShell extends StatelessWidget {
-
   const AppShell({required this.child, super.key});
   final Widget child;
 
   int _calculateSelectedIndex(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
     if (location.startsWith(RoutePaths.repairs)) return 1;
-    if (location.startsWith(RoutePaths.inventory)) return 2;
-    if (location.startsWith(RoutePaths.debts)) return 3;
-    if (location.startsWith(RoutePaths.settings)) return 4;
+    if (location.startsWith(RoutePaths.customers)) return 2;
+    if (location.startsWith(RoutePaths.inventory)) return 3;
+    if (location.startsWith(RoutePaths.more) ||
+        location.startsWith(RoutePaths.settings) ||
+        location.startsWith(RoutePaths.debts) ||
+        location.startsWith(RoutePaths.analytics)) {
+      return 4;
+    }
     return 0;
   }
 
@@ -28,11 +32,11 @@ class AppShell extends StatelessWidget {
       case 1:
         context.go(RoutePaths.repairs);
       case 2:
-        context.go(RoutePaths.inventory);
+        context.go(RoutePaths.customers);
       case 3:
-        context.go(RoutePaths.debts);
+        context.go(RoutePaths.inventory);
       case 4:
-        context.go(RoutePaths.settings);
+        context.go(RoutePaths.more);
     }
   }
 
@@ -47,7 +51,9 @@ class AppShell extends StatelessWidget {
         decoration: BoxDecoration(
           boxShadow: [
             BoxShadow(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: 0.15),
               blurRadius: 24.r,
               offset: Offset(0, -8.h),
               spreadRadius: 2.r,
@@ -73,19 +79,19 @@ class AppShell extends StatelessWidget {
                 label: l10n.workOrders,
               ),
               NavigationDestination(
+                icon: Icon(Icons.people_alt_outlined, size: 24.sp),
+                selectedIcon: Icon(Icons.people_alt_rounded, size: 26.sp),
+                label: l10n.customers,
+              ),
+              NavigationDestination(
                 icon: Icon(Icons.inventory_2_outlined, size: 24.sp),
                 selectedIcon: Icon(Icons.inventory_2_rounded, size: 26.sp),
                 label: l10n.inventory,
               ),
               NavigationDestination(
-                icon: Icon(Icons.account_balance_wallet_outlined, size: 24.sp),
-                selectedIcon: Icon(Icons.account_balance_wallet_rounded, size: 26.sp),
-                label: l10n.debts,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.settings_outlined, size: 24.sp),
-                selectedIcon: Icon(Icons.settings_rounded, size: 26.sp),
-                label: l10n.settings,
+                icon: Icon(Icons.menu_rounded, size: 24.sp),
+                selectedIcon: Icon(Icons.menu_rounded, size: 26.sp),
+                label: l10n.more,
               ),
             ],
           ),

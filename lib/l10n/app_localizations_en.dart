@@ -511,4 +511,142 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insufficientStock => 'Insufficient stock in inventory';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get analytics => 'Analytics';
+
+  @override
+  String get noNotifications => 'No notifications';
+
+  @override
+  String get clearAll => 'Clear All';
+
+  @override
+  String get goodMorning => 'Good morning';
+
+  @override
+  String get goodAfternoon => 'Good afternoon';
+
+  @override
+  String get goodEvening => 'Good evening';
+
+  @override
+  String get operationMaintenance => 'Maintenance';
+
+  @override
+  String get operationSparePartSale => 'Spare Part Sale';
+
+  @override
+  String get operationOilChange => 'Oil Change';
+
+  @override
+  String get analyticsAndReports => 'Analytics & Reports';
+
+  @override
+  String get noRevenueData => 'No revenue data.';
+
+  @override
+  String get noInventoryData => 'No inventory data.';
+
+  @override
+  String soldQuantity(String quantity) {
+    return 'Sold: $quantity';
+  }
+
+  @override
+  String get noCustomerData => 'No customer data.';
+
+  @override
+  String customerStats(String repairs, String debt) {
+    return 'Repairs: $repairs | Debt: $debt';
+  }
+
+  @override
+  String errorMessage(String message) {
+    return 'Error: $message';
+  }
+
+  @override
+  String get scanBarcode => 'Scan Barcode';
+
+  @override
+  String get oilCost => 'Oil Cost';
+
+  @override
+  String get oilType => 'Oil Type';
+
+  @override
+  String get selectedParts => 'Selected Parts';
+
+  @override
+  String get oilDetails => 'Oil Details';
+
+  @override
+  String get saveJsonBackup => 'Save JSON database backup file';
+
+  @override
+  String get restoreFromJson => 'Restore database from JSON file';
+
+  @override
+  String get alignBarcode => 'Align barcode within the frame';
+
+  @override
+  String get generateBarcode => 'Generate Barcode';
+
+  @override
+  String get debt => 'Debt';
+
+  @override
+  String get payments => 'Payments';
+
+  @override
+  String get addPayment => 'Add Payment';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get revenueOverTime => 'Revenue Over Time';
+
+  @override
+  String get topPerformingInventory => 'Top Performing Inventory';
+
+  @override
+  String get topCustomers => 'Top Customers';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get analyticsLoadError => 'An error occurred while loading analytics';
+
+  @override
+  String get notificationsSettings => 'Notifications';
+
+  @override
+  String get debtNotifications => 'Debt Notifications';
+
+  @override
+  String get debtNotificationsDesc => 'Alert when debts are due';
+
+  @override
+  String get inventoryNotifications => 'Inventory Notifications';
+
+  @override
+  String get inventoryNotificationsDesc => 'Alert when inventory is low';
+
+  @override
+  String get repairNotifications => 'Repair Notifications';
+
+  @override
+  String get repairNotificationsDesc => 'Alert when repairs are completed';
+
+  @override
+  String get telegramError => 'Error opening Telegram';
 }

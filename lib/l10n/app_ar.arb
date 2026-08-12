@@ -1,6 +1,5 @@
 {
   "@@locale": "ar",
-
   "@@section_common": "التسميات العامة والتنقل",
   "appName": "ورشتي",
   "appSubtitle": "نظام إدارة ورش الصيانة أوفلاين",
@@ -35,7 +34,6 @@
   "settled": "خالص ✅",
   "arabic": "العربية",
   "english": "الإنجليزيّة",
-
   "@@section_dashboard": "شاشة الرئيسية",
   "greetingMorning": "صباح الخير ☀️",
   "greetingAfternoon": "مساء الخير 🌤️",
@@ -54,7 +52,6 @@
   "viewAll": "عرض الكل",
   "noActiveRepairs": "لا توجد أوامر شغل قيد التنفيذ حالياً",
   "noLowStockAlerts": "جميع قطع الغيار متوفرة بشكل ممتاز 🎉",
-
   "@@section_customers": "وحدة العملاء",
   "customerList": "دليل العملاء",
   "addCustomer": "إضافة عميل جديد",
@@ -75,7 +72,6 @@
   "noRecentRepairs": "لا يوجد سجل صيانة سابق لهذا العميل",
   "customerNotFound": "لم يتم العثور على ملف العميل",
   "customerInitial": "ع",
-
   "@@section_repairs": "وحدة الصيانة وأوامر الشغل",
   "repairDetails": "تفاصيل امر الشغل",
   "createNewRepair": "إنشاء امر شغل جديد",
@@ -85,10 +81,14 @@
   "bikeModel": "موديل الموتوسيكل",
   "bikePlate": "رقم اللوحة / الشاسيه",
   "problemDescription": "وصف العطل / الصيانة",
+  "amount": "المبلغ",
+  "payments": "المدفوعات",
+  "addPayment": "إضافة دفعة",
+  "debt": "الدين",
   "status": "حالة أمر الشغل",
-  "statusPending": "انتظار",
-  "statusInProgress": "قيد الصيانة",
-  "statusCompleted": "جاهز للتسليم",
+  "statusPending": "قيد الانتظار",
+  "statusInProgress": "قيد التنفيذ",
+  "statusCompleted": "مكتمل",
   "statusDelivered": "تم التسليم",
   "partsCost": "إجمالي قطع الغيار",
   "laborCost": "مصنعية الصيانة / المصاريف",
@@ -101,10 +101,9 @@
   "selectPart": "اختر قطعة الغيار",
   "usedParts": "قطع الغيار المستهلكة",
   "quantity": "الكمية",
-  "unitPrice": "سعر القطعة",
+  "unitPrice": "سعر الوحدة",
   "repairNotFound": "لم يتم العثور على امر الشغل",
   "noPartsRecorded": "لم يتم إضافة قطع غيار لهذا الأمر",
-
   "@@section_inventory": "وحدة المخزن وقطع الغيار",
   "partName": "اسم قطعة الغيار",
   "partCode": "كود القطعة / SKU",
@@ -125,7 +124,6 @@
   "noPartsFound": "لا توجد قطع غيار بالمخزن",
   "noInventory": "لا توجد قطع غيار بالمخزن",
   "searchInventory": "البحث في المخزن...",
-
   "@@section_debts": "وحدة الديون والحسابات",
   "customerDebts": "ملخص ديون العملاء",
   "recordPayment": "تسجيل دفعة نقدية",
@@ -143,7 +141,6 @@
   "fullSettlement": "تصفية حساب بالكامل",
   "partialPaymentNote": "دفعة جزئية",
   "paymentReceived": "تم استلام دفعة",
-
   "@@section_settings": "وحدة الإعدادات وبيانات الورشة",
   "workshopInfo": "بيانات الورشة",
   "workshopName": "اسم الورشة",
@@ -170,7 +167,6 @@
   "restoreSuccess": "تم استعادة البيانات بنجاح",
   "restoreWarning": "استعادة البيانات ستقوم باستبدال البيانات الحالية تماماً. هل تريد الاستمرار؟",
   "contactDeveloper": "للتواصل مع المطور اضغط هنا",
-
   "@@section_about": "قسم عن التطبيق",
   "about": "عن التطبيق",
   "aboutApp": "عن التطبيق",
@@ -179,10 +175,73 @@
   "appDescription": "نظام إدارة ورش صيانة الدراجات النارية أوفلاين",
   "developerInfo": "تطوير بواسطة أحمد سعيد العلواني",
   "copyright": "© 2026 ورشتي. جميع الحقوق محفوظة.",
-
   "@@section_validation": "رسائل التحقق والخطأ",
   "fieldRequired": "هذا الحقل مطلوب",
   "requiredField": "هذا الحقل مطلوب",
   "invalidNumber": "برجاء ادخال رقم صحيح وموجب",
-  "insufficientStock": "الكمية المطلوبة غير متوفرة بالمخزن"
+  "insufficientStock": "الكمية المطلوبة غير متوفرة بالمخزن",
+  "more": "المزيد",
+  "notifications": "الإشعارات",
+  "analytics": "التحليلات",
+  "noNotifications": "لا توجد إشعارات",
+  "clearAll": "مسح الكل",
+  "goodMorning": "صباح الخير",
+  "goodAfternoon": "مساء الخير",
+  "goodEvening": "مساء الخير",
+  "operationMaintenance": "صيانة",
+  "operationSparePartSale": "بيع قطعة غيار",
+  "operationOilChange": "تغيير زيت",
+  "analyticsAndReports": "التحليلات والتقارير",
+  "noRevenueData": "لا توجد بيانات إيرادات.",
+  "noInventoryData": "لا توجد بيانات مخزون.",
+  "soldQuantity": "المباع: {quantity}",
+  "@soldQuantity": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "noCustomerData": "لا توجد بيانات عملاء.",
+  "customerStats": "الإصلاحات: {repairs} | الديون: {debt}",
+  "@customerStats": {
+    "placeholders": {
+      "repairs": {
+        "type": "String"
+      },
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "errorMessage": "خطأ: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "scanBarcode": "مسح الباركود",
+  "oilCost": "تكلفة الزيت",
+  "oilType": "نوع الزيت",
+  "selectedParts": "القطع المحددة",
+  "oilDetails": "تفاصيل الزيت",
+  "saveJsonBackup": "حفظ نسخة احتياطية من قاعدة البيانات JSON",
+  "restoreFromJson": "استعادة قاعدة البيانات من ملف JSON",
+  "alignBarcode": "قم بمحاذاة الباركود داخل الإطار",
+  "generateBarcode": "توليد باركود",
+  "revenueOverTime": "الإيرادات بمرور الوقت",
+  "topPerformingInventory": "أفضل أداء للمخزون",
+  "topCustomers": "أفضل العملاء",
+  "total": "الإجمالي",
+  "analyticsLoadError": "حدث خطأ أثناء تحميل التحليلات",
+  "notificationsSettings": "الإشعارات",
+  "debtNotifications": "إشعارات الديون",
+  "debtNotificationsDesc": "تنبيه عند حلول موعد سداد الديون",
+  "inventoryNotifications": "إشعارات المخزون",
+  "inventoryNotificationsDesc": "تنبيه عند انخفاض المخزون عن الحد الأدنى",
+  "repairNotifications": "إشعارات الصيانة",
+  "repairNotificationsDesc": "تنبيه عند اكتمال الصيانة",
+  "telegramError": "خطأ في فتح Telegram"
 }

@@ -1,36 +1,49 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
-import 'package:flutter/foundation.dart';
 
 abstract class NotificationService {
   Future<void> init(String defaultTimeZone);
-  
-  Future<void> scheduleDebtReminder(RepairEntity repair, String title, String body, DateTime dueDate);
+
+  Future<void> scheduleDebtReminder(
+    RepairEntity repair,
+    String title,
+    String body,
+    DateTime dueDate,
+  );
   Future<void> cancelDebtReminder(int repairId);
-  
-  Future<void> showLowStockAlert(InventoryItemEntity item, String title, String body);
+
+  Future<void> showLowStockAlert(
+    InventoryItemEntity item,
+    String title,
+    String body,
+  );
   Future<void> showRepairStatus(RepairEntity repair, String title, String body);
 }
 
 class NotificationServiceImpl implements NotificationService {
-  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
   bool _initialized = false;
   late String _timeZone;
 
   static const String channelIdDebt = 'debt_due';
   static const String channelNameDebt = 'Debt Reminders';
-  static const String channelDescDebt = 'Notifications for unpaid repair balances';
+  static const String channelDescDebt =
+      'Notifications for unpaid repair balances';
 
   static const String channelIdStock = 'low_stock';
   static const String channelNameStock = 'Low Stock Alerts';
-  static const String channelDescStock = 'Alerts for inventory items falling below minimum stock';
+  static const String channelDescStock =
+      'Alerts for inventory items falling below minimum stock';
 
   static const String channelIdRepair = 'repair_status';
   static const String channelNameRepair = 'Repair Status';
-  static const String channelDescRepair = 'Updates on repair readiness or delays';
+  static const String channelDescRepair =
+      'Updates on repair readiness or delays';
 
   // Deterministic IDs
   @visibleForTesting
@@ -47,22 +60,24 @@ class NotificationServiceImpl implements NotificationService {
     tz.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation(_timeZone));
 
-    const AndroidInitializationSettings initializationSettingsAndroid = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const DarwinInitializationSettings initializationSettingsDarwin = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
+    const initializationSettingsAndroid = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
     );
-    const InitializationSettings initializationSettings = InitializationSettings(
+    const initializationSettingsDarwin = DarwinInitializationSettings();
+    const initializationSettings = InitializationSettings(
       android: initializationSettingsAndroid,
       iOS: initializationSettingsDarwin,
       macOS: initializationSettingsDarwin,
     );
     await _plugin.initialize(settings: initializationSettings);
-    
+
     // Request Android 13+ notification permission (in-app dialog)
     if (!kIsWeb) {
-      await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.requestNotificationsPermission();
     }
     _initialized = true;
   }
@@ -73,10 +88,16 @@ class NotificationServiceImpl implements NotificationService {
   }
 
   @override
-  Future<void> scheduleDebtReminder(RepairEntity repair, String title, String body, DateTime dueDate) async {
+  Future<void> scheduleDebtReminder(
+    RepairEntity repair,
+    String title,
+    String body,
+    DateTime dueDate,
+  ) async {
     final tzDate = tz.TZDateTime.from(dueDate, tz.local);
     // User requested: do NOT schedule if dueDate <= now.
-    if (tzDate.isBefore(tz.TZDateTime.now(tz.local)) || tzDate.isAtSameMomentAs(tz.TZDateTime.now(tz.local))) {
+    if (tzDate.isBefore(tz.TZDateTime.now(tz.local)) ||
+        tzDate.isAtSameMomentAs(tz.TZDateTime.now(tz.local))) {
       return;
     }
 
@@ -99,7 +120,11 @@ class NotificationServiceImpl implements NotificationService {
   }
 
   @override
-  Future<void> showLowStockAlert(InventoryItemEntity item, String title, String body) async {
+  Future<void> showLowStockAlert(
+    InventoryItemEntity item,
+    String title,
+    String body,
+  ) async {
     await _plugin.show(
       id: getStockId(item.id),
       title: title,
@@ -117,7 +142,11 @@ class NotificationServiceImpl implements NotificationService {
   }
 
   @override
-  Future<void> showRepairStatus(RepairEntity repair, String title, String body) async {
+  Future<void> showRepairStatus(
+    RepairEntity repair,
+    String title,
+    String body,
+  ) async {
     await _plugin.show(
       id: getRepairId(repair.id),
       title: title,

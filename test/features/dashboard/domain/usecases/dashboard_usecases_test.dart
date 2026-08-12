@@ -161,7 +161,7 @@ void main() {
 
       final resultEither = await usecase(NoParams()).first;
       expect(resultEither.isRight(), true);
-      
+
       final summary = resultEither.getOrElse(() => throw Exception());
       expect(summary.activeRepairs.length, 1);
       expect(summary.todayRevenue, 50.0);

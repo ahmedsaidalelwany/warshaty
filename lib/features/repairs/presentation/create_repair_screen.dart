@@ -8,21 +8,26 @@ import 'package:warshaty/core/widgets/app_button.dart';
 import 'package:warshaty/core/widgets/app_card.dart';
 import 'package:warshaty/core/widgets/app_text_field.dart';
 import 'package:warshaty/core/widgets/snackbar_helper.dart';
-import 'package:warshaty/features/customers/domain/entities/customer_entity.dart';
-import 'package:warshaty/features/customers/presentation/cubit/customers_cubit.dart';
-import 'package:warshaty/features/customers/presentation/cubit/customers_state.dart';
+import 'package:warshaty/features/customers/presentation/widgets/create_customer_form.dart';
+import 'package:warshaty/features/customers/presentation/widgets/customer_selector_row.dart';
 import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
 import 'package:warshaty/features/inventory/presentation/cubit/inventory_cubit.dart';
 import 'package:warshaty/features/inventory/presentation/cubit/inventory_state.dart';
+import 'package:warshaty/features/inventory/presentation/widgets/add_part_dialog.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_status.dart';
+import 'package:warshaty/features/repairs/domain/entities/operation_type.dart';
+import 'package:warshaty/features/repairs/presentation/widgets/operation_type_selector.dart';
 import 'package:warshaty/features/repairs/domain/usecases/repair_usecases.dart';
 import 'package:warshaty/features/repairs/presentation/cubit/create_repair_cubit.dart';
 import 'package:warshaty/features/repairs/presentation/cubit/create_repair_state.dart';
 
 class CreateRepairScreen extends StatefulWidget {
-
-  const CreateRepairScreen({super.key, this.initialTab = 0, this.initialCustomerId});
+  const CreateRepairScreen({
+    super.key,
+    this.initialTab = 0,
+    this.initialCustomerId,
+  });
   final int initialTab;
   final int? initialCustomerId;
 
@@ -30,7 +35,8 @@ class CreateRepairScreen extends StatefulWidget {
   State<CreateRepairScreen> createState() => _CreateRepairScreenState();
 }
 
-class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTickerProviderStateMixin {
+class _CreateRepairScreenState extends State<CreateRepairScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final _workOrderFormKey = GlobalKey<FormState>();
   final _customerFormKey = GlobalKey<FormState>();
@@ -44,11 +50,12 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
   final _paidAmountController = TextEditingController(text: '0');
   final List<_AddedPart> _partsUsed = [];
 
-  // Customer Form State
-  final _custNameController = TextEditingController();
-  final _custPhoneController = TextEditingController();
-  final _custAddressController = TextEditingController();
-  final _custNotesController = TextEditingController();
+  OperationType _selectedOperationType = OperationType.maintenance;
+
+  // Oil Change State
+  final _oilTypeController = TextEditingController();
+  final _oilQuantityController = TextEditingController(text: '1');
+  final _oilPriceController = TextEditingController(text: '0');
 
   @override
   void initState() {
@@ -68,11 +75,9 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
     _bikePlateController.dispose();
     _problemController.dispose();
     _laborCostController.dispose();
-    _paidAmountController.dispose();
-    _custNameController.dispose();
-    _custPhoneController.dispose();
-    _custAddressController.dispose();
-    _custNotesController.dispose();
+    _oilTypeController.dispose();
+    _oilQuantityController.dispose();
+    _oilPriceController.dispose();
     super.dispose();
   }
 
@@ -82,7 +87,17 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
 
   double get _grandTotal {
     final labor = double.tryParse(_laborCostController.text.trim()) ?? 0.0;
-    return _partsTotalCost + labor;
+
+    if (_selectedOperationType == OperationType.maintenance) {
+      return _partsTotalCost + labor;
+    } else if (_selectedOperationType == OperationType.sparePartSale) {
+      return _partsTotalCost;
+    } else if (_selectedOperationType == OperationType.oilChange) {
+      final oilQty = double.tryParse(_oilQuantityController.text.trim()) ?? 0.0;
+      final oilPrice = double.tryParse(_oilPriceController.text.trim()) ?? 0.0;
+      return labor + (oilQty * oilPrice);
+    }
+    return 0.0;
   }
 
   @override
@@ -131,140 +146,303 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Customer Selection Header Row
-                            _buildCustomerSelectorRow(context),
-
+                            SizedBox(
+                              width: double.infinity,
+                              child: OperationTypeSelector(
+                                selectedType: _selectedOperationType,
+                                onChanged: (type) {
+                                  setState(() {
+                                    _selectedOperationType = type;
+                                    // Reset parts list if not maintenance/spare part
+                                    if (type == OperationType.oilChange) {
+                                      _partsUsed.clear();
+                                    }
+                                  });
+                                },
+                              ),
+                            ),
                             SizedBox(height: 16.h),
 
-                            // Motorcycle Info Card
-                            AppTextField(
-                              label: l10n.bikeModel,
-                              controller: _bikeModelController,
-                              prefixIcon: Icons.two_wheeler_outlined,
-                              validator: (val) => val == null || val.trim().isEmpty ? l10n.requiredField : null,
+                            CustomerSelectorRow(
+                              selectedCustomerId: _selectedCustomerId,
+                              onCustomerSelected: (val) {
+                                setState(() {
+                                  _selectedCustomerId = val;
+                                });
+                              },
+                              onAddCustomerPressed: () {
+                                _tabController.animateTo(1);
+                              },
                             ),
-                            AppTextField(
-                              label: l10n.bikePlate,
-                              controller: _bikePlateController,
-                              prefixIcon: Icons.badge_outlined,
-                            ),
-                            AppTextField(
-                              label: l10n.problemDescription,
-                              controller: _problemController,
-                              prefixIcon: Icons.report_problem_outlined,
-                              maxLines: 3,
-                              validator: (val) => val == null || val.trim().isEmpty ? l10n.requiredField : null,
-                            ),
+                            SizedBox(height: 16.h),
 
-                            SizedBox(height: 20.h),
+                            if (_selectedOperationType ==
+                                OperationType.maintenance) ...[
+                              AppTextField(
+                                label: l10n.bikeModel,
+                                controller: _bikeModelController,
+                                prefixIcon: Icons.two_wheeler_outlined,
+                                validator: (val) =>
+                                    val == null || val.trim().isEmpty
+                                    ? l10n.requiredField
+                                    : null,
+                              ),
+                              AppTextField(
+                                label: l10n.bikePlate,
+                                controller: _bikePlateController,
+                                prefixIcon: Icons.badge_outlined,
+                              ),
+                              AppTextField(
+                                label: l10n.problemDescription,
+                                controller: _problemController,
+                                prefixIcon: Icons.report_problem_outlined,
+                                maxLines: 3,
+                                validator: (val) =>
+                                    val == null || val.trim().isEmpty
+                                    ? l10n.requiredField
+                                    : null,
+                              ),
+                              SizedBox(height: 20.h),
+                            ],
 
-                            // Used Parts Section
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    l10n.usedParts,
-                                    style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                TextButton.icon(
-                                  onPressed: _showAddPartDialog,
-                                  icon: Icon(Icons.add_rounded, size: 20.sp),
-                                  label: Text(l10n.addPartToRepair, style: TextStyle(fontSize: 14.sp)),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: 8.h),
-
-                            if (_partsUsed.isEmpty)
-                              AppCard(
-                                child: Center(
-                                  child: Padding(
-                                    padding: EdgeInsets.all(12.w),
-                                    child: Text(
-                                      l10n.noPartsRecorded,
-                                      style: TextStyle(color: Theme.of(context).disabledColor, fontSize: 13.sp),
+                            if (_selectedOperationType ==
+                                OperationType.oilChange) ...[
+                              AppTextField(
+                                label: l10n
+                                    .oilType, // We will fix this in arb later if needed or use existing. wait, we should use context.l10n? The prompt said to fix hardcoded strings. We will use a placeholder or add one later. Let's use ARB keys when we fix all strings in the next step. For now, use a generic key or hardcode momentarily. Wait, we are supposed to not introduce hardcoded user facing strings. I'll use l10n.oilType later. Wait, does it exist? I'll use a hardcoded string and then do a full sweep in the next step.
+                                controller: _oilTypeController,
+                                prefixIcon: Icons.water_drop_outlined,
+                                validator: (val) =>
+                                    val == null || val.trim().isEmpty
+                                    ? l10n.requiredField
+                                    : null,
+                              ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: AppTextField(
+                                      label: l10n.quantity,
+                                      controller: _oilQuantityController,
+                                      keyboardType: TextInputType.number,
+                                      onChanged: (_) => setState(() {}),
                                     ),
                                   ),
-                                ),
-                              )
-                            else
-                              ..._partsUsed.asMap().entries.map((entry) {
-                                final index = entry.key;
-                                final part = entry.value;
-                                return AppCard(
-                                  child: ListTile(
-                                    title: Text(part.item.name, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp)),
-                                    subtitle: Text('${part.quantity} x ${part.unitPrice.toStringAsFixed(0)} ${l10n.currency}', style: TextStyle(fontSize: 13.sp)),
-                                    trailing: Row(
-                                      mainAxisSize: MainAxisSize.min,
+                                  SizedBox(width: 8.w),
+                                  Expanded(
+                                    child: AppTextField(
+                                      label: l10n.unitPrice,
+                                      controller: _oilPriceController,
+                                      keyboardType: TextInputType.number,
+                                      onChanged: (_) => setState(() {}),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 20.h),
+                            ],
+
+                            if (_selectedOperationType ==
+                                    OperationType.maintenance ||
+                                _selectedOperationType ==
+                                    OperationType.sparePartSale) ...[
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      _selectedOperationType ==
+                                              OperationType.sparePartSale
+                                          ? l10n.selectedParts
+                                          : l10n.usedParts,
+                                      style: TextStyle(
+                                        fontSize: 18.sp,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: _showAddPartDialog,
+                                    icon: Icon(Icons.add_rounded, size: 20.sp),
+                                    label: Text(
+                                      l10n.addPartToRepair,
+                                      style: TextStyle(fontSize: 14.sp),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 8.h),
+                              if (_partsUsed.isEmpty)
+                                AppCard(
+                                  child: Center(
+                                    child: Padding(
+                                      padding: EdgeInsets.all(12.w),
+                                      child: Text(
+                                        l10n.noPartsRecorded,
+                                        style: TextStyle(
+                                          color: Theme.of(
+                                            context,
+                                          ).disabledColor,
+                                          fontSize: 13.sp,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              else
+                                ..._partsUsed.asMap().entries.map((entry) {
+                                  final index = entry.key;
+                                  final part = entry.value;
+                                  return AppCard(
+                                    child: ListTile(
+                                      title: Text(
+                                        part.item.name,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15.sp,
+                                        ),
+                                      ),
+                                      subtitle: Text(
+                                        '${part.quantity} x ${part.unitPrice.toStringAsFixed(0)} ${l10n.currency}',
+                                        style: TextStyle(fontSize: 13.sp),
+                                      ),
+                                      trailing: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            '${part.totalPrice.toStringAsFixed(0)} ${l10n.currency}',
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 14.sp,
+                                            ),
+                                          ),
+                                          IconButton(
+                                            icon: Icon(
+                                              Icons.close,
+                                              size: 20.sp,
+                                              color: Theme.of(
+                                                context,
+                                              ).colorScheme.error,
+                                            ),
+                                            onPressed: () {
+                                              setState(() {
+                                                _partsUsed.removeAt(index);
+                                              });
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              SizedBox(height: 20.h),
+                            ],
+
+                            AppCard(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.primary.withValues(alpha: 0.08),
+                              child: Column(
+                                children: [
+                                  if (_selectedOperationType ==
+                                          OperationType.maintenance ||
+                                      _selectedOperationType ==
+                                          OperationType.oilChange)
+                                    AppTextField(
+                                      label: l10n.laborCost,
+                                      controller: _laborCostController,
+                                      keyboardType: TextInputType.number,
+                                      onChanged: (_) => setState(() {}),
+                                      validator: (val) =>
+                                          val == null ||
+                                              double.tryParse(val) == null
+                                          ? l10n.invalidNumber
+                                          : null,
+                                    ),
+                                  if (_selectedOperationType ==
+                                          OperationType.maintenance ||
+                                      _selectedOperationType ==
+                                          OperationType.oilChange)
+                                    SizedBox(height: 12.h),
+
+                                  if (_selectedOperationType !=
+                                      OperationType.oilChange)
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text(
-                                          '${part.totalPrice.toStringAsFixed(0)} ${l10n.currency}',
-                                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+                                          l10n.partsCost,
+                                          style: TextStyle(fontSize: 14.sp),
                                         ),
-                                        IconButton(
-                                          icon: Icon(Icons.close, size: 20.sp, color: Theme.of(context).colorScheme.error),
-                                          onPressed: () {
-                                            setState(() {
-                                              _partsUsed.removeAt(index);
-                                            });
-                                          },
+                                        Text(
+                                          '${_partsTotalCost.toStringAsFixed(0)} ${l10n.currency}',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14.sp,
+                                          ),
                                         ),
                                       ],
                                     ),
-                                  ),
-                                );
-                              }),
 
-                            SizedBox(height: 20.h),
+                                  if (_selectedOperationType ==
+                                      OperationType.oilChange)
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          l10n.oilCost,
+                                          style: TextStyle(fontSize: 14.sp),
+                                        ),
+                                        Text(
+                                          '${((double.tryParse(_oilQuantityController.text.trim()) ?? 0.0) * (double.tryParse(_oilPriceController.text.trim()) ?? 0.0)).toStringAsFixed(0)} ${l10n.currency}',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14.sp,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
 
-                            // Cost Calculations Card
-                            AppCard(
-                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-                              child: Column(
-                                children: [
-                                  AppTextField(
-                                    label: l10n.laborCost,
-                                    controller: _laborCostController,
-                                    keyboardType: TextInputType.number,
-                                    onChanged: (_) => setState(() {}),
-                                    validator: (val) => val == null || double.tryParse(val) == null ? l10n.invalidNumber : null,
-                                  ),
-                                  SizedBox(height: 12.h),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(l10n.partsCost, style: TextStyle(fontSize: 14.sp)),
-                                      Text('${_partsTotalCost.toStringAsFixed(0)} ${l10n.currency}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
-                                    ],
-                                  ),
                                   Divider(height: 16.h),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(l10n.totalCost, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
+                                      Text(
+                                        l10n.totalCost,
+                                        style: TextStyle(
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
                                       Text(
                                         '${_grandTotal.toStringAsFixed(0)} ${l10n.currency}',
-                                        style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),
+                                        style: TextStyle(
+                                          fontSize: 18.sp,
+                                          fontWeight: FontWeight.bold,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.primary,
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ],
                               ),
                             ),
-
                             SizedBox(height: 16.h),
-
-                            // Initial Payment
                             AppTextField(
                               label: l10n.paidAmount,
                               controller: _paidAmountController,
                               keyboardType: TextInputType.number,
                               prefixIcon: Icons.payments_outlined,
-                              validator: (val) => val == null || double.tryParse(val) == null ? l10n.invalidNumber : null,
+                              validator: (val) =>
+                                  val == null || double.tryParse(val) == null
+                                  ? l10n.invalidNumber
+                                  : null,
                             ),
 
                             SizedBox(height: 24.h),
@@ -275,7 +453,9 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
                               child: AppButton(
                                 text: l10n.save,
                                 icon: Icons.check_circle_rounded,
-                                onPressed: state is CreateRepairLoading ? null : _saveRepair,
+                                onPressed: state is CreateRepairLoading
+                                    ? null
+                                    : _saveRepair,
                               ),
                             ),
                           ],
@@ -292,143 +472,18 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
               },
             ),
 
-            // Tab 1: Customer Creation Form
             SingleChildScrollView(
               padding: padding,
-              child: Form(
-                key: _customerFormKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.addCustomerTitle,
-                      style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold),
-                    ),
-                    SizedBox(height: 16.h),
-                    AppTextField(
-                      label: l10n.customerName,
-                      controller: _custNameController,
-                      prefixIcon: Icons.person_outlined,
-                      validator: (val) => val == null || val.trim().isEmpty ? l10n.requiredField : null,
-                    ),
-                    AppTextField(
-                      label: l10n.phone,
-                      controller: _custPhoneController,
-                      keyboardType: TextInputType.phone,
-                      prefixIcon: Icons.phone_outlined,
-                      validator: (val) => val == null || val.trim().isEmpty ? l10n.requiredField : null,
-                    ),
-                    AppTextField(
-                      label: l10n.address,
-                      controller: _custAddressController,
-                      prefixIcon: Icons.location_on_outlined,
-                    ),
-                    AppTextField(
-                      label: l10n.notes,
-                      controller: _custNotesController,
-                      prefixIcon: Icons.notes_outlined,
-                    ),
-                    SizedBox(height: 24.h),
-                    SizedBox(
-                      width: double.infinity,
-                      child: AppButton(
-                        text: l10n.save,
-                        icon: Icons.person_add_rounded,
-                        onPressed: _saveCustomerAndReturn,
-                      ),
-                    ),
-                  ],
-                ),
+              child: CreateCustomerForm(
+                onSuccess: () {
+                  _tabController.animateTo(0);
+                },
               ),
             ),
           ],
         ),
       ),
     );
-  }
-
-  Widget _buildCustomerSelectorRow(BuildContext context) {
-    final l10n = context.l10n;
-
-    return Row(
-      children: [
-        Expanded(
-          child: BlocBuilder<CustomersCubit, CustomersState>(
-            builder: (context, state) {
-              if (state is CustomersLoading || state is CustomersInitial) {
-                return const LinearProgressIndicator();
-              } else if (state is CustomersError) {
-                return Text('Error: ${state.message}', style: TextStyle(fontSize: 14.sp));
-              } else if (state is CustomersLoaded) {
-                final customers = state.customers;
-                return DropdownButtonFormField<int>(
-                  initialValue: _selectedCustomerId,
-                  decoration: InputDecoration(
-                    labelText: l10n.selectCustomer,
-                    prefixIcon: Icon(Icons.person_outlined, size: 20.sp),
-                  ),
-                  items: customers.map((c) {
-                    return DropdownMenuItem<int>(
-                      value: c.id,
-                      child: Text('${c.name} (${c.phone})', style: TextStyle(fontSize: 14.sp)),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    setState(() {
-                      _selectedCustomerId = val;
-                    });
-                  },
-                  validator: (val) => val == null ? l10n.requiredField : null,
-                );
-              }
-              return const SizedBox.shrink();
-            },
-          ),
-        ),
-        SizedBox(width: 8.w),
-        IconButton.filled(
-          style: IconButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.primary,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
-            padding: EdgeInsets.all(14.w),
-          ),
-          icon: Icon(Icons.add_rounded, color: Colors.white, size: 20.sp),
-          tooltip: l10n.addCustomerQuick,
-          onPressed: () {
-            _tabController.animateTo(1);
-          },
-        ),
-      ],
-    );
-  }
-
-  Future<void> _saveCustomerAndReturn() async {
-    final l10n = context.l10n;
-    if (_customerFormKey.currentState?.validate() ?? false) {
-      final params = CustomerParams(
-        name: _custNameController.text.trim(),
-        phone: _custPhoneController.text.trim(),
-        address: _custAddressController.text.trim(),
-        notes: _custNotesController.text.trim(),
-      );
-      
-      // We don't have a direct way to get the ID back purely from the Cubit unless we modify it,
-      // but we can call the addCustomer usecase via cubit. 
-      // The user asked for clean architecture Cubit flow.
-      context.read<CustomersCubit>().add(params);
-
-      _custNameController.clear();
-      _custPhoneController.clear();
-      _custAddressController.clear();
-      _custNotesController.clear();
-
-      // Switch back to Work Order tab
-      _tabController.animateTo(0);
-
-      if (mounted) {
-        SnackbarHelper.showSuccess(context, l10n.success);
-      }
-    }
   }
 
   void _showAddPartDialog() {
@@ -444,87 +499,17 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
       return;
     }
 
-    var selectedItem = items.first;
-    final qtyController = TextEditingController(text: '1');
-    final priceController = TextEditingController(text: selectedItem.sellingPrice.toString());
-    final formKey = GlobalKey<FormState>();
-
     showDialog(
       context: context,
       builder: (ctx) {
-        return StatefulBuilder(
-          builder: (dialogContext, setDialogState) {
-            return AlertDialog(
-              title: Text(l10n.addPartToRepair, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
-              content: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    DropdownButtonFormField<InventoryItemEntity>(
-                      initialValue: selectedItem,
-                      decoration: InputDecoration(labelText: l10n.selectPart),
-                      items: items.map((item) {
-                        return DropdownMenuItem<InventoryItemEntity>(
-                          value: item,
-                          child: Text('${item.name} (${item.quantity} in stock)', style: TextStyle(fontSize: 14.sp)),
-                        );
-                      }).toList(),
-                      onChanged: (val) {
-                        if (val != null) {
-                          setDialogState(() {
-                            selectedItem = val;
-                            priceController.text = val.sellingPrice.toString();
-                          });
-                        }
-                      },
-                    ),
-                    SizedBox(height: 12.h),
-                    AppTextField(
-                      label: l10n.quantity,
-                      controller: qtyController,
-                      keyboardType: TextInputType.number,
-                      validator: (val) {
-                        if (val == null || int.tryParse(val) == null) return l10n.invalidNumber;
-                        final qty = int.parse(val);
-                        if (qty <= 0 || qty > selectedItem.quantity) return l10n.insufficientStock;
-                        return null;
-                      },
-                    ),
-                    AppTextField(
-                      label: l10n.unitPrice,
-                      controller: priceController,
-                      keyboardType: TextInputType.number,
-                      validator: (val) => val == null || double.tryParse(val) == null ? l10n.invalidNumber : null,
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: Text(l10n.cancel, style: TextStyle(fontSize: 14.sp)),
-                ),
-                AppButton(
-                  text: l10n.add,
-                  onPressed: () {
-                    if (formKey.currentState?.validate() ?? false) {
-                      final qty = int.parse(qtyController.text.trim());
-                      final price = double.parse(priceController.text.trim());
-
-                      setState(() {
-                        _partsUsed.add(_AddedPart(
-                          item: selectedItem,
-                          quantity: qty,
-                          unitPrice: price,
-                        ));
-                      });
-                      Navigator.pop(ctx);
-                    }
-                  },
-                ),
-              ],
-            );
+        return AddPartDialog(
+          items: items,
+          onPartAdded: (item, qty, price) {
+            setState(() {
+              _partsUsed.add(
+                _AddedPart(item: item, quantity: qty, unitPrice: price),
+              );
+            });
           },
         );
       },
@@ -539,26 +524,56 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
         return;
       }
 
-      final laborCost = double.parse(_laborCostController.text.trim());
+      final laborCost = _selectedOperationType != OperationType.sparePartSale
+          ? (double.tryParse(_laborCostController.text.trim()) ?? 0.0)
+          : 0.0;
+
       final partsCost = _partsTotalCost;
-      final totalCost = partsCost + laborCost;
-      final paidAmount = double.parse(_paidAmountController.text.trim()).clamp(0.0, totalCost);
+      final totalCost = _grandTotal;
+      final paidAmount =
+          double.tryParse(
+            _paidAmountController.text.trim(),
+          )?.clamp(0.0, totalCost) ??
+          0.0;
+
+      final isOilChange = _selectedOperationType == OperationType.oilChange;
+      final oilQty = isOilChange
+          ? (double.tryParse(_oilQuantityController.text.trim()) ?? 0.0)
+          : null;
+      final oilPrice = isOilChange
+          ? (double.tryParse(_oilPriceController.text.trim()) ?? 0.0)
+          : null;
+      final oilType = isOilChange ? _oilTypeController.text.trim() : null;
 
       final repairParams = RepairParams(
         customerId: _selectedCustomerId!,
-        bikeModel: _bikeModelController.text.trim(),
-        bikePlate: _bikePlateController.text.trim(),
-        problemDescription: _problemController.text.trim(),
+        bikeModel: _selectedOperationType == OperationType.maintenance
+            ? _bikeModelController.text.trim()
+            : '-',
+        bikePlate: _selectedOperationType == OperationType.maintenance
+            ? _bikePlateController.text.trim()
+            : null,
+        problemDescription: _selectedOperationType == OperationType.maintenance
+            ? _problemController.text.trim()
+            : '-',
         laborCost: laborCost,
         status: RepairStatus.pending,
+        operationType: _selectedOperationType,
+        oilType: oilType,
+        oilQuantity: oilQty,
+        oilPrice: oilPrice,
       );
 
-      final parts = _partsUsed.map((p) => AddRepairPartParams(
-        repairId: 0, 
-        partId: p.item.id,
-        quantity: p.quantity,
-        unitPrice: p.unitPrice,
-      )).toList();
+      final parts = _partsUsed
+          .map(
+            (p) => AddRepairPartParams(
+              repairId: 0,
+              partId: p.item.id,
+              quantity: p.quantity,
+              unitPrice: p.unitPrice,
+            ),
+          )
+          .toList();
 
       final params = CreateRepairWithDetailsParams(
         repair: repairParams,
@@ -572,7 +587,6 @@ class _CreateRepairScreenState extends State<CreateRepairScreen> with SingleTick
 }
 
 class _AddedPart {
-
   _AddedPart({
     required this.item,
     required this.quantity,

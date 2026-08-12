@@ -11,6 +11,10 @@ abstract class CustomerRepository {
   Future<Either<Failure, bool>> update(int id, CustomerParams params);
   Future<Either<Failure, void>> delete(int id);
   Future<Either<Failure, double>> getDebt(int customerId);
-  Future<Either<Failure, List<CustomerRepairInfo>>> getCustomerRepairs(int customerId);
-  Future<Either<Failure, List<CustomerPaymentInfo>>> getCustomerPayments(int customerId);
+  Future<Either<Failure, List<CustomerRepairInfo>>> getCustomerRepairs(
+    int customerId,
+  );
+  Future<Either<Failure, List<CustomerPaymentInfo>>> getCustomerPayments(
+    int customerId,
+  );
 }

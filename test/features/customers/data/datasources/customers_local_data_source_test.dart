@@ -16,8 +16,12 @@ void main() {
     // Insert dummy data
     await dataSource.add(const CustomerParams(name: 'Ahmed', phone: '010111'));
     await dataSource.add(const CustomerParams(name: 'Sami', phone: '010222'));
-    await dataSource.add(const CustomerParams(name: 'Ali Ahmed', phone: '010333'));
-    await dataSource.add(const CustomerParams(name: 'Youssef', phone: '011222'));
+    await dataSource.add(
+      const CustomerParams(name: 'Ali Ahmed', phone: '010333'),
+    );
+    await dataSource.add(
+      const CustomerParams(name: 'Youssef', phone: '011222'),
+    );
   });
 
   tearDown(() async {
@@ -62,48 +66,59 @@ void main() {
   });
 
   group('Referential Integrity', () {
-    test('deleting a customer returns deleted inventory stock back if they had active repairs', () async {
-      // Create an inventory item with 10 stock
-      final item = InventoryCompanion.insert(
-        name: 'Tire',
-        quantity: const Value(10),
-      );
-      final itemId = await database.into(database.inventory).insert(item);
+    test(
+      'deleting a customer returns deleted inventory stock back if they had active repairs',
+      () async {
+        // Create an inventory item with 10 stock
+        final item = InventoryCompanion.insert(
+          name: 'Tire',
+          quantity: const Value(10),
+        );
+        final itemId = await database.into(database.inventory).insert(item);
 
-      // Create a customer
-      final customerId = await dataSource.add(const CustomerParams(name: 'Temp', phone: '123'));
+        // Create a customer
+        final customerId = await dataSource.add(
+          const CustomerParams(name: 'Temp', phone: '123'),
+        );
 
-      // Create a repair for this customer
-      final repairId = await database.into(database.repairs).insert(
-        RepairsCompanion.insert(
-          customerId: customerId,
-          bikeModel: 'Yamaha',
-          problemDescription: 'Fix',
-        ),
-      );
+        // Create a repair for this customer
+        final repairId = await database
+            .into(database.repairs)
+            .insert(
+              RepairsCompanion.insert(
+                customerId: customerId,
+                bikeModel: 'Yamaha',
+                problemDescription: 'Fix',
+              ),
+            );
 
-      // Add part to repair, reducing stock conceptually.
-      // Wait, the delete() method in CustomersLocalDataSourceImpl explicitly RESTORES stock!
-      // Let's test that custom logic:
-      await database.into(database.repairParts).insert(
-        RepairPartsCompanion.insert(
-          repairId: repairId,
-          partId: Value(itemId),
-          partName: 'Tire',
-          quantity: const Value(2), // We used 2 tires
-        ),
-      );
-      
-      // Delete the customer using the DataSource
-      await dataSource.delete(customerId);
+        // Add part to repair, reducing stock conceptually.
+        // Wait, the delete() method in CustomersLocalDataSourceImpl explicitly RESTORES stock!
+        // Let's test that custom logic:
+        await database
+            .into(database.repairParts)
+            .insert(
+              RepairPartsCompanion.insert(
+                repairId: repairId,
+                partId: Value(itemId),
+                partName: 'Tire',
+                quantity: const Value(2), // We used 2 tires
+              ),
+            );
 
-      // Verify customer is deleted
-      final c = await dataSource.getById(customerId);
-      expect(c == null, true);
+        // Delete the customer using the DataSource
+        await dataSource.delete(customerId);
 
-      // Verify the custom delete logic restored the stock (10 + 2 = 12)
-      final restoredItem = await (database.select(database.inventory)..where((t) => t.id.equals(itemId))).getSingle();
-      expect(restoredItem.quantity, 12);
-    });
+        // Verify customer is deleted
+        final c = await dataSource.getById(customerId);
+        expect(c == null, true);
+
+        // Verify the custom delete logic restored the stock (10 + 2 = 12)
+        final restoredItem = await (database.select(
+          database.inventory,
+        )..where((t) => t.id.equals(itemId))).getSingle();
+        expect(restoredItem.quantity, 12);
+      },
+    );
   });
 }

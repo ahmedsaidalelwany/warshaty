@@ -9,12 +9,16 @@ class SnackbarHelper {
           children: [
             Icon(Icons.check_circle_outline, color: Colors.white, size: 20.sp),
             SizedBox(width: 12.w),
-            Expanded(child: Text(message, style: TextStyle(fontSize: 14.sp))),
+            Expanded(
+              child: Text(message, style: TextStyle(fontSize: 14.sp)),
+            ),
           ],
         ),
         backgroundColor: const Color(0xFF24A148),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.r),
+        ),
         margin: EdgeInsets.all(16.w),
       ),
     );
@@ -27,12 +31,16 @@ class SnackbarHelper {
           children: [
             Icon(Icons.error_outline, color: Colors.white, size: 20.sp),
             SizedBox(width: 12.w),
-            Expanded(child: Text(message, style: TextStyle(fontSize: 14.sp))),
+            Expanded(
+              child: Text(message, style: TextStyle(fontSize: 14.sp)),
+            ),
           ],
         ),
         backgroundColor: const Color(0xFFDA1E28),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.r),
+        ),
         margin: EdgeInsets.all(16.w),
       ),
     );

@@ -13,7 +13,6 @@ class InventoryInitial extends InventoryState {}
 class InventoryLoading extends InventoryState {}
 
 class InventoryLoaded extends InventoryState {
-
   const InventoryLoaded(this.items, {this.isSearchActive = false});
   final List<InventoryItemEntity> items;
   final bool isSearchActive;

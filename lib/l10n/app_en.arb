@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-
   "@@section_common": "Common & Navigation Labels",
   "appName": "Warshaty",
   "appSubtitle": "Offline Motorcycle Workshop Management",
@@ -35,7 +34,6 @@
   "settled": "Settled",
   "arabic": "Arabic",
   "english": "English",
-
   "@@section_dashboard": "Dashboard Module",
   "greetingMorning": "Good Morning ☀️",
   "greetingAfternoon": "Good Afternoon 🌤️",
@@ -54,7 +52,6 @@
   "viewAll": "View All",
   "noActiveRepairs": "No active repairs at the moment",
   "noLowStockAlerts": "All inventory items are sufficiently stocked 🎉",
-
   "@@section_customers": "Customers Module",
   "customerList": "Customer Directory",
   "addCustomer": "Add Customer",
@@ -75,7 +72,6 @@
   "noRecentRepairs": "No repair history for this customer",
   "customerNotFound": "Customer profile not found",
   "customerInitial": "C",
-
   "@@section_repairs": "Repairs Module",
   "repairDetails": "Repair Order Details",
   "createNewRepair": "Create Repair Order",
@@ -104,7 +100,6 @@
   "unitPrice": "Unit Price",
   "repairNotFound": "Repair order not found",
   "noPartsRecorded": "No spare parts recorded for this order",
-
   "@@section_inventory": "Inventory Module",
   "partName": "Part Name",
   "partCode": "SKU / Part Code",
@@ -125,7 +120,6 @@
   "noPartsFound": "No spare parts found in inventory",
   "noInventory": "No spare parts found in inventory",
   "searchInventory": "Search inventory...",
-
   "@@section_debts": "Debts & Payments Module",
   "customerDebts": "Customer Debts Summary",
   "recordPayment": "Record Payment",
@@ -143,7 +137,6 @@
   "fullSettlement": "Full Settlement",
   "partialPaymentNote": "Partial payment",
   "paymentReceived": "Payment received",
-
   "@@section_settings": "Settings & Workshop Info Module",
   "workshopInfo": "Workshop Information",
   "workshopName": "Workshop Name",
@@ -170,7 +163,6 @@
   "restoreSuccess": "Data restored successfully",
   "restoreWarning": "Restoring backup will replace current application data. Do you want to proceed?",
   "contactDeveloper": "Contact the developer - Click here",
-
   "@@section_about": "About Section",
   "about": "About Application",
   "aboutApp": "About Application",
@@ -179,10 +171,77 @@
   "appDescription": "Offline Motorcycle Workshop Management System",
   "developerInfo": "Developed by Ahmed Said Al-Alwani",
   "copyright": "© 2026 Warshaty. All rights reserved.",
-
   "@@section_validation": "Validation Messages",
   "fieldRequired": "This field is required",
   "requiredField": "This field is required",
   "invalidNumber": "Please enter a valid positive number",
-  "insufficientStock": "Insufficient stock in inventory"
+  "insufficientStock": "Insufficient stock in inventory",
+  "more": "More",
+  "notifications": "Notifications",
+  "analytics": "Analytics",
+  "noNotifications": "No notifications",
+  "clearAll": "Clear All",
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+  "operationMaintenance": "Maintenance",
+  "operationSparePartSale": "Spare Part Sale",
+  "operationOilChange": "Oil Change",
+  "analyticsAndReports": "Analytics & Reports",
+  "noRevenueData": "No revenue data.",
+  "noInventoryData": "No inventory data.",
+  "soldQuantity": "Sold: {quantity}",
+  "@soldQuantity": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "noCustomerData": "No customer data.",
+  "customerStats": "Repairs: {repairs} | Debt: {debt}",
+  "@customerStats": {
+    "placeholders": {
+      "repairs": {
+        "type": "String"
+      },
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "errorMessage": "Error: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "scanBarcode": "Scan Barcode",
+  "oilCost": "Oil Cost",
+  "oilType": "Oil Type",
+  "selectedParts": "Selected Parts",
+  "oilDetails": "Oil Details",
+  "saveJsonBackup": "Save JSON database backup file",
+  "restoreFromJson": "Restore database from JSON file",
+  "alignBarcode": "Align barcode within the frame",
+  "generateBarcode": "Generate Barcode",
+  "debt": "Debt",
+  "payments": "Payments",
+  "addPayment": "Add Payment",
+  "amount": "Amount",
+  "revenueOverTime": "Revenue Over Time",
+  "topPerformingInventory": "Top Performing Inventory",
+  "topCustomers": "Top Customers",
+  "total": "Total",
+  "analyticsLoadError": "An error occurred while loading analytics",
+  "notificationsSettings": "Notifications",
+  "debtNotifications": "Debt Notifications",
+  "debtNotificationsDesc": "Alert when debts are due",
+  "inventoryNotifications": "Inventory Notifications",
+  "inventoryNotificationsDesc": "Alert when inventory is low",
+  "repairNotifications": "Repair Notifications",
+  "repairNotificationsDesc": "Alert when repairs are completed",
+  "telegramError": "Error opening Telegram"
 }

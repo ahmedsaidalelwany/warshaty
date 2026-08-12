@@ -1,15 +1,21 @@
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warshaty/core/database/app_database.dart';
+import 'package:warshaty/core/ports/notification_port.dart';
 import 'package:warshaty/core/services/backup_service.dart';
 import 'package:warshaty/core/services/datetime_service.dart';
+import 'package:warshaty/core/services/notification_gateway.dart';
 import 'package:warshaty/core/services/notification_service.dart';
 import 'package:warshaty/core/services/storage_service.dart';
+import 'package:warshaty/features/analytics/data/datasources/analytics_local_data_source.dart';
+import 'package:warshaty/features/analytics/data/repositories/analytics_repository_impl.dart';
+import 'package:warshaty/features/analytics/domain/repositories/analytics_repository.dart';
+import 'package:warshaty/features/analytics/domain/usecases/analytics_usecases.dart';
+import 'package:warshaty/features/analytics/presentation/cubit/analytics_cubit.dart';
 import 'package:warshaty/features/customers/data/datasources/customers_local_data_source.dart';
 import 'package:warshaty/features/customers/data/repositories/customer_repository_impl.dart';
 import 'package:warshaty/features/customers/domain/repositories/customer_repository.dart';
 import 'package:warshaty/features/customers/domain/usecases/customer_usecases.dart';
-import 'package:warshaty/features/customers/domain/usecases/get_customer_full_profile.dart';
 import 'package:warshaty/features/customers/presentation/cubit/customer_details_cubit.dart';
 import 'package:warshaty/features/customers/presentation/cubit/customers_cubit.dart';
 import 'package:warshaty/features/dashboard/domain/usecases/dashboard_usecases.dart';
@@ -23,24 +29,21 @@ import 'package:warshaty/features/inventory/data/datasources/inventory_local_dat
 import 'package:warshaty/features/inventory/data/repositories/inventory_repository_impl.dart';
 import 'package:warshaty/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:warshaty/features/inventory/domain/usecases/inventory_usecases.dart';
-import 'package:warshaty/features/inventory/domain/usecases/find_inventory_item_by_barcode.dart';
-import 'package:warshaty/features/inventory/domain/usecases/generate_barcode_for_item.dart';
 import 'package:warshaty/features/inventory/presentation/cubit/inventory_cubit.dart';
+import 'package:warshaty/features/notifications/data/datasources/notifications_local_data_source.dart';
+import 'package:warshaty/features/notifications/data/repositories/notification_repository_impl.dart';
+import 'package:warshaty/features/notifications/domain/repositories/notification_repository.dart';
+import 'package:warshaty/features/notifications/domain/usecases/notification_usecases.dart';
+import 'package:warshaty/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:warshaty/features/repairs/data/datasources/repairs_local_data_source.dart';
 import 'package:warshaty/features/repairs/data/repositories/repair_repository_impl.dart';
 import 'package:warshaty/features/repairs/domain/repositories/repair_repository.dart';
 import 'package:warshaty/features/repairs/domain/usecases/repair_usecases.dart';
-import 'package:warshaty/features/repairs/domain/usecases/update_repair_status.dart';
 import 'package:warshaty/features/repairs/presentation/cubit/create_repair_cubit.dart';
 import 'package:warshaty/features/repairs/presentation/cubit/repair_details_cubit.dart';
 import 'package:warshaty/features/repairs/presentation/cubit/repairs_cubit.dart';
 import 'package:warshaty/features/settings/domain/usecases/update_debt_notification_setting.dart';
 import 'package:warshaty/features/settings/presentation/cubit/settings_cubit.dart';
-import 'package:warshaty/features/analytics/data/datasources/analytics_local_data_source.dart';
-import 'package:warshaty/features/analytics/data/repositories/analytics_repository_impl.dart';
-import 'package:warshaty/features/analytics/domain/repositories/analytics_repository.dart';
-import 'package:warshaty/features/analytics/domain/usecases/analytics_usecases.dart';
-import 'package:warshaty/features/analytics/presentation/cubit/analytics_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -48,12 +51,12 @@ Future<void> init() async {
   //! External
   final sharedPreferences = await SharedPreferences.getInstance();
   sl.registerLazySingleton(() => sharedPreferences);
-  
+
   sl.registerLazySingleton(AppDatabase.new);
 
   //! Core Services
   sl.registerLazySingleton<StorageService>(() => StorageServiceImpl(sl()));
-  
+
   sl.registerLazySingleton<DateTimeService>(() {
     final storage = sl<StorageService>();
     return DateTimeServiceImpl(
@@ -66,7 +69,8 @@ Future<void> init() async {
 
   sl.registerLazySingleton<BackupService>(() => BackupServiceImpl(sl()));
 
-  sl.registerLazySingleton<NotificationService>(() => NotificationServiceImpl());
+  sl.registerLazySingleton<NotificationService>(NotificationServiceImpl.new);
+  sl.registerLazySingleton<NotificationPort>(() => NotificationGateway(sl()));
 
   //! Features
   initCustomersFeature();
@@ -76,6 +80,31 @@ Future<void> init() async {
   initDashboardFeature();
   initSettingsFeature();
   initAnalyticsFeature();
+  initNotificationsFeature();
+}
+
+void initNotificationsFeature() {
+  sl.registerFactory(
+    () => NotificationsCubit(
+      getNotificationsUsecase: sl(),
+      getUnreadCountUsecase: sl(),
+      markAsReadUsecase: sl(),
+      clearAllUsecase: sl(),
+    ),
+  );
+
+  sl.registerLazySingleton(() => GetNotifications(sl()));
+  sl.registerLazySingleton(() => GetUnreadCount(sl()));
+  sl.registerLazySingleton(() => MarkNotificationAsRead(sl()));
+  sl.registerLazySingleton(() => ClearAllNotifications(sl()));
+  sl.registerLazySingleton(() => CreateNotification(sl()));
+
+  sl.registerLazySingleton<NotificationsLocalDataSource>(
+    () => NotificationsLocalDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<NotificationRepository>(
+    () => NotificationRepositoryImpl(sl()),
+  );
 }
 
 void initAnalyticsFeature() {
@@ -85,12 +114,18 @@ void initAnalyticsFeature() {
   sl.registerLazySingleton(() => GetInventoryPerformanceReport(sl()));
   sl.registerLazySingleton(() => GetCustomerActivityReport(sl()));
 
-  sl.registerLazySingleton<AnalyticsLocalDataSource>(() => AnalyticsLocalDataSourceImpl(sl()));
-  sl.registerLazySingleton<AnalyticsRepository>(() => AnalyticsRepositoryImpl(sl()));
+  sl.registerLazySingleton<AnalyticsLocalDataSource>(
+    () => AnalyticsLocalDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<AnalyticsRepository>(
+    () => AnalyticsRepositoryImpl(sl()),
+  );
 }
 
 void initSettingsFeature() {
-  sl.registerLazySingleton(() => UpdateDebtNotificationSetting(sl(), sl(), sl()));
+  sl.registerLazySingleton(
+    () => UpdateDebtNotificationSetting(sl(), sl(), sl()),
+  );
   sl.registerFactory(() => SettingsCubit(sl(), sl()));
 }
 
@@ -101,15 +136,17 @@ void initDashboardFeature() {
 
 void initCustomersFeature() {
   // Cubit
-  sl.registerFactory(() => CustomersCubit(
-    getCustomers: sl(),
-    getCustomerDetails: sl(),
-    searchCustomers: sl(),
-    addCustomer: sl(),
-    updateCustomer: sl(),
-    deleteCustomer: sl(),
-    getCustomerDebt: sl(),
-  ));
+  sl.registerFactory(
+    () => CustomersCubit(
+      getCustomers: sl(),
+      getCustomerDetails: sl(),
+      searchCustomers: sl(),
+      addCustomer: sl(),
+      updateCustomer: sl(),
+      deleteCustomer: sl(),
+      getCustomerDebt: sl(),
+    ),
+  );
 
   sl.registerFactoryParam<CustomerDetailsCubit, int, void>(
     (customerId, _) => CustomerDetailsCubit(
@@ -131,19 +168,25 @@ void initCustomersFeature() {
   sl.registerLazySingleton(() => GetCustomerById(sl()));
   sl.registerLazySingleton(() => GetCustomerFullProfile(sl(), sl(), sl()));
 
-  sl.registerLazySingleton<CustomersLocalDataSource>(() => CustomersLocalDataSourceImpl(sl()));
-  sl.registerLazySingleton<CustomerRepository>(() => CustomerRepositoryImpl(sl()));
+  sl.registerLazySingleton<CustomersLocalDataSource>(
+    () => CustomersLocalDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<CustomerRepository>(
+    () => CustomerRepositoryImpl(sl()),
+  );
 }
 
 void initInventoryFeature() {
   // Feature: Inventory
-  sl.registerFactory(() => InventoryCubit(
-    getInventoryItems: sl(),
-    searchInventory: sl(),
-    addInventoryItem: sl(),
-    updateInventoryItem: sl(),
-    deleteInventoryItem: sl(),
-  ));
+  sl.registerFactory(
+    () => InventoryCubit(
+      getInventoryItems: sl(),
+      searchInventory: sl(),
+      addInventoryItem: sl(),
+      updateInventoryItem: sl(),
+      deleteInventoryItem: sl(),
+    ),
+  );
 
   sl.registerLazySingleton(() => GetInventoryItems(sl()));
   sl.registerLazySingleton(() => SearchInventory(sl()));
@@ -153,27 +196,28 @@ void initInventoryFeature() {
   sl.registerLazySingleton(() => FindInventoryItemByBarcode(sl()));
   sl.registerLazySingleton(() => const GenerateBarcodeForItem());
 
-  sl.registerLazySingleton<InventoryLocalDataSource>(() => InventoryLocalDataSourceImpl(sl()));
-  sl.registerLazySingleton<InventoryRepository>(() => InventoryRepositoryImpl(sl()));
+  sl.registerLazySingleton<InventoryLocalDataSource>(
+    () => InventoryLocalDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<InventoryRepository>(
+    () => InventoryRepositoryImpl(sl()),
+  );
 }
 
 void initRepairsFeature() {
   // Feature: Repairs
-  sl.registerFactory(() => RepairsCubit(
-    getRepairs: sl(),
-    deleteRepair: sl(),
-  ));
-  sl.registerFactory(() => RepairDetailsCubit(
-    getRepairDetails: sl(),
-    deleteRepair: sl(),
-    updateRepair: sl(),
-    updateRepairStatus: sl(),
-    removeRepairPart: sl(),
-    addRepairPayment: sl(),
-  ));
-  sl.registerFactory(() => CreateRepairCubit(
-    createRepairWithDetails: sl(),
-  ));
+  sl.registerFactory(() => RepairsCubit(getRepairs: sl(), deleteRepair: sl()));
+  sl.registerFactory(
+    () => RepairDetailsCubit(
+      getRepairDetails: sl(),
+      deleteRepair: sl(),
+      updateRepair: sl(),
+      updateRepairStatus: sl(),
+      removeRepairPart: sl(),
+      addRepairPayment: sl(),
+    ),
+  );
+  sl.registerFactory(() => CreateRepairCubit(createRepairWithDetails: sl()));
 
   // Repairs
   sl.registerLazySingleton(() => GetRepairs(sl()));
@@ -184,21 +228,27 @@ void initRepairsFeature() {
   sl.registerLazySingleton(() => AddRepairPart(sl(), sl(), sl(), sl()));
   sl.registerLazySingleton(() => RemoveRepairPart(sl()));
   sl.registerLazySingleton(() => AddRepairPayment(sl(), sl()));
-  sl.registerLazySingleton(() => CreateRepairWithDetails(sl(), sl(), sl(), sl()));
+  sl.registerLazySingleton(
+    () => CreateRepairWithDetails(sl(), sl(), sl(), sl()),
+  );
   sl.registerLazySingleton(() => GetRepairsByCustomer(sl()));
   sl.registerLazySingleton(() => UpdateRepairStatus(sl(), sl(), sl()));
 
-  sl.registerLazySingleton<RepairsLocalDataSource>(() => RepairsLocalDataSourceImpl(sl(), sl()));
+  sl.registerLazySingleton<RepairsLocalDataSource>(
+    () => RepairsLocalDataSourceImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<RepairRepository>(() => RepairRepositoryImpl(sl()));
 }
 
 void initDebtsFeature() {
   // Cubit
-  sl.registerFactory(() => DebtsCubit(
-        getCustomerDebts: sl(),
-        getPaymentsHistory: sl(),
-        recordGeneralPayment: sl(),
-      ));
+  sl.registerFactory(
+    () => DebtsCubit(
+      getCustomerDebts: sl(),
+      getPaymentsHistory: sl(),
+      recordGeneralPayment: sl(),
+    ),
+  );
 
   // UseCases
   sl.registerLazySingleton(() => GetCustomerDebts(sl()));
@@ -207,6 +257,8 @@ void initDebtsFeature() {
   sl.registerLazySingleton(() => GetPaymentsByCustomer(sl()));
 
   // Data
-  sl.registerLazySingleton<DebtsLocalDataSource>(() => DebtsLocalDataSourceImpl(sl()));
+  sl.registerLazySingleton<DebtsLocalDataSource>(
+    () => DebtsLocalDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<DebtRepository>(() => DebtRepositoryImpl(sl()));
 }

@@ -243,13 +243,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get status => 'حالة أمر الشغل';
 
   @override
-  String get statusPending => 'انتظار';
+  String get statusPending => 'قيد الانتظار';
 
   @override
-  String get statusInProgress => 'قيد الصيانة';
+  String get statusInProgress => 'قيد التنفيذ';
 
   @override
-  String get statusCompleted => 'جاهز للتسليم';
+  String get statusCompleted => 'مكتمل';
 
   @override
   String get statusDelivered => 'تم التسليم';
@@ -288,7 +288,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quantity => 'الكمية';
 
   @override
-  String get unitPrice => 'سعر القطعة';
+  String get unitPrice => 'سعر الوحدة';
 
   @override
   String get repairNotFound => 'لم يتم العثور على امر الشغل';
@@ -510,4 +510,143 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insufficientStock => 'الكمية المطلوبة غير متوفرة بالمخزن';
+
+  @override
+  String get more => 'المزيد';
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get analytics => 'التحليلات';
+
+  @override
+  String get noNotifications => 'لا توجد إشعارات';
+
+  @override
+  String get clearAll => 'مسح الكل';
+
+  @override
+  String get goodMorning => 'صباح الخير';
+
+  @override
+  String get goodAfternoon => 'مساء الخير';
+
+  @override
+  String get goodEvening => 'مساء الخير';
+
+  @override
+  String get operationMaintenance => 'صيانة';
+
+  @override
+  String get operationSparePartSale => 'بيع قطعة غيار';
+
+  @override
+  String get operationOilChange => 'تغيير زيت';
+
+  @override
+  String get analyticsAndReports => 'التحليلات والتقارير';
+
+  @override
+  String get noRevenueData => 'لا توجد بيانات إيرادات.';
+
+  @override
+  String get noInventoryData => 'لا توجد بيانات مخزون.';
+
+  @override
+  String soldQuantity(String quantity) {
+    return 'المباع: $quantity';
+  }
+
+  @override
+  String get noCustomerData => 'لا توجد بيانات عملاء.';
+
+  @override
+  String customerStats(String repairs, String debt) {
+    return 'الإصلاحات: $repairs | الديون: $debt';
+  }
+
+  @override
+  String errorMessage(String message) {
+    return 'خطأ: $message';
+  }
+
+  @override
+  String get scanBarcode => 'مسح الباركود';
+
+  @override
+  String get oilCost => 'تكلفة الزيت';
+
+  @override
+  String get oilType => 'نوع الزيت';
+
+  @override
+  String get selectedParts => 'القطع المحددة';
+
+  @override
+  String get oilDetails => 'تفاصيل الزيت';
+
+  @override
+  String get saveJsonBackup => 'حفظ نسخة احتياطية من قاعدة البيانات JSON';
+
+  @override
+  String get restoreFromJson => 'استعادة قاعدة البيانات من ملف JSON';
+
+  @override
+  String get alignBarcode => 'قم بمحاذاة الباركود داخل الإطار';
+
+  @override
+  String get generateBarcode => 'توليد باركود';
+
+  @override
+  String get debt => 'الدين';
+
+  @override
+  String get payments => 'المدفوعات';
+
+  @override
+  String get addPayment => 'إضافة دفعة';
+
+  @override
+  String get amount => 'المبلغ';
+
+  @override
+  String get revenueOverTime => 'الإيرادات بمرور الوقت';
+
+  @override
+  String get topPerformingInventory => 'أفضل أداء للمخزون';
+
+  @override
+  String get topCustomers => 'أفضل العملاء';
+
+  @override
+  String get total => 'الإجمالي';
+
+  @override
+  String get analyticsLoadError => 'حدث خطأ أثناء تحميل التحليلات';
+
+  @override
+  String get notificationsSettings => 'الإشعارات';
+
+  @override
+  String get debtNotifications => 'إشعارات الديون';
+
+  @override
+  String get debtNotificationsDesc => 'تنبيه عند حلول موعد سداد الديون';
+
+  @override
+  String get inventoryNotifications => 'إشعارات المخزون';
+
+  @override
+  String get inventoryNotificationsDesc =>
+      'تنبيه عند انخفاض المخزون عن الحد الأدنى';
+
+  @override
+  String get repairNotifications => 'إشعارات الصيانة';
+
+  @override
+  String get repairNotificationsDesc => 'تنبيه عند اكتمال الصيانة';
+
+  @override
+  String get telegramError => 'خطأ في فتح Telegram';
 }

@@ -6,8 +6,8 @@ void main() {
     test('generate collision-free IDs across different notification types', () {
       final service = NotificationServiceImpl();
 
-      final repairId = 123;
-      final itemId = 123;
+      const repairId = 123;
+      const itemId = 123;
 
       final debtId = service.getDebtId(repairId);
       final stockId = service.getStockId(itemId);
@@ -25,10 +25,10 @@ void main() {
 
       // Verify that representative maximum IDs remain within the 32-bit signed integer supported range
       // 32-bit signed integer max is 2,147,483,647.
-      const int max32BitSigned = 2147483647;
-      final maxRepairId = 99999999; // Assume ~100M repairs max
+      const max32BitSigned = 2147483647;
+      const maxRepairId = 99999999; // Assume ~100M repairs max
       final maxRepairStatusId = service.getRepairId(maxRepairId);
-      
+
       expect(maxRepairStatusId, lessThanOrEqualTo(max32BitSigned));
       expect(maxRepairStatusId, 399999999);
     });

@@ -9,15 +9,19 @@ import 'package:warshaty/features/debts/presentation/cubit/debts_cubit.dart';
 import 'package:warshaty/features/debts/presentation/cubit/debts_state.dart';
 
 class FakeGetCustomerDebts implements GetCustomerDebts {
-  final StreamController<Either<Failure, List<CustomerDebtSummary>>> controller = StreamController.broadcast();
+  final StreamController<Either<Failure, List<CustomerDebtSummary>>>
+  controller = StreamController.broadcast();
   @override
-  Stream<Either<Failure, List<CustomerDebtSummary>>> call(NoParams params) => controller.stream;
+  Stream<Either<Failure, List<CustomerDebtSummary>>> call(NoParams params) =>
+      controller.stream;
 }
 
 class FakeGetPaymentsHistory implements GetPaymentsHistory {
-  final StreamController<Either<Failure, List<PaymentRecord>>> controller = StreamController.broadcast();
+  final StreamController<Either<Failure, List<PaymentRecord>>> controller =
+      StreamController.broadcast();
   @override
-  Stream<Either<Failure, List<PaymentRecord>>> call(NoParams params) => controller.stream;
+  Stream<Either<Failure, List<PaymentRecord>>> call(NoParams params) =>
+      controller.stream;
 }
 
 class FakeRecordGeneralPayment implements RecordGeneralPayment {
@@ -61,40 +65,55 @@ void main() {
       expect(cubit.state, isA<DebtsInitial>());
     });
 
-    test('loadData emits Loading then Loaded when streams yield data', () async {
-      final states = <DebtsState>[];
-      final subscription = cubit.stream.listen(states.add);
+    test(
+      'loadData emits Loading then Loaded when streams yield data',
+      () async {
+        final states = <DebtsState>[];
+        final subscription = cubit.stream.listen(states.add);
 
-      cubit.loadData();
-      
-      final debts = [
-        const CustomerDebtSummary(customer: DebtCustomerInfo(id: 1, name: 'A', phone: '1'), totalDebt: 10, totalPaid: 0),
-      ];
-      final payments = [
-        PaymentRecord(customer: const DebtCustomerInfo(id: 1, name: 'A', phone: '1'), payment: DebtPaymentInfo(id: 1, customerId: 1, amount: 10, paymentDate: DateTime.now())),
-      ];
+        cubit.loadData();
 
-      getCustomerDebts.controller.add(Right(debts));
-      getPaymentsHistory.controller.add(Right(payments));
+        final debts = [
+          const CustomerDebtSummary(
+            customer: DebtCustomerInfo(id: 1, name: 'A', phone: '1'),
+            totalDebt: 10,
+            totalPaid: 0,
+          ),
+        ];
+        final payments = [
+          PaymentRecord(
+            customer: const DebtCustomerInfo(id: 1, name: 'A', phone: '1'),
+            payment: DebtPaymentInfo(
+              id: 1,
+              customerId: 1,
+              amount: 10,
+              paymentDate: DateTime.now(),
+            ),
+          ),
+        ];
 
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+        getCustomerDebts.controller.add(Right(debts));
+        getPaymentsHistory.controller.add(Right(payments));
 
-      expect(states.any((s) => s is DebtsLoading), true);
-      expect(states.last, isA<DebtsLoaded>());
-      
-      final loaded = states.last as DebtsLoaded;
-      expect(loaded.customerDebts, debts);
-      expect(loaded.paymentHistory, payments);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
 
-      await subscription.cancel();
-    });
+        expect(states.any((s) => s is DebtsLoading), true);
+        expect(states.last, isA<DebtsLoaded>());
+
+        final loaded = states.last as DebtsLoaded;
+        expect(loaded.customerDebts, debts);
+        expect(loaded.paymentHistory, payments);
+
+        await subscription.cancel();
+      },
+    );
 
     test('loadData emits Error when either stream fails', () async {
       final states = <DebtsState>[];
       final subscription = cubit.stream.listen(states.add);
 
       cubit.loadData();
-      
+
       getCustomerDebts.controller.add(const Left(DatabaseFailure('Error 1')));
       getPaymentsHistory.controller.add(const Right([]));
 

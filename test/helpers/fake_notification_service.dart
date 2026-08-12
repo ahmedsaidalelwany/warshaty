@@ -1,8 +1,8 @@
-import 'package:warshaty/core/services/notification_service.dart';
+import 'package:warshaty/core/ports/notification_port.dart';
 import 'package:warshaty/features/inventory/domain/entities/inventory_item.dart';
 import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
 
-class FakeNotificationService implements NotificationService {
+class FakeNotificationService implements NotificationPort {
   final List<Map<String, dynamic>> scheduledDebts = [];
   final List<int> cancelledDebts = [];
   final List<InventoryItemEntity> lowStockAlerts = [];
@@ -10,7 +10,6 @@ class FakeNotificationService implements NotificationService {
 
   bool shouldThrow = false;
 
-  @override
   Future<void> init(String defaultTimeZone) async {}
 
   @override
@@ -21,16 +20,22 @@ class FakeNotificationService implements NotificationService {
   }
 
   @override
-  Future<void> scheduleDebtReminder(RepairEntity repair, String title, String body, DateTime dueDate) async {
+  Future<void> scheduleDebtReminder(
+    RepairEntity repair,
+    String title,
+    String body,
+    DateTime dueDate,
+  ) async {
     if (shouldThrow) throw Exception('Notification plugin error');
     // Replicates the 'do not schedule if past' rule for tests
-    if (dueDate.isBefore(DateTime.now()) || dueDate.isAtSameMomentAs(DateTime.now())) {
+    if (dueDate.isBefore(DateTime.now()) ||
+        dueDate.isAtSameMomentAs(DateTime.now())) {
       return;
     }
-    
+
     // Remove old ones like the real behavior
     scheduledDebts.removeWhere((e) => e['repair'].id == repair.id);
-    
+
     scheduledDebts.add({
       'repair': repair,
       'title': title,
@@ -40,13 +45,20 @@ class FakeNotificationService implements NotificationService {
   }
 
   @override
-  Future<void> showLowStockAlert(InventoryItemEntity item, String title, String body) async {
+  Future<void> showLowStockAlert(
+    InventoryItemEntity item,
+    String title,
+    String body,
+  ) async {
     if (shouldThrow) throw Exception('Notification plugin error');
     lowStockAlerts.add(item);
   }
 
-  @override
-  Future<void> showRepairStatus(RepairEntity repair, String title, String body) async {
+  Future<void> showRepairStatus(
+    RepairEntity repair,
+    String title,
+    String body,
+  ) async {
     if (shouldThrow) throw Exception('Notification plugin error');
     repairStatusAlerts.add(repair);
   }

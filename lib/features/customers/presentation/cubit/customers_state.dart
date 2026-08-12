@@ -13,7 +13,6 @@ class CustomersInitial extends CustomersState {}
 class CustomersLoading extends CustomersState {}
 
 class CustomersLoaded extends CustomersState {
-
   const CustomersLoaded(this.customers, {this.isSearchActive = false});
   final List<CustomerEntity> customers;
   final bool isSearchActive;
@@ -23,7 +22,6 @@ class CustomersLoaded extends CustomersState {
 }
 
 class CustomersError extends CustomersState {
-
   const CustomersError(this.message);
   final String message;
 
@@ -32,7 +30,6 @@ class CustomersError extends CustomersState {
 }
 
 class CustomerOperationSuccess extends CustomersState {
-
   const CustomerOperationSuccess(this.message);
   final String message;
 

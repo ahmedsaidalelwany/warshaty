@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
 class SettingsState extends Equatable {
-
   const SettingsState({
     required this.locale,
     required this.themeMode,
@@ -38,21 +37,25 @@ class SettingsState extends Equatable {
       timeZone: timeZone ?? this.timeZone,
       isDstEnabled: isDstEnabled ?? this.isDstEnabled,
       hijriAdjustment: hijriAdjustment ?? this.hijriAdjustment,
-      debtDueNotificationsEnabled: debtDueNotificationsEnabled ?? this.debtDueNotificationsEnabled,
-      lowStockNotificationsEnabled: lowStockNotificationsEnabled ?? this.lowStockNotificationsEnabled,
-      repairStatusNotificationsEnabled: repairStatusNotificationsEnabled ?? this.repairStatusNotificationsEnabled,
+      debtDueNotificationsEnabled:
+          debtDueNotificationsEnabled ?? this.debtDueNotificationsEnabled,
+      lowStockNotificationsEnabled:
+          lowStockNotificationsEnabled ?? this.lowStockNotificationsEnabled,
+      repairStatusNotificationsEnabled:
+          repairStatusNotificationsEnabled ??
+          this.repairStatusNotificationsEnabled,
     );
   }
 
   @override
   List<Object> get props => [
-        locale,
-        themeMode,
-        timeZone,
-        isDstEnabled,
-        hijriAdjustment,
-        debtDueNotificationsEnabled,
-        lowStockNotificationsEnabled,
-        repairStatusNotificationsEnabled,
-      ];
+    locale,
+    themeMode,
+    timeZone,
+    isDstEnabled,
+    hijriAdjustment,
+    debtDueNotificationsEnabled,
+    lowStockNotificationsEnabled,
+    repairStatusNotificationsEnabled,
+  ];
 }

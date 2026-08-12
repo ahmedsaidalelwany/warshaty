@@ -5,18 +5,22 @@ import 'package:warshaty/features/settings/domain/usecases/update_debt_notificat
 import 'package:warshaty/features/settings/presentation/cubit/settings_state.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
-
   SettingsCubit(this._storageService, this._updateDebtNotificationSetting)
-      : super(SettingsState(
+    : super(
+        SettingsState(
           locale: Locale(_storageService.locale),
           themeMode: _storageService.themeMode,
           timeZone: _storageService.timeZone,
           isDstEnabled: _storageService.isDstEnabled,
           hijriAdjustment: _storageService.hijriAdjustment,
-          debtDueNotificationsEnabled: _storageService.debtDueNotificationsEnabled,
-          lowStockNotificationsEnabled: _storageService.lowStockNotificationsEnabled,
-          repairStatusNotificationsEnabled: _storageService.repairStatusNotificationsEnabled,
-        ));
+          debtDueNotificationsEnabled:
+              _storageService.debtDueNotificationsEnabled,
+          lowStockNotificationsEnabled:
+              _storageService.lowStockNotificationsEnabled,
+          repairStatusNotificationsEnabled:
+              _storageService.repairStatusNotificationsEnabled,
+        ),
+      );
   final StorageService _storageService;
   final UpdateDebtNotificationSetting _updateDebtNotificationSetting;
 
@@ -29,8 +33,8 @@ class SettingsCubit extends Cubit<SettingsState> {
     final modeString = themeMode == ThemeMode.light
         ? 'light'
         : themeMode == ThemeMode.dark
-            ? 'dark'
-            : 'system';
+        ? 'dark'
+        : 'system';
     await _storageService.setThemeMode(modeString);
     emit(state.copyWith(themeMode: themeMode));
   }

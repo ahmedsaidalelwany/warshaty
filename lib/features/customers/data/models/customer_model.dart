@@ -6,7 +6,8 @@ class CustomerModel extends CustomerEntity {
     required super.id,
     required super.name,
     required super.phone,
-    required super.createdAt, super.address,
+    required super.createdAt,
+    super.address,
     super.notes,
   });
 

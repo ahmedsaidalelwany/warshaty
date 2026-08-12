@@ -16,4 +16,6 @@ class RoutePaths {
   static const String debts = '/debts';
   static const String settings = '/settings';
   static const String analytics = '/analytics';
+  static const String more = '/more';
+  static const String notifications = '/notifications';
 }

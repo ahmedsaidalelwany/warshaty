@@ -38,7 +38,12 @@ class Responsive {
   }
 
   /// Responsive grid columns count
-  static int gridCrossAxisCount(BuildContext context, {int phone = 1, int tablet = 2, int desktop = 3}) {
+  static int gridCrossAxisCount(
+    BuildContext context, {
+    int phone = 1,
+    int tablet = 2,
+    int desktop = 3,
+  }) {
     final size = MediaQuery.sizeOf(context).shortestSide.clamp(320, 1400);
 
     if (size <= 600) {

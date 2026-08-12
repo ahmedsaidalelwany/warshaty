@@ -80,7 +80,8 @@ class AssetGenImage {
   }
 
   Widget custom({
-    required Widget Function(BuildContext context, String assetPath) builder, Key? key,
+    required Widget Function(BuildContext context, String assetPath) builder,
+    Key? key,
   }) {
     return Builder(
       key: key,

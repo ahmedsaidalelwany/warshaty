@@ -12,7 +12,6 @@ class CreateRepairInitial extends CreateRepairState {}
 class CreateRepairLoading extends CreateRepairState {}
 
 class CreateRepairSuccess extends CreateRepairState {
-
   const CreateRepairSuccess(this.repairId);
   final int repairId;
 
@@ -21,7 +20,6 @@ class CreateRepairSuccess extends CreateRepairState {
 }
 
 class CreateRepairError extends CreateRepairState {
-
   const CreateRepairError(this.message);
   final String message;
 

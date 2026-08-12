@@ -5,7 +5,7 @@ import 'package:warshaty/core/error/failures.dart';
 
 class GenerateBarcodeForItem {
   const GenerateBarcodeForItem();
-  
+
   Either<Failure, String> call() {
     // Generates a random alphanumeric string for Code 128 format (e.g. WRSH-12345678)
     final random = Random();

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppTextField extends StatelessWidget {
-
   const AppTextField({
-    required this.label, super.key,
+    required this.label,
+    super.key,
     this.hint,
     this.controller,
     this.keyboardType = TextInputType.text,
@@ -41,7 +41,9 @@ class AppTextField extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w600,
-                color: Theme.of(context).textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
+                color: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
               ),
             ),
             SizedBox(height: 6.h),
@@ -56,7 +58,9 @@ class AppTextField extends StatelessWidget {
             onTap: onTap,
             decoration: InputDecoration(
               hintText: hint,
-              prefixIcon: prefixIcon != null ? Icon(prefixIcon, size: 20.sp) : null,
+              prefixIcon: prefixIcon != null
+                  ? Icon(prefixIcon, size: 20.sp)
+                  : null,
               suffixIcon: suffixIcon,
             ),
           ),

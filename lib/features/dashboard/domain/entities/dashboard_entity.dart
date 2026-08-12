@@ -1,8 +1,6 @@
-
 import 'package:warshaty/features/repairs/domain/entities/repair_entity.dart';
 
 class DashboardSummaryEntity {
-  
   const DashboardSummaryEntity({
     required this.activeRepairs,
     required this.todayRevenue,

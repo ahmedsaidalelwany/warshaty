@@ -3,14 +3,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppTheme {
   // Minimalist Light Palette
-  static const Color primaryLight = Color(0xFF1E1E1E); // Almost black for primary actions
+  static const Color primaryLight = Color(
+    0xFF1E1E1E,
+  ); // Almost black for primary actions
   static const Color backgroundLight = Color(0xFFF9FAFB);
   static const Color surfaceLight = Colors.white;
   static const Color onSurfaceLight = Color(0xFF111827);
   static const Color borderLight = Color(0xFFE5E7EB);
 
   // Minimalist Dark Palette
-  static const Color primaryDark = Color(0xFFF3F4F6); // Almost white for primary actions
+  static const Color primaryDark = Color(
+    0xFFF3F4F6,
+  ); // Almost white for primary actions
   static const Color backgroundDark = Color(0xFF111827);
   static const Color surfaceDark = Color(0xFF1F2937);
   static const Color onSurfaceDark = Color(0xFFF9FAFB);
@@ -63,7 +67,9 @@ class AppTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           minimumSize: Size(double.infinity, 52.h),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.r),
+          ),
           textStyle: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
         ),
       ),
@@ -97,9 +103,17 @@ class AppTheme {
         indicatorColor: Colors.transparent,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: primaryLight);
+            return TextStyle(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.bold,
+              color: primaryLight,
+            );
           }
-          return TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w500, color: Colors.grey);
+          return TextStyle(
+            fontSize: 12.sp,
+            fontWeight: FontWeight.w500,
+            color: Colors.grey,
+          );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -159,7 +173,9 @@ class AppTheme {
           foregroundColor: backgroundDark,
           elevation: 0,
           minimumSize: Size(double.infinity, 52.h),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.r),
+          ),
           textStyle: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
         ),
       ),
@@ -193,9 +209,17 @@ class AppTheme {
         indicatorColor: Colors.transparent,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: primaryDark);
+            return TextStyle(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.bold,
+              color: primaryDark,
+            );
           }
-          return TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w500, color: Colors.grey);
+          return TextStyle(
+            fontSize: 12.sp,
+            fontWeight: FontWeight.w500,
+            color: Colors.grey,
+          );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {

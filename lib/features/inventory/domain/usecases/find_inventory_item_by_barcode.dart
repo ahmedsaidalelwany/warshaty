@@ -5,12 +5,14 @@ import 'package:warshaty/features/inventory/domain/repositories/inventory_reposi
 
 class FindInventoryItemByBarcode {
   const FindInventoryItemByBarcode(this.repository);
-  
+
   final InventoryRepository repository;
 
   Future<Either<Failure, InventoryItemEntity?>> call(String barcode) {
     if (barcode.trim().isEmpty) {
-      return Future.value(const Left(ValidationFailure('Barcode cannot be empty')));
+      return Future.value(
+        const Left(ValidationFailure('Barcode cannot be empty')),
+      );
     }
     return repository.getByBarcode(barcode.trim());
   }

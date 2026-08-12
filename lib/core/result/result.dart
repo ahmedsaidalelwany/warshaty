@@ -26,15 +26,15 @@ sealed class Result<T> {
 
   /// Returns the success value, or `null` if this is an [Error].
   T? get dataOrNull => switch (this) {
-        Success<T>(:final data) => data,
-        Error<T>() => null,
-      };
+    Success<T>(:final data) => data,
+    Error<T>() => null,
+  };
 
   /// Returns the failure, or `null` if this is a [Success].
   Failure? get failureOrNull => switch (this) {
-        Success<T>() => null,
-        Error<T>(:final failure) => failure,
-      };
+    Success<T>() => null,
+    Error<T>(:final failure) => failure,
+  };
 }
 
 /// Represents a successful result containing [data].

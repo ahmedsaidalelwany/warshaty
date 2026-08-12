@@ -10,15 +10,11 @@ import 'package:warshaty/features/debts/domain/usecases/debt_usecases.dart';
 import 'package:warshaty/features/debts/presentation/cubit/debts_state.dart';
 
 class DebtsCubit extends Cubit<DebtsState> {
-
   DebtsCubit({
-    required GetCustomerDebts getCustomerDebts,
-    required GetPaymentsHistory getPaymentsHistory,
-    required RecordGeneralPayment recordGeneralPayment,
-  })  : _getCustomerDebts = getCustomerDebts,
-        _getPaymentsHistory = getPaymentsHistory,
-        _recordGeneralPayment = recordGeneralPayment,
-        super(DebtsInitial());
+    required this._getCustomerDebts,
+    required this._getPaymentsHistory,
+    required this._recordGeneralPayment,
+  }) : super(DebtsInitial());
   final GetCustomerDebts _getCustomerDebts;
   final GetPaymentsHistory _getPaymentsHistory;
   final RecordGeneralPayment _recordGeneralPayment;
@@ -35,30 +31,33 @@ class DebtsCubit extends Cubit<DebtsState> {
     final debtsStream = _getCustomerDebts(NoParams());
     final paymentsStream = _getPaymentsHistory(NoParams());
 
-    _debtsSubscription = Rx.combineLatest2(
-      debtsStream,
-      paymentsStream,
-      (Either<Failure, List<CustomerDebtSummary>> debtsEither, Either<Failure, List<PaymentRecord>> paymentsEither) {
-        return debtsEither.fold(
+    _debtsSubscription = Rx.combineLatest2(debtsStream, paymentsStream, (
+      Either<Failure, List<CustomerDebtSummary>> debtsEither,
+      Either<Failure, List<PaymentRecord>> paymentsEither,
+    ) {
+      return debtsEither.fold(
+        (failure) => DebtsError(failure.message),
+        (debts) => paymentsEither.fold(
           (failure) => DebtsError(failure.message),
-          (debts) => paymentsEither.fold(
-            (failure) => DebtsError(failure.message),
-            (payments) => DebtsLoaded(
-              customerDebts: debts,
-              paymentHistory: payments,
-            ),
-          ),
-        );
-      },
-    ).listen(emit);
+          (payments) =>
+              DebtsLoaded(customerDebts: debts, paymentHistory: payments),
+        ),
+      );
+    }).listen(emit);
   }
 
-  Future<void> recordPayment(int customerId, double amount, String? notes) async {
-    final result = await _recordGeneralPayment(RecordGeneralPaymentParams(
-      customerId: customerId,
-      amount: amount,
-      notes: notes,
-    ));
+  Future<void> recordPayment(
+    int customerId,
+    double amount,
+    String? notes,
+  ) async {
+    final result = await _recordGeneralPayment(
+      RecordGeneralPaymentParams(
+        customerId: customerId,
+        amount: amount,
+        notes: notes,
+      ),
+    );
 
     result.fold(
       (failure) {

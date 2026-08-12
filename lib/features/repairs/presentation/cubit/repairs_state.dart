@@ -13,7 +13,6 @@ class RepairsInitial extends RepairsState {}
 class RepairsLoading extends RepairsState {}
 
 class RepairsLoaded extends RepairsState {
-
   const RepairsLoaded(this.repairs, {this.isSearchActive = false});
   final List<RepairEntity> repairs;
   final bool isSearchActive;
@@ -23,7 +22,6 @@ class RepairsLoaded extends RepairsState {
 }
 
 class RepairsError extends RepairsState {
-
   const RepairsError(this.message);
   final String message;
 

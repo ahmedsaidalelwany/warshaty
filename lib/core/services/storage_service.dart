@@ -39,7 +39,6 @@ abstract class StorageService {
 }
 
 class StorageServiceImpl implements StorageService {
-
   StorageServiceImpl(this._prefs);
   final SharedPreferences _prefs;
 
@@ -51,9 +50,12 @@ class StorageServiceImpl implements StorageService {
   static const String keyWorkshopPhone = 'workshop_phone';
   static const String keyWorkshopAddress = 'workshop_address';
   static const String keyHijriAdjustment = 'hijri_adjustment';
-  static const String keyDebtDueNotificationsEnabled = 'debt_due_notifications_enabled';
-  static const String keyLowStockNotificationsEnabled = 'low_stock_notifications_enabled';
-  static const String keyRepairStatusNotificationsEnabled = 'repair_status_notifications_enabled';
+  static const String keyDebtDueNotificationsEnabled =
+      'debt_due_notifications_enabled';
+  static const String keyLowStockNotificationsEnabled =
+      'low_stock_notifications_enabled';
+  static const String keyRepairStatusNotificationsEnabled =
+      'repair_status_notifications_enabled';
 
   // Locale
   @override
@@ -88,26 +90,35 @@ class StorageServiceImpl implements StorageService {
   }
 
   @override
-  Future<bool> setThemeMode(String mode) => _prefs.setString(keyThemeMode, mode);
+  Future<bool> setThemeMode(String mode) =>
+      _prefs.setString(keyThemeMode, mode);
 
   // Workshop Info
   @override
-  String get workshopName => _prefs.getString(keyWorkshopName) ?? 'ورشتي لصيانة الدراجات';
+  String get workshopName =>
+      _prefs.getString(keyWorkshopName) ?? 'ورشتي لصيانة الدراجات';
   @override
-  Future<bool> setWorkshopName(String val) => _prefs.setString(keyWorkshopName, val);
+  Future<bool> setWorkshopName(String val) =>
+      _prefs.setString(keyWorkshopName, val);
 
   @override
   String get workshopPhone => _prefs.getString(keyWorkshopPhone) ?? '';
   @override
-  Future<bool> setWorkshopPhone(String val) => _prefs.setString(keyWorkshopPhone, val);
+  Future<bool> setWorkshopPhone(String val) =>
+      _prefs.setString(keyWorkshopPhone, val);
 
   @override
   String get workshopAddress => _prefs.getString(keyWorkshopAddress) ?? '';
   @override
-  Future<bool> setWorkshopAddress(String val) => _prefs.setString(keyWorkshopAddress, val);
+  Future<bool> setWorkshopAddress(String val) =>
+      _prefs.setString(keyWorkshopAddress, val);
 
   @override
-  Future<void> setWorkshopInfo(String name, String phone, String address) async {
+  Future<void> setWorkshopInfo(
+    String name,
+    String phone,
+    String address,
+  ) async {
     await _prefs.setString(keyWorkshopName, name);
     await _prefs.setString(keyWorkshopPhone, phone);
     await _prefs.setString(keyWorkshopAddress, address);
@@ -117,21 +128,28 @@ class StorageServiceImpl implements StorageService {
   @override
   int get hijriAdjustment => _prefs.getInt(keyHijriAdjustment) ?? 0;
   @override
-  Future<bool> setHijriAdjustment(int days) => _prefs.setInt(keyHijriAdjustment, days);
+  Future<bool> setHijriAdjustment(int days) =>
+      _prefs.setInt(keyHijriAdjustment, days);
 
   // Notification Toggles
   @override
-  bool get debtDueNotificationsEnabled => _prefs.getBool(keyDebtDueNotificationsEnabled) ?? true;
+  bool get debtDueNotificationsEnabled =>
+      _prefs.getBool(keyDebtDueNotificationsEnabled) ?? true;
   @override
-  Future<bool> setDebtDueNotificationsEnabled(bool val) => _prefs.setBool(keyDebtDueNotificationsEnabled, val);
+  Future<bool> setDebtDueNotificationsEnabled(bool val) =>
+      _prefs.setBool(keyDebtDueNotificationsEnabled, val);
 
   @override
-  bool get lowStockNotificationsEnabled => _prefs.getBool(keyLowStockNotificationsEnabled) ?? true;
+  bool get lowStockNotificationsEnabled =>
+      _prefs.getBool(keyLowStockNotificationsEnabled) ?? true;
   @override
-  Future<bool> setLowStockNotificationsEnabled(bool val) => _prefs.setBool(keyLowStockNotificationsEnabled, val);
+  Future<bool> setLowStockNotificationsEnabled(bool val) =>
+      _prefs.setBool(keyLowStockNotificationsEnabled, val);
 
   @override
-  bool get repairStatusNotificationsEnabled => _prefs.getBool(keyRepairStatusNotificationsEnabled) ?? true;
+  bool get repairStatusNotificationsEnabled =>
+      _prefs.getBool(keyRepairStatusNotificationsEnabled) ?? true;
   @override
-  Future<bool> setRepairStatusNotificationsEnabled(bool val) => _prefs.setBool(keyRepairStatusNotificationsEnabled, val);
+  Future<bool> setRepairStatusNotificationsEnabled(bool val) =>
+      _prefs.setBool(keyRepairStatusNotificationsEnabled, val);
 }

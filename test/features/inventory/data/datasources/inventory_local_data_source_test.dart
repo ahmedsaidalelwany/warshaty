@@ -13,29 +13,35 @@ void main() {
     dataSource = InventoryLocalDataSourceImpl(database);
 
     // Insert dummy data
-    await dataSource.add(const InventoryItemParams(
-      name: 'Engine Oil',
-      partNumber: 'EO-123',
-      quantity: 10,
-      minQuantity: 2,
-      purchasePrice: 15,
-      sellingPrice: 20,
-    ));
-    await dataSource.add(const InventoryItemParams(
-      name: 'Brake Pads',
-      partNumber: 'BP-456',
-      quantity: 5,
-      minQuantity: 5,
-      purchasePrice: 25,
-      sellingPrice: 40,
-    ));
-    await dataSource.add(const InventoryItemParams(
-      name: 'Spark Plug',
-      quantity: 50,
-      minQuantity: 10,
-      purchasePrice: 5,
-      sellingPrice: 10,
-    ));
+    await dataSource.add(
+      const InventoryItemParams(
+        name: 'Engine Oil',
+        partNumber: 'EO-123',
+        quantity: 10,
+        minQuantity: 2,
+        purchasePrice: 15,
+        sellingPrice: 20,
+      ),
+    );
+    await dataSource.add(
+      const InventoryItemParams(
+        name: 'Brake Pads',
+        partNumber: 'BP-456',
+        quantity: 5,
+        minQuantity: 5,
+        purchasePrice: 25,
+        sellingPrice: 40,
+      ),
+    );
+    await dataSource.add(
+      const InventoryItemParams(
+        name: 'Spark Plug',
+        quantity: 50,
+        minQuantity: 10,
+        purchasePrice: 5,
+        sellingPrice: 10,
+      ),
+    );
   });
 
   tearDown(() async {
@@ -86,30 +92,38 @@ void main() {
       expect(item?.quantity, 3);
     });
 
-    test('deducts stock to exactly 0 when deduction equals current quantity', () async {
-      await dataSource.deductStock(2, 5);
-      final item = await dataSource.getById(2);
-      expect(item?.quantity, 0);
-    });
+    test(
+      'deducts stock to exactly 0 when deduction equals current quantity',
+      () async {
+        await dataSource.deductStock(2, 5);
+        final item = await dataSource.getById(2);
+        expect(item?.quantity, 0);
+      },
+    );
 
-    test('clamps stock to 0 when deduction exceeds current quantity (Negative stock protection)', () async {
-      await dataSource.deductStock(2, 10);
-      final item = await dataSource.getById(2);
-      // Even though we deducted 10 from 5, it should clamp to 0, not -5
-      expect(item?.quantity, 0);
-    });
+    test(
+      'clamps stock to 0 when deduction exceeds current quantity (Negative stock protection)',
+      () async {
+        await dataSource.deductStock(2, 10);
+        final item = await dataSource.getById(2);
+        // Even though we deducted 10 from 5, it should clamp to 0, not -5
+        expect(item?.quantity, 0);
+      },
+    );
   });
 
   group('Barcode Functionality', () {
     test('getByBarcode returns item when match found', () async {
-      await dataSource.add(const InventoryItemParams(
-        name: 'Tire',
-        barcode: '123456',
-        quantity: 1,
-        minQuantity: 1,
-        purchasePrice: 10,
-        sellingPrice: 15,
-      ));
+      await dataSource.add(
+        const InventoryItemParams(
+          name: 'Tire',
+          barcode: '123456',
+          quantity: 1,
+          minQuantity: 1,
+          purchasePrice: 10,
+          sellingPrice: 15,
+        ),
+      );
 
       final result = await dataSource.getByBarcode('123456');
       expect(result, isNotNull);
@@ -122,25 +136,29 @@ void main() {
     });
 
     test('enforces duplicate data protection for barcode', () async {
-      await dataSource.add(const InventoryItemParams(
-        name: 'Unique Item 1',
-        barcode: 'BARCODE1',
-        quantity: 1,
-        minQuantity: 1,
-        purchasePrice: 10,
-        sellingPrice: 15,
-      ));
-
-      // Attempting to add another item with the same barcode should throw an exception
-      try {
-        await dataSource.add(const InventoryItemParams(
-          name: 'Unique Item 2',
-          barcode: 'BARCODE1', // Duplicate
+      await dataSource.add(
+        const InventoryItemParams(
+          name: 'Unique Item 1',
+          barcode: 'BARCODE1',
           quantity: 1,
           minQuantity: 1,
           purchasePrice: 10,
           sellingPrice: 15,
-        ));
+        ),
+      );
+
+      // Attempting to add another item with the same barcode should throw an exception
+      try {
+        await dataSource.add(
+          const InventoryItemParams(
+            name: 'Unique Item 2',
+            barcode: 'BARCODE1', // Duplicate
+            quantity: 1,
+            minQuantity: 1,
+            purchasePrice: 10,
+            sellingPrice: 15,
+          ),
+        );
         fail('Should throw exception for duplicate barcode');
       } catch (e) {
         expect(e.toString().contains('UNIQUE constraint failed'), true);

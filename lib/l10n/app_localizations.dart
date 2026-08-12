@@ -1099,6 +1099,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Insufficient stock in inventory'**
   String get insufficientStock;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @analytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get analytics;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications'**
+  String get noNotifications;
+
+  /// No description provided for @clearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All'**
+  String get clearAll;
+
+  /// No description provided for @goodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get goodMorning;
+
+  /// No description provided for @goodAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get goodAfternoon;
+
+  /// No description provided for @goodEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get goodEvening;
+
+  /// No description provided for @operationMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get operationMaintenance;
+
+  /// No description provided for @operationSparePartSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Spare Part Sale'**
+  String get operationSparePartSale;
+
+  /// No description provided for @operationOilChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil Change'**
+  String get operationOilChange;
+
+  /// No description provided for @analyticsAndReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics & Reports'**
+  String get analyticsAndReports;
+
+  /// No description provided for @noRevenueData.
+  ///
+  /// In en, this message translates to:
+  /// **'No revenue data.'**
+  String get noRevenueData;
+
+  /// No description provided for @noInventoryData.
+  ///
+  /// In en, this message translates to:
+  /// **'No inventory data.'**
+  String get noInventoryData;
+
+  /// No description provided for @soldQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold: {quantity}'**
+  String soldQuantity(String quantity);
+
+  /// No description provided for @noCustomerData.
+  ///
+  /// In en, this message translates to:
+  /// **'No customer data.'**
+  String get noCustomerData;
+
+  /// No description provided for @customerStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs: {repairs} | Debt: {debt}'**
+  String customerStats(String repairs, String debt);
+
+  /// No description provided for @errorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {message}'**
+  String errorMessage(String message);
+
+  /// No description provided for @scanBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Barcode'**
+  String get scanBarcode;
+
+  /// No description provided for @oilCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil Cost'**
+  String get oilCost;
+
+  /// No description provided for @oilType.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil Type'**
+  String get oilType;
+
+  /// No description provided for @selectedParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Parts'**
+  String get selectedParts;
+
+  /// No description provided for @oilDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil Details'**
+  String get oilDetails;
+
+  /// No description provided for @saveJsonBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Save JSON database backup file'**
+  String get saveJsonBackup;
+
+  /// No description provided for @restoreFromJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore database from JSON file'**
+  String get restoreFromJson;
+
+  /// No description provided for @alignBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Align barcode within the frame'**
+  String get alignBarcode;
+
+  /// No description provided for @generateBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate Barcode'**
+  String get generateBarcode;
+
+  /// No description provided for @debt.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt'**
+  String get debt;
+
+  /// No description provided for @payments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get payments;
+
+  /// No description provided for @addPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Payment'**
+  String get addPayment;
+
+  /// No description provided for @amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amount;
+
+  /// No description provided for @revenueOverTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue Over Time'**
+  String get revenueOverTime;
+
+  /// No description provided for @topPerformingInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Performing Inventory'**
+  String get topPerformingInventory;
+
+  /// No description provided for @topCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Customers'**
+  String get topCustomers;
+
+  /// No description provided for @total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @analyticsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred while loading analytics'**
+  String get analyticsLoadError;
+
+  /// No description provided for @notificationsSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsSettings;
+
+  /// No description provided for @debtNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt Notifications'**
+  String get debtNotifications;
+
+  /// No description provided for @debtNotificationsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert when debts are due'**
+  String get debtNotificationsDesc;
+
+  /// No description provided for @inventoryNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory Notifications'**
+  String get inventoryNotifications;
+
+  /// No description provided for @inventoryNotificationsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert when inventory is low'**
+  String get inventoryNotificationsDesc;
+
+  /// No description provided for @repairNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair Notifications'**
+  String get repairNotifications;
+
+  /// No description provided for @repairNotificationsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert when repairs are completed'**
+  String get repairNotificationsDesc;
+
+  /// No description provided for @telegramError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error opening Telegram'**
+  String get telegramError;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,5 @@
 /// Localized aggregate for Customer info needed in a Debt context.
 class DebtCustomerInfo {
-
   const DebtCustomerInfo({
     required this.id,
     required this.name,
@@ -13,11 +12,11 @@ class DebtCustomerInfo {
 
 /// Localized aggregate for Repair info needed in a Debt/Payment context.
 class DebtRepairInfo {
-
   const DebtRepairInfo({
     required this.id,
     required this.bikeModel,
-    required this.totalCost, this.bikePlate,
+    required this.totalCost,
+    this.bikePlate,
   });
   final int id;
   final String bikeModel;
@@ -27,11 +26,12 @@ class DebtRepairInfo {
 
 /// Localized aggregate for Payment info needed in a Debt context.
 class DebtPaymentInfo {
-
   const DebtPaymentInfo({
     required this.id,
     required this.customerId,
-    required this.amount, required this.paymentDate, this.repairId,
+    required this.amount,
+    required this.paymentDate,
+    this.repairId,
     this.notes,
   });
   final int id;
@@ -44,7 +44,6 @@ class DebtPaymentInfo {
 
 /// Summarizes a customer's total debt (cost vs paid) across all their repairs.
 class CustomerDebtSummary {
-
   const CustomerDebtSummary({
     required this.customer,
     required this.totalDebt,
@@ -54,12 +53,12 @@ class CustomerDebtSummary {
   final double totalDebt;
   final double totalPaid;
 
-  double get remainingBalance => (totalDebt - totalPaid).clamp(0.0, double.infinity);
+  double get remainingBalance =>
+      (totalDebt - totalPaid).clamp(0.0, double.infinity);
 }
 
 /// Represents a combined payment record linked to a customer and its associated repair (if any).
 class PaymentRecord {
-
   const PaymentRecord({
     required this.payment,
     required this.customer,

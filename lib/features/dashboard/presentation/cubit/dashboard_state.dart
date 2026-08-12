@@ -13,7 +13,6 @@ class DashboardInitial extends DashboardState {}
 class DashboardLoading extends DashboardState {}
 
 class DashboardLoaded extends DashboardState {
-
   const DashboardLoaded(this.summary);
   final DashboardSummaryEntity summary;
 
@@ -22,7 +21,6 @@ class DashboardLoaded extends DashboardState {
 }
 
 class DashboardError extends DashboardState {
-
   const DashboardError(this.message);
   final String message;
 

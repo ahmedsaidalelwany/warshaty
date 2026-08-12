@@ -19,46 +19,66 @@ void main() {
 
   test('Backup and Restore Cycle', () async {
     // 1. Insert some dummy data
-    final customerId = await db.into(db.customers).insert(CustomersCompanion.insert(
-      name: 'Test Customer',
-      phone: '1234567890',
-      createdAt: Value(DateTime.now()),
-    ));
+    final customerId = await db
+        .into(db.customers)
+        .insert(
+          CustomersCompanion.insert(
+            name: 'Test Customer',
+            phone: '1234567890',
+            createdAt: Value(DateTime.now()),
+          ),
+        );
 
-    await db.into(db.inventory).insert(InventoryCompanion.insert(
-      name: 'Test Part',
-      quantity: const Value(10),
-      purchasePrice: const Value(5),
-      sellingPrice: const Value(10),
-      createdAt: Value(DateTime.now()),
-    ));
+    await db
+        .into(db.inventory)
+        .insert(
+          InventoryCompanion.insert(
+            name: 'Test Part',
+            quantity: const Value(10),
+            purchasePrice: const Value(5),
+            sellingPrice: const Value(10),
+            createdAt: Value(DateTime.now()),
+          ),
+        );
 
-    final repairId = await db.into(db.repairs).insert(RepairsCompanion.insert(
-      customerId: customerId,
-      bikeModel: 'Yamaha',
-      problemDescription: 'Fix engine',
-      status: const Value('pending'),
-      laborCost: const Value(50),
-      partsCost: const Value(10),
-      totalCost: const Value(60),
-      paidAmount: const Value(0),
-      remainingAmount: const Value(60),
-      createdAt: Value(DateTime.now()),
-    ));
+    final repairId = await db
+        .into(db.repairs)
+        .insert(
+          RepairsCompanion.insert(
+            customerId: customerId,
+            bikeModel: 'Yamaha',
+            problemDescription: 'Fix engine',
+            status: const Value('pending'),
+            laborCost: const Value(50),
+            partsCost: const Value(10),
+            totalCost: const Value(60),
+            paidAmount: const Value(0),
+            remainingAmount: const Value(60),
+            createdAt: Value(DateTime.now()),
+          ),
+        );
 
-    await db.into(db.repairParts).insert(RepairPartsCompanion.insert(
-      repairId: repairId,
-      partName: 'Test Part',
-      quantity: const Value(1),
-      unitPrice: const Value(10),
-      totalPrice: const Value(10),
-    ));
+    await db
+        .into(db.repairParts)
+        .insert(
+          RepairPartsCompanion.insert(
+            repairId: repairId,
+            partName: 'Test Part',
+            quantity: const Value(1),
+            unitPrice: const Value(10),
+            totalPrice: const Value(10),
+          ),
+        );
 
-    await db.into(db.payments).insert(PaymentsCompanion.insert(
-      customerId: customerId,
-      amount: 20,
-      paymentDate: Value(DateTime.now()),
-    ));
+    await db
+        .into(db.payments)
+        .insert(
+          PaymentsCompanion.insert(
+            customerId: customerId,
+            amount: 20,
+            paymentDate: Value(DateTime.now()),
+          ),
+        );
 
     // 2. Generate backup data (Export)
     final backupData = await backupService.generateBackupData();

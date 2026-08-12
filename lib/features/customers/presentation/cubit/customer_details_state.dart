@@ -13,10 +13,7 @@ class CustomerDetailsInitial extends CustomerDetailsState {}
 class CustomerDetailsLoading extends CustomerDetailsState {}
 
 class CustomerDetailsLoaded extends CustomerDetailsState {
-
-  const CustomerDetailsLoaded({
-    required this.profile,
-  });
+  const CustomerDetailsLoaded({required this.profile});
   final CustomerFullProfileEntity profile;
 
   @override
@@ -24,7 +21,6 @@ class CustomerDetailsLoaded extends CustomerDetailsState {
 }
 
 class CustomerDetailsError extends CustomerDetailsState {
-
   const CustomerDetailsError(this.message);
   final String message;
 

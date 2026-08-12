@@ -58,12 +58,12 @@ class CustomerActivityItem extends Equatable {
 
   @override
   List<Object?> get props => [
-        customerId,
-        customerName,
-        totalSpent,
-        outstandingDebt,
-        repairCount,
-      ];
+    customerId,
+    customerName,
+    totalSpent,
+    outstandingDebt,
+    repairCount,
+  ];
 }
 
 class CustomerActivityReport extends Equatable {

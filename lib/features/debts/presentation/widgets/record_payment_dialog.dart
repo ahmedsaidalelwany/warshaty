@@ -21,7 +21,7 @@ class RecordPaymentDialog extends StatefulWidget {
 }
 
 class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
-  var isPaidInFull = false;
+  bool isPaidInFull = false;
   late final TextEditingController amountController;
   final notesController = TextEditingController();
   final formKey = GlobalKey<FormState>();
@@ -29,7 +29,9 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
   @override
   void initState() {
     super.initState();
-    amountController = TextEditingController(text: widget.remainingBalance.toStringAsFixed(0));
+    amountController = TextEditingController(
+      text: widget.remainingBalance.toStringAsFixed(0),
+    );
   }
 
   @override
@@ -44,10 +46,15 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
     final l10n = context.l10n;
     final remainingAfter = isPaidInFull
         ? 0.0
-        : (widget.remainingBalance - (double.tryParse(amountController.text.trim()) ?? 0.0)).clamp(0.0, 999999.0);
+        : (widget.remainingBalance -
+                  (double.tryParse(amountController.text.trim()) ?? 0.0))
+              .clamp(0.0, 999999.0);
 
     return AlertDialog(
-      title: Text('${l10n.recordPayment} - ${widget.customerName}', style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
+      title: Text(
+        '${l10n.recordPayment} - ${widget.customerName}',
+        style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+      ),
       content: SingleChildScrollView(
         child: Form(
           key: formKey,
@@ -64,11 +71,17 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
                 segments: [
                   ButtonSegment<bool>(
                     value: false,
-                    label: Text(l10n.partialPayment, style: TextStyle(fontSize: 13.sp)),
+                    label: Text(
+                      l10n.partialPayment,
+                      style: TextStyle(fontSize: 13.sp),
+                    ),
                   ),
                   ButtonSegment<bool>(
                     value: true,
-                    label: Text(l10n.paidInFull, style: TextStyle(fontSize: 13.sp)),
+                    label: Text(
+                      l10n.paidInFull,
+                      style: TextStyle(fontSize: 13.sp),
+                    ),
                   ),
                 ],
                 selected: {isPaidInFull},
@@ -76,7 +89,8 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
                   setState(() {
                     isPaidInFull = selected.first;
                     if (isPaidInFull) {
-                      amountController.text = widget.remainingBalance.toStringAsFixed(0);
+                      amountController.text = widget.remainingBalance
+                          .toStringAsFixed(0);
                     }
                   });
                 },
@@ -91,7 +105,8 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
                   setState(() {});
                 },
                 validator: (val) {
-                  if (val == null || double.tryParse(val) == null) return l10n.invalidNumber;
+                  if (val == null || double.tryParse(val) == null)
+                    return l10n.invalidNumber;
                   final amt = double.parse(val);
                   if (amt <= 0) return l10n.invalidNumber;
                   return null;
@@ -107,7 +122,10 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(l10n.remainingAmount, style: TextStyle(fontSize: 14.sp)),
+                    Text(
+                      l10n.remainingAmount,
+                      style: TextStyle(fontSize: 14.sp),
+                    ),
                     Text(
                       '${remainingAfter.toStringAsFixed(0)} ${l10n.currency}',
                       style: TextStyle(
@@ -122,7 +140,9 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
               AppTextField(
                 label: l10n.notes,
                 controller: notesController,
-                hint: isPaidInFull ? l10n.fullSettlement : l10n.partialPaymentNote,
+                hint: isPaidInFull
+                    ? l10n.fullSettlement
+                    : l10n.partialPaymentNote,
               ),
             ],
           ),
@@ -137,9 +157,13 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
           text: l10n.save,
           onPressed: () async {
             if (formKey.currentState?.validate() ?? false) {
-              final amount = isPaidInFull ? widget.remainingBalance : double.parse(amountController.text.trim());
+              final amount = isPaidInFull
+                  ? widget.remainingBalance
+                  : double.parse(amountController.text.trim());
               final notes = notesController.text.trim().isEmpty
-                  ? (isPaidInFull ? l10n.fullSettlement : l10n.partialPaymentNote)
+                  ? (isPaidInFull
+                        ? l10n.fullSettlement
+                        : l10n.partialPaymentNote)
                   : notesController.text.trim();
 
               await widget.onSave(amount, notes);

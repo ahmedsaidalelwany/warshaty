@@ -1148,6 +1148,50 @@ class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _operationTypeMeta = const VerificationMeta(
+    'operationType',
+  );
+  @override
+  late final GeneratedColumn<String> operationType = GeneratedColumn<String>(
+    'operation_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _oilTypeMeta = const VerificationMeta(
+    'oilType',
+  );
+  @override
+  late final GeneratedColumn<String> oilType = GeneratedColumn<String>(
+    'oil_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _oilQuantityMeta = const VerificationMeta(
+    'oilQuantity',
+  );
+  @override
+  late final GeneratedColumn<double> oilQuantity = GeneratedColumn<double>(
+    'oil_quantity',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _oilPriceMeta = const VerificationMeta(
+    'oilPrice',
+  );
+  @override
+  late final GeneratedColumn<double> oilPrice = GeneratedColumn<double>(
+    'oil_price',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _notesMeta = const VerificationMeta('notes');
   @override
   late final GeneratedColumn<String> notes = GeneratedColumn<String>(
@@ -1204,6 +1248,10 @@ class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
     totalCost,
     paidAmount,
     remainingAmount,
+    operationType,
+    oilType,
+    oilQuantity,
+    oilPrice,
     notes,
     createdAt,
     updatedAt,
@@ -1296,6 +1344,36 @@ class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
         ),
       );
     }
+    if (data.containsKey('operation_type')) {
+      context.handle(
+        _operationTypeMeta,
+        operationType.isAcceptableOrUnknown(
+          data['operation_type']!,
+          _operationTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('oil_type')) {
+      context.handle(
+        _oilTypeMeta,
+        oilType.isAcceptableOrUnknown(data['oil_type']!, _oilTypeMeta),
+      );
+    }
+    if (data.containsKey('oil_quantity')) {
+      context.handle(
+        _oilQuantityMeta,
+        oilQuantity.isAcceptableOrUnknown(
+          data['oil_quantity']!,
+          _oilQuantityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('oil_price')) {
+      context.handle(
+        _oilPriceMeta,
+        oilPrice.isAcceptableOrUnknown(data['oil_price']!, _oilPriceMeta),
+      );
+    }
     if (data.containsKey('notes')) {
       context.handle(
         _notesMeta,
@@ -1373,6 +1451,22 @@ class $RepairsTable extends Repairs with TableInfo<$RepairsTable, Repair> {
         DriftSqlType.double,
         data['${effectivePrefix}remaining_amount'],
       )!,
+      operationType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}operation_type'],
+      ),
+      oilType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}oil_type'],
+      ),
+      oilQuantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}oil_quantity'],
+      ),
+      oilPrice: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}oil_price'],
+      ),
       notes: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
@@ -1410,6 +1504,10 @@ class Repair extends DataClass implements Insertable<Repair> {
   final double totalCost;
   final double paidAmount;
   final double remainingAmount;
+  final String? operationType;
+  final String? oilType;
+  final double? oilQuantity;
+  final double? oilPrice;
   final String? notes;
   final DateTime createdAt;
   final DateTime? updatedAt;
@@ -1426,6 +1524,10 @@ class Repair extends DataClass implements Insertable<Repair> {
     required this.totalCost,
     required this.paidAmount,
     required this.remainingAmount,
+    this.operationType,
+    this.oilType,
+    this.oilQuantity,
+    this.oilPrice,
     this.notes,
     required this.createdAt,
     this.updatedAt,
@@ -1447,6 +1549,18 @@ class Repair extends DataClass implements Insertable<Repair> {
     map['total_cost'] = Variable<double>(totalCost);
     map['paid_amount'] = Variable<double>(paidAmount);
     map['remaining_amount'] = Variable<double>(remainingAmount);
+    if (!nullToAbsent || operationType != null) {
+      map['operation_type'] = Variable<String>(operationType);
+    }
+    if (!nullToAbsent || oilType != null) {
+      map['oil_type'] = Variable<String>(oilType);
+    }
+    if (!nullToAbsent || oilQuantity != null) {
+      map['oil_quantity'] = Variable<double>(oilQuantity);
+    }
+    if (!nullToAbsent || oilPrice != null) {
+      map['oil_price'] = Variable<double>(oilPrice);
+    }
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
     }
@@ -1475,6 +1589,18 @@ class Repair extends DataClass implements Insertable<Repair> {
       totalCost: Value(totalCost),
       paidAmount: Value(paidAmount),
       remainingAmount: Value(remainingAmount),
+      operationType: operationType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(operationType),
+      oilType: oilType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oilType),
+      oilQuantity: oilQuantity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oilQuantity),
+      oilPrice: oilPrice == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oilPrice),
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
@@ -1507,6 +1633,10 @@ class Repair extends DataClass implements Insertable<Repair> {
       totalCost: serializer.fromJson<double>(json['totalCost']),
       paidAmount: serializer.fromJson<double>(json['paidAmount']),
       remainingAmount: serializer.fromJson<double>(json['remainingAmount']),
+      operationType: serializer.fromJson<String?>(json['operationType']),
+      oilType: serializer.fromJson<String?>(json['oilType']),
+      oilQuantity: serializer.fromJson<double?>(json['oilQuantity']),
+      oilPrice: serializer.fromJson<double?>(json['oilPrice']),
       notes: serializer.fromJson<String?>(json['notes']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
@@ -1528,6 +1658,10 @@ class Repair extends DataClass implements Insertable<Repair> {
       'totalCost': serializer.toJson<double>(totalCost),
       'paidAmount': serializer.toJson<double>(paidAmount),
       'remainingAmount': serializer.toJson<double>(remainingAmount),
+      'operationType': serializer.toJson<String?>(operationType),
+      'oilType': serializer.toJson<String?>(oilType),
+      'oilQuantity': serializer.toJson<double?>(oilQuantity),
+      'oilPrice': serializer.toJson<double?>(oilPrice),
       'notes': serializer.toJson<String?>(notes),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
@@ -1547,6 +1681,10 @@ class Repair extends DataClass implements Insertable<Repair> {
     double? totalCost,
     double? paidAmount,
     double? remainingAmount,
+    Value<String?> operationType = const Value.absent(),
+    Value<String?> oilType = const Value.absent(),
+    Value<double?> oilQuantity = const Value.absent(),
+    Value<double?> oilPrice = const Value.absent(),
     Value<String?> notes = const Value.absent(),
     DateTime? createdAt,
     Value<DateTime?> updatedAt = const Value.absent(),
@@ -1563,6 +1701,12 @@ class Repair extends DataClass implements Insertable<Repair> {
     totalCost: totalCost ?? this.totalCost,
     paidAmount: paidAmount ?? this.paidAmount,
     remainingAmount: remainingAmount ?? this.remainingAmount,
+    operationType: operationType.present
+        ? operationType.value
+        : this.operationType,
+    oilType: oilType.present ? oilType.value : this.oilType,
+    oilQuantity: oilQuantity.present ? oilQuantity.value : this.oilQuantity,
+    oilPrice: oilPrice.present ? oilPrice.value : this.oilPrice,
     notes: notes.present ? notes.value : this.notes,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
@@ -1589,6 +1733,14 @@ class Repair extends DataClass implements Insertable<Repair> {
       remainingAmount: data.remainingAmount.present
           ? data.remainingAmount.value
           : this.remainingAmount,
+      operationType: data.operationType.present
+          ? data.operationType.value
+          : this.operationType,
+      oilType: data.oilType.present ? data.oilType.value : this.oilType,
+      oilQuantity: data.oilQuantity.present
+          ? data.oilQuantity.value
+          : this.oilQuantity,
+      oilPrice: data.oilPrice.present ? data.oilPrice.value : this.oilPrice,
       notes: data.notes.present ? data.notes.value : this.notes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -1610,6 +1762,10 @@ class Repair extends DataClass implements Insertable<Repair> {
           ..write('totalCost: $totalCost, ')
           ..write('paidAmount: $paidAmount, ')
           ..write('remainingAmount: $remainingAmount, ')
+          ..write('operationType: $operationType, ')
+          ..write('oilType: $oilType, ')
+          ..write('oilQuantity: $oilQuantity, ')
+          ..write('oilPrice: $oilPrice, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -1631,6 +1787,10 @@ class Repair extends DataClass implements Insertable<Repair> {
     totalCost,
     paidAmount,
     remainingAmount,
+    operationType,
+    oilType,
+    oilQuantity,
+    oilPrice,
     notes,
     createdAt,
     updatedAt,
@@ -1651,6 +1811,10 @@ class Repair extends DataClass implements Insertable<Repair> {
           other.totalCost == this.totalCost &&
           other.paidAmount == this.paidAmount &&
           other.remainingAmount == this.remainingAmount &&
+          other.operationType == this.operationType &&
+          other.oilType == this.oilType &&
+          other.oilQuantity == this.oilQuantity &&
+          other.oilPrice == this.oilPrice &&
           other.notes == this.notes &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -1669,6 +1833,10 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
   final Value<double> totalCost;
   final Value<double> paidAmount;
   final Value<double> remainingAmount;
+  final Value<String?> operationType;
+  final Value<String?> oilType;
+  final Value<double?> oilQuantity;
+  final Value<double?> oilPrice;
   final Value<String?> notes;
   final Value<DateTime> createdAt;
   final Value<DateTime?> updatedAt;
@@ -1685,6 +1853,10 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
     this.totalCost = const Value.absent(),
     this.paidAmount = const Value.absent(),
     this.remainingAmount = const Value.absent(),
+    this.operationType = const Value.absent(),
+    this.oilType = const Value.absent(),
+    this.oilQuantity = const Value.absent(),
+    this.oilPrice = const Value.absent(),
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1702,6 +1874,10 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
     this.totalCost = const Value.absent(),
     this.paidAmount = const Value.absent(),
     this.remainingAmount = const Value.absent(),
+    this.operationType = const Value.absent(),
+    this.oilType = const Value.absent(),
+    this.oilQuantity = const Value.absent(),
+    this.oilPrice = const Value.absent(),
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1721,6 +1897,10 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
     Expression<double>? totalCost,
     Expression<double>? paidAmount,
     Expression<double>? remainingAmount,
+    Expression<String>? operationType,
+    Expression<String>? oilType,
+    Expression<double>? oilQuantity,
+    Expression<double>? oilPrice,
     Expression<String>? notes,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -1738,6 +1918,10 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
       if (totalCost != null) 'total_cost': totalCost,
       if (paidAmount != null) 'paid_amount': paidAmount,
       if (remainingAmount != null) 'remaining_amount': remainingAmount,
+      if (operationType != null) 'operation_type': operationType,
+      if (oilType != null) 'oil_type': oilType,
+      if (oilQuantity != null) 'oil_quantity': oilQuantity,
+      if (oilPrice != null) 'oil_price': oilPrice,
       if (notes != null) 'notes': notes,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -1757,6 +1941,10 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
     Value<double>? totalCost,
     Value<double>? paidAmount,
     Value<double>? remainingAmount,
+    Value<String?>? operationType,
+    Value<String?>? oilType,
+    Value<double?>? oilQuantity,
+    Value<double?>? oilPrice,
     Value<String?>? notes,
     Value<DateTime>? createdAt,
     Value<DateTime?>? updatedAt,
@@ -1774,6 +1962,10 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
       totalCost: totalCost ?? this.totalCost,
       paidAmount: paidAmount ?? this.paidAmount,
       remainingAmount: remainingAmount ?? this.remainingAmount,
+      operationType: operationType ?? this.operationType,
+      oilType: oilType ?? this.oilType,
+      oilQuantity: oilQuantity ?? this.oilQuantity,
+      oilPrice: oilPrice ?? this.oilPrice,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -1817,6 +2009,18 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
     if (remainingAmount.present) {
       map['remaining_amount'] = Variable<double>(remainingAmount.value);
     }
+    if (operationType.present) {
+      map['operation_type'] = Variable<String>(operationType.value);
+    }
+    if (oilType.present) {
+      map['oil_type'] = Variable<String>(oilType.value);
+    }
+    if (oilQuantity.present) {
+      map['oil_quantity'] = Variable<double>(oilQuantity.value);
+    }
+    if (oilPrice.present) {
+      map['oil_price'] = Variable<double>(oilPrice.value);
+    }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
@@ -1846,6 +2050,10 @@ class RepairsCompanion extends UpdateCompanion<Repair> {
           ..write('totalCost: $totalCost, ')
           ..write('paidAmount: $paidAmount, ')
           ..write('remainingAmount: $remainingAmount, ')
+          ..write('operationType: $operationType, ')
+          ..write('oilType: $oilType, ')
+          ..write('oilQuantity: $oilQuantity, ')
+          ..write('oilPrice: $oilPrice, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -2921,6 +3129,445 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsTableData> {
   }
 }
 
+class $AppNotificationsTable extends AppNotifications
+    with TableInfo<$AppNotificationsTable, AppNotification> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AppNotificationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isReadMeta = const VerificationMeta('isRead');
+  @override
+  late final GeneratedColumn<bool> isRead = GeneratedColumn<bool>(
+    'is_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_read" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    body,
+    type,
+    payload,
+    isRead,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'app_notifications';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AppNotification> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    }
+    if (data.containsKey('is_read')) {
+      context.handle(
+        _isReadMeta,
+        isRead.isAcceptableOrUnknown(data['is_read']!, _isReadMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AppNotification map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppNotification(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      ),
+      isRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_read'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AppNotificationsTable createAlias(String alias) {
+    return $AppNotificationsTable(attachedDatabase, alias);
+  }
+}
+
+class AppNotification extends DataClass implements Insertable<AppNotification> {
+  final int id;
+  final String title;
+  final String body;
+  final String type;
+  final String? payload;
+  final bool isRead;
+  final DateTime createdAt;
+  const AppNotification({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.type,
+    this.payload,
+    required this.isRead,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['title'] = Variable<String>(title);
+    map['body'] = Variable<String>(body);
+    map['type'] = Variable<String>(type);
+    if (!nullToAbsent || payload != null) {
+      map['payload'] = Variable<String>(payload);
+    }
+    map['is_read'] = Variable<bool>(isRead);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  AppNotificationsCompanion toCompanion(bool nullToAbsent) {
+    return AppNotificationsCompanion(
+      id: Value(id),
+      title: Value(title),
+      body: Value(body),
+      type: Value(type),
+      payload: payload == null && nullToAbsent
+          ? const Value.absent()
+          : Value(payload),
+      isRead: Value(isRead),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory AppNotification.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppNotification(
+      id: serializer.fromJson<int>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+      type: serializer.fromJson<String>(json['type']),
+      payload: serializer.fromJson<String?>(json['payload']),
+      isRead: serializer.fromJson<bool>(json['isRead']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'title': serializer.toJson<String>(title),
+      'body': serializer.toJson<String>(body),
+      'type': serializer.toJson<String>(type),
+      'payload': serializer.toJson<String?>(payload),
+      'isRead': serializer.toJson<bool>(isRead),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  AppNotification copyWith({
+    int? id,
+    String? title,
+    String? body,
+    String? type,
+    Value<String?> payload = const Value.absent(),
+    bool? isRead,
+    DateTime? createdAt,
+  }) => AppNotification(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    body: body ?? this.body,
+    type: type ?? this.type,
+    payload: payload.present ? payload.value : this.payload,
+    isRead: isRead ?? this.isRead,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  AppNotification copyWithCompanion(AppNotificationsCompanion data) {
+    return AppNotification(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      type: data.type.present ? data.type.value : this.type,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      isRead: data.isRead.present ? data.isRead.value : this.isRead,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppNotification(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('type: $type, ')
+          ..write('payload: $payload, ')
+          ..write('isRead: $isRead, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, title, body, type, payload, isRead, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppNotification &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.type == this.type &&
+          other.payload == this.payload &&
+          other.isRead == this.isRead &&
+          other.createdAt == this.createdAt);
+}
+
+class AppNotificationsCompanion extends UpdateCompanion<AppNotification> {
+  final Value<int> id;
+  final Value<String> title;
+  final Value<String> body;
+  final Value<String> type;
+  final Value<String?> payload;
+  final Value<bool> isRead;
+  final Value<DateTime> createdAt;
+  const AppNotificationsCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.type = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.isRead = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  AppNotificationsCompanion.insert({
+    this.id = const Value.absent(),
+    required String title,
+    required String body,
+    required String type,
+    this.payload = const Value.absent(),
+    this.isRead = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : title = Value(title),
+       body = Value(body),
+       type = Value(type);
+  static Insertable<AppNotification> custom({
+    Expression<int>? id,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<String>? type,
+    Expression<String>? payload,
+    Expression<bool>? isRead,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (type != null) 'type': type,
+      if (payload != null) 'payload': payload,
+      if (isRead != null) 'is_read': isRead,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  AppNotificationsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? title,
+    Value<String>? body,
+    Value<String>? type,
+    Value<String?>? payload,
+    Value<bool>? isRead,
+    Value<DateTime>? createdAt,
+  }) {
+    return AppNotificationsCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      type: type ?? this.type,
+      payload: payload ?? this.payload,
+      isRead: isRead ?? this.isRead,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (isRead.present) {
+      map['is_read'] = Variable<bool>(isRead.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppNotificationsCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('type: $type, ')
+          ..write('payload: $payload, ')
+          ..write('isRead: $isRead, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2930,6 +3577,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RepairPartsTable repairParts = $RepairPartsTable(this);
   late final $PaymentsTable payments = $PaymentsTable(this);
   late final $SettingsTableTable settingsTable = $SettingsTableTable(this);
+  late final $AppNotificationsTable appNotifications = $AppNotificationsTable(
+    this,
+  );
   late final Index idxRepairsCustomer = Index(
     'idx_repairs_customer',
     'CREATE INDEX idx_repairs_customer ON repairs (customer_id)',
@@ -2965,6 +3615,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     repairParts,
     payments,
     settingsTable,
+    appNotifications,
     idxRepairsCustomer,
     idxRepairsStatusCreated,
     idxRepairPartsRepair,
@@ -3710,6 +4361,10 @@ typedef $$RepairsTableCreateCompanionBuilder =
       Value<double> totalCost,
       Value<double> paidAmount,
       Value<double> remainingAmount,
+      Value<String?> operationType,
+      Value<String?> oilType,
+      Value<double?> oilQuantity,
+      Value<double?> oilPrice,
       Value<String?> notes,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
@@ -3728,6 +4383,10 @@ typedef $$RepairsTableUpdateCompanionBuilder =
       Value<double> totalCost,
       Value<double> paidAmount,
       Value<double> remainingAmount,
+      Value<String?> operationType,
+      Value<String?> oilType,
+      Value<double?> oilQuantity,
+      Value<double?> oilPrice,
       Value<String?> notes,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
@@ -3830,6 +4489,26 @@ class $$RepairsTableFilterComposer
 
   ColumnFilters<double> get remainingAmount => $composableBuilder(
     column: $table.remainingAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get operationType => $composableBuilder(
+    column: $table.operationType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get oilType => $composableBuilder(
+    column: $table.oilType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get oilQuantity => $composableBuilder(
+    column: $table.oilQuantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get oilPrice => $composableBuilder(
+    column: $table.oilPrice,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3961,6 +4640,26 @@ class $$RepairsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get operationType => $composableBuilder(
+    column: $table.operationType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get oilType => $composableBuilder(
+    column: $table.oilType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get oilQuantity => $composableBuilder(
+    column: $table.oilQuantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get oilPrice => $composableBuilder(
+    column: $table.oilPrice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get notes => $composableBuilder(
     column: $table.notes,
     builder: (column) => ColumnOrderings(column),
@@ -4049,6 +4748,22 @@ class $$RepairsTableAnnotationComposer
     column: $table.remainingAmount,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get operationType => $composableBuilder(
+    column: $table.operationType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get oilType =>
+      $composableBuilder(column: $table.oilType, builder: (column) => column);
+
+  GeneratedColumn<double> get oilQuantity => $composableBuilder(
+    column: $table.oilQuantity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get oilPrice =>
+      $composableBuilder(column: $table.oilPrice, builder: (column) => column);
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
@@ -4150,6 +4865,10 @@ class $$RepairsTableTableManager
                 Value<double> totalCost = const Value.absent(),
                 Value<double> paidAmount = const Value.absent(),
                 Value<double> remainingAmount = const Value.absent(),
+                Value<String?> operationType = const Value.absent(),
+                Value<String?> oilType = const Value.absent(),
+                Value<double?> oilQuantity = const Value.absent(),
+                Value<double?> oilPrice = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
@@ -4166,6 +4885,10 @@ class $$RepairsTableTableManager
                 totalCost: totalCost,
                 paidAmount: paidAmount,
                 remainingAmount: remainingAmount,
+                operationType: operationType,
+                oilType: oilType,
+                oilQuantity: oilQuantity,
+                oilPrice: oilPrice,
                 notes: notes,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -4184,6 +4907,10 @@ class $$RepairsTableTableManager
                 Value<double> totalCost = const Value.absent(),
                 Value<double> paidAmount = const Value.absent(),
                 Value<double> remainingAmount = const Value.absent(),
+                Value<String?> operationType = const Value.absent(),
+                Value<String?> oilType = const Value.absent(),
+                Value<double?> oilQuantity = const Value.absent(),
+                Value<double?> oilPrice = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
@@ -4200,6 +4927,10 @@ class $$RepairsTableTableManager
                 totalCost: totalCost,
                 paidAmount: paidAmount,
                 remainingAmount: remainingAmount,
+                operationType: operationType,
+                oilType: oilType,
+                oilQuantity: oilQuantity,
+                oilPrice: oilPrice,
                 notes: notes,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -5124,6 +5855,244 @@ typedef $$SettingsTableTableProcessedTableManager =
       SettingsTableData,
       PrefetchHooks Function()
     >;
+typedef $$AppNotificationsTableCreateCompanionBuilder =
+    AppNotificationsCompanion Function({
+      Value<int> id,
+      required String title,
+      required String body,
+      required String type,
+      Value<String?> payload,
+      Value<bool> isRead,
+      Value<DateTime> createdAt,
+    });
+typedef $$AppNotificationsTableUpdateCompanionBuilder =
+    AppNotificationsCompanion Function({
+      Value<int> id,
+      Value<String> title,
+      Value<String> body,
+      Value<String> type,
+      Value<String?> payload,
+      Value<bool> isRead,
+      Value<DateTime> createdAt,
+    });
+
+class $$AppNotificationsTableFilterComposer
+    extends Composer<_$AppDatabase, $AppNotificationsTable> {
+  $$AppNotificationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isRead => $composableBuilder(
+    column: $table.isRead,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AppNotificationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AppNotificationsTable> {
+  $$AppNotificationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isRead => $composableBuilder(
+    column: $table.isRead,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AppNotificationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AppNotificationsTable> {
+  $$AppNotificationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<bool> get isRead =>
+      $composableBuilder(column: $table.isRead, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$AppNotificationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AppNotificationsTable,
+          AppNotification,
+          $$AppNotificationsTableFilterComposer,
+          $$AppNotificationsTableOrderingComposer,
+          $$AppNotificationsTableAnnotationComposer,
+          $$AppNotificationsTableCreateCompanionBuilder,
+          $$AppNotificationsTableUpdateCompanionBuilder,
+          (
+            AppNotification,
+            BaseReferences<
+              _$AppDatabase,
+              $AppNotificationsTable,
+              AppNotification
+            >,
+          ),
+          AppNotification,
+          PrefetchHooks Function()
+        > {
+  $$AppNotificationsTableTableManager(
+    _$AppDatabase db,
+    $AppNotificationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AppNotificationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AppNotificationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AppNotificationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String?> payload = const Value.absent(),
+                Value<bool> isRead = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => AppNotificationsCompanion(
+                id: id,
+                title: title,
+                body: body,
+                type: type,
+                payload: payload,
+                isRead: isRead,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String title,
+                required String body,
+                required String type,
+                Value<String?> payload = const Value.absent(),
+                Value<bool> isRead = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => AppNotificationsCompanion.insert(
+                id: id,
+                title: title,
+                body: body,
+                type: type,
+                payload: payload,
+                isRead: isRead,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AppNotificationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AppNotificationsTable,
+      AppNotification,
+      $$AppNotificationsTableFilterComposer,
+      $$AppNotificationsTableOrderingComposer,
+      $$AppNotificationsTableAnnotationComposer,
+      $$AppNotificationsTableCreateCompanionBuilder,
+      $$AppNotificationsTableUpdateCompanionBuilder,
+      (
+        AppNotification,
+        BaseReferences<_$AppDatabase, $AppNotificationsTable, AppNotification>,
+      ),
+      AppNotification,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5140,4 +6109,6 @@ class $AppDatabaseManager {
       $$PaymentsTableTableManager(_db, _db.payments);
   $$SettingsTableTableTableManager get settingsTable =>
       $$SettingsTableTableTableManager(_db, _db.settingsTable);
+  $$AppNotificationsTableTableManager get appNotifications =>
+      $$AppNotificationsTableTableManager(_db, _db.appNotifications);
 }

@@ -10,7 +10,8 @@ import 'package:warshaty/features/repairs/presentation/cubit/repairs_cubit.dart'
 import 'package:warshaty/features/repairs/presentation/cubit/repairs_state.dart';
 
 class FakeGetRepairs implements GetRepairs {
-  final StreamController<Either<Failure, List<RepairEntity>>> controller = StreamController.broadcast();
+  final StreamController<Either<Failure, List<RepairEntity>>> controller =
+      StreamController.broadcast();
 
   @override
   Stream<Either<Failure, List<RepairEntity>>> call(NoParams params) {
@@ -37,10 +38,7 @@ void main() {
     setUp(() {
       getRepairs = FakeGetRepairs();
       deleteRepair = FakeDeleteRepair();
-      cubit = RepairsCubit(
-        getRepairs: getRepairs,
-        deleteRepair: deleteRepair,
-      );
+      cubit = RepairsCubit(getRepairs: getRepairs, deleteRepair: deleteRepair);
     });
 
     tearDown(() {
@@ -57,13 +55,17 @@ void main() {
       final repairs = [
         RepairEntity(
           id: 1,
-          customer: const RepairCustomerInfo(id: 1, name: 'Ahmed', phone: '010'),
+          customer: const RepairCustomerInfo(
+            id: 1,
+            name: 'Ahmed',
+            phone: '010',
+          ),
           bikeModel: 'Yamaha',
           problemDescription: 'Fix',
           createdAt: DateTime.now(),
           status: RepairStatus.pending,
           laborCost: 10,
-        )
+        ),
       ];
 
       // Use a future to wait for the stream to process
@@ -101,7 +103,11 @@ void main() {
       final repairs = [
         RepairEntity(
           id: 1,
-          customer: const RepairCustomerInfo(id: 1, name: 'Ahmed', phone: '010'),
+          customer: const RepairCustomerInfo(
+            id: 1,
+            name: 'Ahmed',
+            phone: '010',
+          ),
           bikeModel: 'Yamaha',
           problemDescription: 'Fix',
           createdAt: DateTime.now(),
@@ -116,7 +122,7 @@ void main() {
           createdAt: DateTime.now(),
           status: RepairStatus.completed,
           laborCost: 20,
-        )
+        ),
       ];
 
       getRepairs.controller.add(Right(repairs));

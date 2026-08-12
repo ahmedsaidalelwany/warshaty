@@ -7,9 +7,13 @@ void main() {
   late AppDatabase database;
 
   setUp(() {
-    database = AppDatabase.forTesting(NativeDatabase.memory(setup: (db) {
-      db.execute('PRAGMA foreign_keys = ON;');
-    }));
+    database = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (db) {
+          db.execute('PRAGMA foreign_keys = ON;');
+        },
+      ),
+    );
   });
 
   tearDown(() async {
@@ -48,55 +52,61 @@ void main() {
 
   test('deleting a customer cascades to repairs and payments', () async {
     // Insert Customer
-    final customerId = await database.into(database.customers).insert(
-      CustomersCompanion.insert(name: 'Ali', phone: '123'),
-    );
+    final customerId = await database
+        .into(database.customers)
+        .insert(CustomersCompanion.insert(name: 'Ali', phone: '123'));
 
     // Insert Repair
-    await database.into(database.repairs).insert(
-      RepairsCompanion.insert(
-        customerId: customerId,
-        bikeModel: 'Honda',
-        problemDescription: 'Fix tires',
-      ),
-    );
+    await database
+        .into(database.repairs)
+        .insert(
+          RepairsCompanion.insert(
+            customerId: customerId,
+            bikeModel: 'Honda',
+            problemDescription: 'Fix tires',
+          ),
+        );
 
     // Insert Payment
-    await database.into(database.payments).insert(
-      PaymentsCompanion.insert(
-        customerId: customerId,
-        amount: 50,
-      ),
-    );
+    await database
+        .into(database.payments)
+        .insert(PaymentsCompanion.insert(customerId: customerId, amount: 50));
 
     // Ensure they exist
     expect(await database.select(database.repairs).get(), isNotEmpty);
     expect(await database.select(database.payments).get(), isNotEmpty);
 
     // Delete customer
-    await (database.delete(database.customers)..where((t) => t.id.equals(customerId))).go();
+    await (database.delete(
+      database.customers,
+    )..where((t) => t.id.equals(customerId))).go();
 
     // Verify cascade delete
     final repairs = await database.select(database.repairs).get();
     final payments = await database.select(database.payments).get();
-    
+
     expect(repairs, isEmpty, reason: 'Repairs should be cascade deleted');
     expect(payments, isEmpty, reason: 'Payments should be cascade deleted');
   });
 
-  test('foreign key constraint prevents invalid customer_id in repair', () async {
-    // Attempt to insert repair with invalid customer ID
-    try {
-      await database.into(database.repairs).insert(
-        RepairsCompanion.insert(
-          customerId: 999, // Non-existent
-          bikeModel: 'Yamaha',
-          problemDescription: 'Test',
-        ),
-      );
-      fail('Should have thrown an exception due to foreign key constraint');
-    } catch (e) {
-      expect(e.toString().contains('FOREIGN KEY constraint failed'), true);
-    }
-  });
+  test(
+    'foreign key constraint prevents invalid customer_id in repair',
+    () async {
+      // Attempt to insert repair with invalid customer ID
+      try {
+        await database
+            .into(database.repairs)
+            .insert(
+              RepairsCompanion.insert(
+                customerId: 999, // Non-existent
+                bikeModel: 'Yamaha',
+                problemDescription: 'Test',
+              ),
+            );
+        fail('Should have thrown an exception due to foreign key constraint');
+      } catch (e) {
+        expect(e.toString().contains('FOREIGN KEY constraint failed'), true);
+      }
+    },
+  );
 }

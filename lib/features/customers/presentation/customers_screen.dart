@@ -34,14 +34,17 @@ class _CustomersScreenState extends State<CustomersScreen> {
     final padding = Responsive.pagePadding(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.customerList),
-      ),
+      appBar: AppBar(title: Text(l10n.customerList)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showAddCustomerDialog(context),
         icon: Icon(Icons.person_add_rounded, size: 22.sp),
-        label: Text(l10n.addCustomer, style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+        label: Text(
+          l10n.addCustomer,
+          style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.r),
+        ),
       ),
       body: SafeArea(
         child: Padding(
@@ -64,34 +67,45 @@ class _CustomersScreenState extends State<CustomersScreen> {
                     if (state is CustomersLoading) {
                       return const Center(child: CircularProgressIndicator());
                     } else if (state is CustomersError) {
-                      return Center(child: Text('Error: ${state.message}', style: TextStyle(fontSize: 14.sp)));
+                      return Center(
+                        child: Text(
+                          context.l10n.errorMessage(state.message),
+                          style: TextStyle(fontSize: 14.sp),
+                        ),
+                      );
                     } else if (state is CustomersLoaded) {
                       final customers = state.customers;
                       if (customers.isEmpty) {
                         return Center(
                           child: Text(
                             l10n.noCustomers,
-                            style: TextStyle(color: Theme.of(context).disabledColor, fontSize: 14.sp),
+                            style: TextStyle(
+                              color: Theme.of(context).disabledColor,
+                              fontSize: 14.sp,
+                            ),
                           ),
                         );
                       }
 
                       if (isTablet) {
                         return GridView.builder(
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            childAspectRatio: 2.8,
-                            crossAxisSpacing: 12.w,
-                            mainAxisSpacing: 12.h,
-                          ),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                childAspectRatio: 2.8,
+                                crossAxisSpacing: 12.w,
+                                mainAxisSpacing: 12.h,
+                              ),
                           itemCount: customers.length,
-                          itemBuilder: (context, index) => _buildCustomerItem(context, customers[index]),
+                          itemBuilder: (context, index) =>
+                              _buildCustomerItem(context, customers[index]),
                         );
                       }
 
                       return ListView.builder(
                         itemCount: customers.length,
-                        itemBuilder: (context, index) => _buildCustomerItem(context, customers[index]),
+                        itemBuilder: (context, index) =>
+                            _buildCustomerItem(context, customers[index]),
                       );
                     }
                     return const SizedBox.shrink();
@@ -112,9 +126,13 @@ class _CustomersScreenState extends State<CustomersScreen> {
       child: ListTile(
         contentPadding: EdgeInsets.zero,
         leading: CircleAvatar(
-          backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
+          backgroundColor: Theme.of(
+            context,
+          ).colorScheme.primary.withValues(alpha: 0.15),
           child: Text(
-            customer.name.isEmpty ? l10n.customerInitial : customer.name.substring(0, 1).toUpperCase(),
+            customer.name.isEmpty
+                ? l10n.customerInitial
+                : customer.name.substring(0, 1).toUpperCase(),
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16.sp,
